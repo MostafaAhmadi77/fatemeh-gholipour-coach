@@ -1,0 +1,27 @@
+{
+  "name": "coach-style-sport",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sara Ahmadi fitness coaching website + FitZone coach/athlete panel (React + Tailwind + Three.js + Node/Express)",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c green,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev:client": "npm run dev -w client",
+    "dev:server": "npm run dev -w server",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "lint": "npm run lint -w client",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.4.2",
+    "prettier-plugin-tailwindcss": "^0.6.9"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}

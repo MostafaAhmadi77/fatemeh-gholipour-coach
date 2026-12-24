@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+client/dist/
+dev-dist/
+
+# env files (keep the examples)
+.env
+.env.*
+!.env.example
+
+# server runtime data (JSON database written at runtime)
+server/data/db.json
+
+# logs & OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

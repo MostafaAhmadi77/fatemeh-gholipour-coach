@@ -1,0 +1,64 @@
+// Vite config: React, PWA ("نصب اپ"), "@/..." import alias and the /api dev proxy.
+import react from '@vitejs/plugin-react';
+import { fileURLToPath, URL } from 'node:url';
+import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+
+export default defineConfig({
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icons/*.png', 'images/hero.webp'],
+      manifest: {
+        id: '/',
+        name: 'FitZone · پنل تمرین آنلاین',
+        short_name: 'FitZone',
+        description: 'برنامه تمرین، نمایش سه‌بعدی حرکات، بررسی فرم با دوربین و چت با مربی',
+        start_url: '/login?pwa=1',
+        scope: '/',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#141613',
+        theme_color: '#141613',
+        lang: 'fa',
+        dir: 'rtl',
+        icons: [
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          {
+            src: '/icons/icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+      workbox: {
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api/],
+        globPatterns: ['**/*.{js,css,html,woff2,png,webp,svg}'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+      },
+    }),
+  ],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+  server: {
+    port: 5173,
+    proxy: { '/api': 'http://localhost:4000' },
+  },
+  build: {
+    chunkSizeWarningLimit: 1000, // three.js is big but only loads on 3D pages
+    rollupOptions: {
+      output: {
+        // React libraries in one long-cached file. three.js, recharts and MediaPipe are split
+        // automatically into lazy chunks that only load on the pages that use them.
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom', '@tanstack/react-query'],
+        },
+      },
+    },
+  },
+});
