@@ -10,7 +10,7 @@ Persian (RTL) website and training platform for **فاطمه قلی‌پور · 
   their program type (workout + 3D moves, nutrition plan, camera form check, progress, bookings, chat).
 - **Coach dashboard** — overview, athletes (program type, dashboard modules, password reset), chat,
   bookings & open time slots, workout program builder, nutrition plan builder, 3D studio (tune a move
-  and send it to one athlete, build moves, move from video), exercise library, and an editor for the
+  and send it to one athlete, «استودیو ژست» pose studio to build moves, move from video), exercise library, and an editor for the
   courses / program types shown on the public site.
 - **Phone number + password login** (bcrypt-hashed). No SMS provider needed.
 - **Installable PWA**.
@@ -231,8 +231,8 @@ files (≤1400px wide, ~20–160 KB) in **`client/public/images/`**:
 | Which modules an athlete sees                    | coach: athlete page → «نوع برنامه و بخش‌های پنل»; defaults: `modules` in `programTypes.js` |
 | Login / sign-up rules, password length           | `server/src/services/auth.service.js`, `server/src/utils/password.js`                      |
 | Demo data (athletes, programs, nutrition, chats) | `server/src/data/seedData.js`, `seedPlans.js`, then `npm run reset-data -w server`         |
-| Built-in exercises                               | `server/src/data/builtInMoves.js` (+ 3D poses in `client/src/features/three/movePoses.js`) |
-| 3D stage, model look, muscle colors              | `client/src/features/three/` (see its README)                                              |
+| Built-in exercises                               | `server/src/data/builtInMoves.js` (+ 3D keyframes in `client/src/features/three/rig/builtInClips.js` / `poseLibrary.js`) |
+| 3D stage, model look, muscle colors, Pose Studio | `client/src/features/three/` — see its README, section **"3D moves: to change X, edit Y"** |
 | Form-check rules                                 | `client/src/features/formCheck/formRules.js`                                               |
 | Chat polling interval                            | `CHAT_REFRESH_MS` in `client/src/hooks/api/queryKeys.js`                                   |
 | Who may access what                              | `server/src/routes/*.routes.js` + `server/src/middlewares/`                                |
