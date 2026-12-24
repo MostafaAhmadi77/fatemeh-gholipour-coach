@@ -22,12 +22,5 @@ export function HumanoidModel({ onReady }) {
     return () => onReady(null);
   }, [rig, onReady]);
 
-  return (
-    <>
-      <primitive object={rig.root} />
-      {rig.dumbbells.map((dumbbell, index) => (
-        <primitive key={index} object={dumbbell} />
-      ))}
-    </>
-  );
+  return <primitive object={rig.root} />;
 }

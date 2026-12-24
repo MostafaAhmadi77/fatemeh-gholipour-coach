@@ -1,4 +1,5 @@
-// Start/end key poses of the 8 built-in moves (11 numbers each, see poseMath.js).
+// LEGACY start/end poses of the 8 built-in moves (11 numbers, see poseMath.js) — only used for the
+// camera form check target angles. The 3D animation uses rig/builtInClips.js.
 const STAND = [0, 0, 0, 0, 0, -1.3, 2.6, -1.3, -1.3, 2.6, -1.3];
 
 export const BUILT_IN_POSES = {

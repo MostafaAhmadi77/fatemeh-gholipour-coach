@@ -4,13 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, RangeSlider, SelectField, TextAreaField } from '@/components/ui';
 import { useToast } from '@/context/ToastContext';
 import { useMoves, useSaveVariant, useVariants } from '@/hooks/api/useMoves';
-import {
-  DEFAULT_VARIANT,
-  musclesForMove,
-  posesForMove,
-  useModelPrefs,
-  withDefaults,
-} from '@/features/three';
+import { DEFAULT_VARIANT, musclesForMove, useModelPrefs, withDefaults } from '@/features/three';
 import { toPersianDigits } from '@/utils/digits';
 import { StageBox } from './StageBox';
 
@@ -35,7 +29,6 @@ export function VariantTuner({ athletes }) {
     setVariant(withDefaults(savedVariants.data?.[moveId]));
   }, [savedVariants.data, moveId]);
 
-  const poses = useMemo(() => posesForMove(move), [move]);
   const muscles = useMemo(() => musclesForMove(move), [move]);
   const view = useMemo(() => ({ az: variant.az, el: variant.el }), [variant.az, variant.el]);
   const update = (patch) => setVariant((v) => ({ ...v, ...patch }));
@@ -49,13 +42,10 @@ export function VariantTuner({ athletes }) {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[1.35fr_1fr]">
       <StageBox
-        poses={poses}
-        seq={move.seq}
+        move={move}
         variant={variant}
         view={view}
         viewRef={viewRef}
-        dumbbells={move.dumbbells}
-        bench={move.id === 'hip-thrust'}
         muscles={muscles}
         prefs={prefs}
       />

@@ -1,11 +1,11 @@
-// Realistic model ("Xbot" from the three.js examples) driven by the simple mannequin:
-// each frame its bones are aimed along the mannequin's limbs (drive()).
+// Realistic model ("Xbot" from the three.js examples) driven by our skeleton (rig/): each frame
+// every bone takes the world rotation of its joint (drive()), so twists and bends carry over 1:1.
 // It can also reshape the body (thin / average / muscular, female / male) and paint working muscles red.
 import * as THREE from 'three';
-import { createDumbbell } from './buildMannequin';
 import { MUSCLE_KEYS } from './muscles';
-import { DEG, HIP_HEIGHT, UNIT } from './poseMath';
-import { hex, palette } from '@/theme/palette';
+import { XBOT_HIPS_OFFSET } from './rig/skeleton';
+
+const LEG_LENGTH = 0.443 + 0.445;
 
 // Bone-length multipliers for body shapes and sexes.
 const BODY_SHAPES = {
@@ -65,50 +65,54 @@ const shapeFactor = (boneName, body, sex) => {
   return (BODY_SHAPES[body][group] ?? 1) * (SEX_SHAPES[sex][group] ?? 1);
 };
 
-// scratch objects reused every frame (no garbage)
-const tmp = {
-  qa: new THREE.Quaternion(),
-  qb: new THREE.Quaternion(),
-  qc: new THREE.Quaternion(),
-  pa: new THREE.Vector3(),
-  pb: new THREE.Vector3(),
-  v: new THREE.Vector3(),
-  w: new THREE.Vector3(),
-};
-const X_AXIS = new THREE.Vector3(1, 0, 0);
-
-/** Rotates `bone` so the direction bone -> child points along `direction` (world space). */
-function aimBone(bone, child, direction) {
-  if (!bone || !child || !bone.parent) return;
-  bone.getWorldPosition(tmp.pa);
-  child.getWorldPosition(tmp.pb);
-  tmp.pb.sub(tmp.pa);
-  if (tmp.pb.lengthSq() < 1e-12 || direction.lengthSq() < 1e-12) return;
-  tmp.pb.normalize();
-  tmp.qa.setFromUnitVectors(tmp.pb, direction);
-  bone.getWorldQuaternion(tmp.qb);
-  tmp.qa.multiply(tmp.qb);
-  bone.parent.getWorldQuaternion(tmp.qc);
-  bone.quaternion.copy(tmp.qc.invert().multiply(tmp.qa));
-  bone.updateMatrixWorld(true);
-}
+const tmpV = new THREE.Vector3();
+const tmpW = new THREE.Vector3();
+const tmpQ = new THREE.Quaternion();
+const tmpP = new THREE.Quaternion();
+const qLow = new THREE.Quaternion();
+const qHigh = new THREE.Quaternion();
 
 /** Sets a bone's world rotation. */
 function setWorldQuaternion(bone, quaternion) {
-  if (!bone.parent) return;
-  bone.parent.getWorldQuaternion(tmp.qc);
-  bone.quaternion.copy(tmp.qc.invert().multiply(quaternion));
+  bone.parent.getWorldQuaternion(tmpP);
+  bone.quaternion.copy(tmpP.invert().multiply(quaternion));
   bone.updateMatrixWorld(true);
 }
 
-const worldPoint = (object, x = 0, y = 0, z = 0) => object.localToWorld(new THREE.Vector3(x, y, z));
+// Which skeleton joint drives each bone. The model's rest pose is a T-pose, ours hangs the arms
+// down, so arm bones get a fixed 90° correction (ALIGN). Bones are listed parents first.
+const Z = new THREE.Vector3(0, 0, 1);
+const ALIGN = {
+  Left: new THREE.Quaternion().setFromAxisAngle(Z, -Math.PI / 2),
+  Right: new THREE.Quaternion().setFromAxisAngle(Z, Math.PI / 2),
+};
+const BONE_MAP = [
+  ['Hips', 'pelvis'],
+  ['Spine', 'lumbar'],
+  ['Spine1', null], // halfway between lumbar and thoracic
+  ['Spine2', 'thoracic'],
+  ['Neck', 'neck'],
+  ['Head', 'head'],
+  ...['Left', 'Right'].flatMap((side) => {
+    const s = side[0].toLowerCase();
+    return [
+      [`${side}Shoulder`, 'thoracic'],
+      [`${side}Arm`, `${s}Shoulder`, ALIGN[side]],
+      [`${side}ForeArm`, `${s}Elbow`, ALIGN[side]],
+      [`${side}Hand`, `${s}Wrist`, ALIGN[side]],
+      [`${side}UpLeg`, `${s}Hip`],
+      [`${side}Leg`, `${s}Knee`],
+      [`${side}Foot`, `${s}Ankle`],
+      [`${side}ToeBase`, `${s}Ankle`],
+    ];
+  }),
+];
 
 export class HumanoidRig {
   bones = {};
   restQuaternions = {};
   preps = [];
   regions = {};
-  yOffset = 0;
   baseColor = new THREE.Color(0xeae6dd);
   hotColor = new THREE.Color(0xe0796b).convertSRGBToLinear();
   muscles = null;
@@ -130,15 +134,11 @@ export class HumanoidRig {
     });
     for (const name in this.bones) this.restQuaternions[name] = this.bones[name].quaternion.clone();
 
-    // Scale the model so its leg length matches the mannequin (40 units).
+    // Scale the model so its leg length matches our skeleton (thigh + shin).
     root.updateMatrixWorld(true);
     const { LeftUpLeg, LeftFoot } = this.bones;
-    const legLength = LeftUpLeg.getWorldPosition(tmp.v).distanceTo(
-      LeftFoot.getWorldPosition(tmp.w),
-    );
-    const scale = (40 * UNIT) / legLength;
-    root.scale.setScalar(scale);
-    this.yOffset = LeftUpLeg.getWorldPosition(tmp.v).y * scale - (HIP_HEIGHT * UNIT - 0.02);
+    const legLength = LeftUpLeg.getWorldPosition(tmpV).distanceTo(LeftFoot.getWorldPosition(tmpW));
+    root.scale.setScalar(LEG_LENGTH / legLength);
 
     this.body.material = new THREE.MeshStandardMaterial({
       color: 0xffffff,
@@ -161,17 +161,6 @@ export class HumanoidRig {
       'color',
       new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3),
     );
-
-    const barMaterial = new THREE.MeshStandardMaterial({
-      color: 0x0d1a1d,
-      roughness: 0.5,
-      metalness: 0.4,
-    });
-    const plateMaterial = new THREE.MeshStandardMaterial({
-      color: hex(palette.sage),
-      roughness: 0.4,
-    });
-    this.dumbbells = [0, 1].map(() => createDumbbell(barMaterial, plateMaterial));
 
     // Ponytail on the head bone (shown for the female shape)
     const hairMaterial = new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.65 });
@@ -404,68 +393,26 @@ export class HumanoidRig {
     colorAttr.needsUpdate = true;
   }
 
-  /** Copies the mannequin's current pose onto the bones. Call every frame after posing the mannequin. */
-  drive(parts, pose, showDumbbells) {
+  /** Copies the skeleton's current pose onto the bones. Call every frame after posing it. */
+  drive(skeleton) {
     const bones = this.bones;
-    for (const name in this.restQuaternions)
-      bones[name].quaternion.copy(this.restQuaternions[name]);
-    parts.root.updateMatrixWorld(true);
-    this.root.position.set(0, 0, 0);
-    this.root.updateMatrixWorld(true);
-    setWorldQuaternion(
-      bones.Hips,
-      new THREE.Quaternion().setFromAxisAngle(X_AXIS, pose[2] * DEG * 0.45),
-    );
-
-    // move the model so its hips sit where the mannequin's hips are
-    const mannequinHips = worldPoint(parts.legs[0].hip)
-      .add(worldPoint(parts.legs[1].hip))
-      .multiplyScalar(0.5);
-    const modelHips = bones.LeftUpLeg.getWorldPosition(new THREE.Vector3())
-      .add(bones.RightUpLeg.getWorldPosition(new THREE.Vector3()))
-      .multiplyScalar(0.5);
-    this.root.position.copy(mannequinHips.sub(modelHips));
-    this.root.position.y += this.yOffset;
-    this.root.updateMatrixWorld(true);
-
-    // spine follows the mannequin torso
-    const up = worldPoint(parts.torso, 0, 0.5, 0).sub(worldPoint(parts.torso)).normalize();
-    aimBone(bones.Spine, bones.Spine1, up);
-    aimBone(bones.Spine1, bones.Spine2, up);
-    aimBone(bones.Spine2, bones.Neck, up);
-    aimBone(bones.Neck, bones.Head, up);
-
-    ['Left', 'Right'].forEach((side, index) => {
-      const arm = parts.arms[index];
-      const shoulder = worldPoint(arm.sh);
-      const elbow = worldPoint(arm.el);
-      const hand = worldPoint(arm.el, 0, -14 * UNIT, 0);
-      aimBone(
-        bones[`${side}Arm`],
-        bones[`${side}ForeArm`],
-        elbow.clone().sub(shoulder).normalize(),
-      );
-      aimBone(bones[`${side}ForeArm`], bones[`${side}Hand`], hand.sub(elbow).normalize());
-
-      const leg = parts.legs[index];
-      const hip = worldPoint(leg.hip);
-      const knee = worldPoint(leg.kn);
-      const ankle = worldPoint(leg.an);
-      const toe = worldPoint(leg.an, 0, -0.087, 0.107);
-      aimBone(bones[`${side}UpLeg`], bones[`${side}Leg`], knee.clone().sub(hip).normalize());
-      aimBone(bones[`${side}Leg`], bones[`${side}Foot`], ankle.clone().sub(knee).normalize());
-      aimBone(bones[`${side}Foot`], bones[`${side}ToeBase`], toe.sub(ankle).normalize());
-
-      const dumbbell = this.dumbbells[index];
-      dumbbell.visible = showDumbbells && this.root.visible;
-      if (dumbbell.visible) {
-        const palm = bones[`${side}Hand`].getWorldPosition(new THREE.Vector3());
-        const fingers = (bones[`${side}HandMiddle1`] ?? bones[`${side}Hand`]).getWorldPosition(
-          new THREE.Vector3(),
+    const p = skeleton.pivots;
+    // hips position
+    const hips = p.pelvis.localToWorld(tmpV.fromArray(XBOT_HIPS_OFFSET));
+    bones.Hips.parent.updateMatrixWorld(true);
+    bones.Hips.position.copy(bones.Hips.parent.worldToLocal(hips));
+    for (const [bone, pivot, align] of BONE_MAP) {
+      if (!bones[bone]) continue;
+      if (pivot) p[pivot].getWorldQuaternion(tmpQ);
+      else
+        tmpQ.slerpQuaternions(
+          p.lumbar.getWorldQuaternion(qLow),
+          p.thoracic.getWorldQuaternion(qHigh),
+          0.5,
         );
-        dumbbell.position.copy(palm.add(fingers).multiplyScalar(0.5));
-      }
-    });
+      if (align) tmpQ.multiply(align);
+      setWorldQuaternion(bones[bone], tmpQ);
+    }
 
     // gentle pulse on the working muscles (repaint every 4th frame)
     if (this.musclesOn && this.muscles) {

@@ -43,5 +43,8 @@ export function musclesFromText(text = '') {
   return Object.keys(found).length ? found : null;
 }
 
+/** Muscles a move works: chosen in the Pose Studio > built-in list > guessed from its text. */
 export const musclesForMove = (move) =>
-  BUILT_IN_MUSCLES[move.id] ?? musclesFromText(`${move.muscle ?? ''} ${move.name ?? ''}`);
+  (move.muscles && Object.keys(move.muscles).length ? move.muscles : null) ??
+  BUILT_IN_MUSCLES[move.id] ??
+  musclesFromText(`${move.muscle ?? ''} ${move.name ?? ''}`);

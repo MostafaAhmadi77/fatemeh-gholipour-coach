@@ -86,8 +86,7 @@ export function VideoMoveBuilder() {
     <div className="grid items-start gap-4 lg:grid-cols-[1.35fr_1fr]">
       {move ? (
         <StageBox
-          poses={move.pose}
-          seq={move.seq}
+          move={move}
           variant={DEFAULT_VARIANT}
           view={VIDEO_VIEW}
           muscles={muscles}

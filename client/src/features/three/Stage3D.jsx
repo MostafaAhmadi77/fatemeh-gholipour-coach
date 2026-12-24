@@ -1,6 +1,7 @@
 // The 3D stage: canvas + orbit controls + environment + animated figure + text overlays.
-// Usage: <Stage3D poses={[start, end]} variant={variant} prefs={prefs} muscles={…} />
-import { useMemo, useState } from 'react';
+// Usage: <Stage3D move={move} variant={variant} prefs={prefs} muscles={…} />   (plays a move)
+//        <Stage3D clip={clip} pose={pose} … />                                  (Pose Studio)
+import { useCallback, useMemo, useState } from 'react';
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { cn } from '@/utils/cn';
@@ -8,8 +9,12 @@ import { toPersianDigits } from '@/utils/digits';
 import { AnimatedFigure } from './AnimatedFigure';
 import { CameraAim } from './CameraAim';
 import { MUSCLE_LABELS } from './muscles';
-import { CAMERA_TARGET_Y, DEG } from './poseMath';
+import { DEG } from './poseMath';
+import { applyVariant } from './rig/clip';
+import { clipForMove } from './rig/moveClip';
 import { StageEnvironment } from './StageEnvironment';
+
+const DEFAULT_VIEW = { az: 40, el: 12 };
 
 function browserSupportsWebGL() {
   try {
@@ -21,15 +26,37 @@ function browserSupportsWebGL() {
 }
 
 export default function Stage3D({
-  view = { az: 40, el: 12 },
+  view = DEFAULT_VIEW,
   viewRef,
   className,
   showReadout = true,
+  hint = true,
+  move,
+  variant,
+  clip: givenClip,
+  children,
   ...figureProps
 }) {
   const [readout, setReadout] = useState(null);
   const [humanoidState, setHumanoidState] = useState('loading');
+  const [framing, setFraming] = useState(null);
   const hasWebGL = useMemo(browserSupportsWebGL, []);
+  const clip = useMemo(
+    () => givenClip ?? applyVariant(clipForMove(move), variant),
+    [givenClip, move, variant],
+  );
+  // re-aim the camera only when the body's size really changes (not on every slider move)
+  const handleFraming = useCallback(
+    (next) =>
+      setFraming((current) =>
+        current &&
+        Math.abs(current.height - next.height) < 0.35 &&
+        Math.abs(current.span - next.span) < 0.5
+          ? current
+          : next,
+      ),
+    [],
+  );
 
   if (!hasWebGL) {
     return (
@@ -69,23 +96,27 @@ export default function Stage3D({
           minDistance={1.6}
           maxDistance={7}
           maxPolarAngle={88 * DEG}
-          target={[0, CAMERA_TARGET_Y, 0]}
         />
-        <CameraAim view={view} viewRef={viewRef} />
+        <CameraAim view={view} viewRef={viewRef} framing={framing} />
         <StageEnvironment />
         <AnimatedFigure
           {...figureProps}
+          clip={clip}
+          onFraming={handleFraming}
           onReadout={showReadout ? setReadout : undefined}
           onHumanoidState={setHumanoidState}
         />
       </Canvas>
 
-      <div
-        className="bg-ink/75 text-mute pointer-events-none absolute right-2.5 top-2.5 rounded-lg px-2.5 py-1 text-[11px]"
-        dir="rtl"
-      >
-        بکش تا دور حرکت بچرخی · اسکرول برای زوم
-      </div>
+      {hint && (
+        <div
+          className="bg-ink/75 text-mute pointer-events-none absolute right-2.5 top-2.5 rounded-lg px-2.5 py-1 text-[11px]"
+          dir="rtl"
+        >
+          {typeof hint === 'string' ? hint : 'بکش تا دور حرکت بچرخی · اسکرول برای زوم'}
+        </div>
+      )}
+      {children}
 
       {realistic && humanoidState !== 'ready' && (
         <div
