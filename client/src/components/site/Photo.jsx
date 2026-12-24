@@ -4,6 +4,10 @@
 import { cn } from '@/utils/cn';
 import { ArtPanel } from './ArtPanel';
 
+// Bump when photos are replaced under the same filenames, so browsers fetch the new files.
+const PHOTO_VERSION = '2';
+const withVersion = (src) => (src.startsWith('/images/') ? `${src}?v=${PHOTO_VERSION}` : src);
+
 export function Photo({ image, label, className, imgClassName, eager = false, children }) {
   if (!image?.src) {
     return (
@@ -17,7 +21,7 @@ export function Photo({ image, label, className, imgClassName, eager = false, ch
       className={cn('bg-surface-raised relative isolate overflow-hidden rounded-[28px]', className)}
     >
       <img
-        src={image.src}
+        src={withVersion(image.src)}
         alt={image.alt ?? ''}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"

@@ -48,7 +48,7 @@ export default defineConfig({
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/images/'),
             handler: 'CacheFirst',
-            options: { cacheName: 'site-photos', expiration: { maxEntries: 60 } },
+            options: { cacheName: 'site-photos-v2', expiration: { maxEntries: 60 } },
           },
         ],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
