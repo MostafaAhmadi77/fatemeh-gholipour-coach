@@ -1,20 +1,38 @@
-// The centered card + logo used by both login pages.
+// Split-screen frame used by the login and sign-up pages: brand art on one side
+// (hidden on phones), the form card on the other.
 import { Link } from 'react-router-dom';
-import { FitZoneLogo } from '@/components/layout/FitZoneLogo';
+import { BrandLogo } from '@/components/brand/BrandLogo';
+import { BrandMark } from '@/components/brand/BrandMark';
 
-export function AuthCard({ title, subtitle, children, footer }) {
+export function AuthCard({ title, subtitle, children, footer, quote = 'Strong is beautiful.' }) {
   return (
-    <div className="grid min-h-screen place-items-center bg-[radial-gradient(ellipse_at_70%_0%,rgba(198,240,34,.14),transparent_55%)] p-4">
-      <div className="w-full max-w-md">
-        <Link to="/" className="mb-6 block text-center text-3xl">
-          <FitZoneLogo />
-        </Link>
-        <div className="border-line/60 bg-surface-card shadow-deep rounded-[26px] border p-6">
-          <h1 className="mb-1 text-center text-xl font-black">{title}</h1>
-          {subtitle && <p className="text-mute mb-5 text-center text-sm">{subtitle}</p>}
-          {children}
+    <div className="bg-ink grid min-h-screen lg:grid-cols-[1fr_minmax(440px,560px)]">
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-[#2B1F18] via-[#1C1612] to-[#15100D] lg:block">
+        <div className="animate-drift bg-rose/20 absolute -left-20 top-20 h-96 w-96 rounded-full blur-3xl" />
+        <div className="bg-gold/15 absolute bottom-0 right-10 h-80 w-80 rounded-full blur-3xl" />
+        <BrandMark
+          className="text-gold/15 absolute left-1/2 top-1/2 h-auto w-2/3 -translate-x-1/2 -translate-y-1/2"
+          strokeWidth={8}
+        />
+        <p
+          dir="ltr"
+          className="font-display text-gold/90 absolute bottom-14 left-14 text-5xl italic leading-tight"
+        >
+          {quote}
+        </p>
+      </div>
+
+      <div className="flex flex-col justify-center px-5 py-10 sm:px-12">
+        <div className="mx-auto w-full max-w-md">
+          <BrandLogo className="text-ivory mb-10" markClassName="h-9 w-auto text-gold" persian />
+          <h1 className="text-ivory text-3xl font-black">{title}</h1>
+          {subtitle && <p className="text-mute mt-2 text-sm leading-7">{subtitle}</p>}
+          <div className="mt-8">{children}</div>
+          {footer && <div className="text-mute mt-6 text-sm">{footer}</div>}
+          <Link to="/" className="text-mute hover:text-gold mt-10 inline-block text-xs">
+            ← بازگشت به سایت
+          </Link>
         </div>
-        {footer && <div className="text-mute mt-4 text-center text-xs">{footer}</div>}
       </div>
     </div>
   );

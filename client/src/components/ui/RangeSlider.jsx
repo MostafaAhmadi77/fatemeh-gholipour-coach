@@ -7,7 +7,7 @@ export function RangeSlider({ label, value, min, max, step = 1, format = String,
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-soft flex justify-between text-[12.5px]">
         <span>{label}</span>
-        <b className="text-lime font-bold" dir="ltr">
+        <b className="text-gold font-bold" dir="ltr">
           {format(value)}
         </b>
       </label>
@@ -19,7 +19,7 @@ export function RangeSlider({ label, value, min, max, step = 1, format = String,
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="accent-lime w-full"
+        className="accent-gold w-full"
       />
     </div>
   );

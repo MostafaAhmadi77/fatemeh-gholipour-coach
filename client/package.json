@@ -2,7 +2,7 @@
   "name": "client",
   "version": "1.0.0",
   "private": true,
-  "description": "Sara Ahmadi website + FitZone panel — React, Tailwind CSS, React Router, Three.js",
+  "description": "Fatemeh Gholipour coaching website + coach/athlete dashboards — React, Tailwind, React Router, Three.js",
   "type": "module",
   "scripts": {
     "dev": "vite",

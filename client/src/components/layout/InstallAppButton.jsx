@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '@/components/ui';
 import { storage } from '@/utils/storage';
 
-const DISMISS_KEY = 'fz_install_dismissed';
+const DISMISS_KEY = 'fg_install_dismissed';
 const DISMISS_DAYS = 14;
 
 const isStandalone = () =>
@@ -66,12 +66,12 @@ export function InstallAppButton() {
           role="note"
           className="border-line bg-surface-card max-w-[300px] rounded-2xl border p-3 text-[13px] leading-7 shadow-xl"
         >
-          در Safari دکمه <b className="text-lime">Share</b> (مربع با فلش) را بزن و{' '}
-          <b className="text-lime">Add to Home Screen</b> را انتخاب کن تا FitZone مثل اپ روی گوشی
-          نصب شود.
+          در Safari دکمه <b className="text-gold">Share</b> (مربع با فلش) را بزن و{' '}
+          <b className="text-gold">Add to Home Screen</b> را انتخاب کن تا پنل فاطمه قلی‌پور مثل اپ
+          روی گوشی نصب شود.
         </div>
       )}
-      <div className="bg-lime text-ink flex items-center gap-1 rounded-full py-1 pe-1 ps-4 shadow-xl">
+      <div className="bg-gold text-ink flex items-center gap-1 rounded-full py-1 pe-1 ps-4 shadow-xl">
         <button
           type="button"
           onClick={install}

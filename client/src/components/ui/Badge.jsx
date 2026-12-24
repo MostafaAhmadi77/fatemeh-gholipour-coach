@@ -1,13 +1,15 @@
-// Small rounded label. tone: lime | mute | danger
+// Small rounded label. tone: gold | mute | danger | warn | rose
 import { cn } from '@/utils/cn';
 
 const TONES = {
-  lime: 'bg-lime/15 text-lime',
+  gold: 'bg-gold/15 text-gold',
   mute: 'bg-surface-raised text-soft',
   danger: 'bg-danger/15 text-danger',
+  warn: 'bg-warn/15 text-warn',
+  rose: 'bg-rose text-white',
 };
 
-export function Badge({ children, tone = 'lime', className }) {
+export function Badge({ children, tone = 'gold', className }) {
   return (
     <span
       className={cn(

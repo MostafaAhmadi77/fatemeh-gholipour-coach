@@ -1,8 +1,8 @@
 {
-  "name": "coach-style-sport",
+  "name": "fatemeh-gholipour-coach",
   "version": "1.0.0",
   "private": true,
-  "description": "Sara Ahmadi fitness coaching website + FitZone coach/athlete panel (React + Tailwind + Three.js + Node/Express)",
+  "description": "Fatemeh Gholipour — women's fitness coaching website and coach/athlete dashboards (React + Tailwind + Three.js + Node/Express)",
   "workspaces": [
     "client",
     "server"

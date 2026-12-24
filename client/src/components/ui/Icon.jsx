@@ -1,4 +1,4 @@
-// Line icons used across the app (same set as the original site). <Icon name="check" />
+// Line icons used across the app. <Icon name="check" />
 const ICON_PATHS = {
   home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   users:
@@ -32,6 +32,15 @@ const ICON_PATHS = {
   pin: 'M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   video: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
   upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',
+  calendar:
+    'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4',
+  leaf: 'M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19c3-4 6-7 10-9',
+  layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
+  key: 'M14.5 10.5a4 4 0 1 0-1.2 2.8L20 20M17 17l2-2',
+  dots: 'M5 12h.01M12 12h.01M19 12h.01',
+  sparkle: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
 };
 
 export function Icon({ name, className = 'h-5 w-5' }) {

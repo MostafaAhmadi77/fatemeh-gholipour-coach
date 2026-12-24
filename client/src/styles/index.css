@@ -1,4 +1,9 @@
-/* Global styles: Vazirmatn font + Tailwind layers. Colors live in tailwind.config.js */
+/* Global styles: fonts (Vazirmatn for Persian, Cormorant Garamond for Latin accents) + Tailwind.
+   Colors live in tailwind.config.js */
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-500-italic.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+
 @font-face {
   font-family: Vazirmatn;
   src: url('../assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
@@ -29,13 +34,35 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    color-scheme: dark;
-  }
   body {
     @apply bg-ink font-sans text-white;
+    -webkit-tap-highlight-color: transparent;
   }
   ::selection {
-    @apply bg-lime text-ink;
+    @apply bg-gold text-ink;
+  }
+}
+
+@layer components {
+  /* Centered page width used by every public section */
+  .container-site {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  /* Small tracked label above headings ("— COURSES") */
+  .eyebrow {
+    @apply font-display text-gold-deep text-[15px] uppercase italic tracking-[0.25em];
+  }
+  /* Thin gold rule used as an ornament */
+  .gold-rule {
+    @apply via-gold h-px w-16 bg-gradient-to-l from-transparent to-transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

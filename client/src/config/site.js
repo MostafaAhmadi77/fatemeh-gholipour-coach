@@ -1,23 +1,22 @@
-// Site-wide settings: coach name, contact info, demo phones and external URLs.
+// Site-wide settings: coach name, contact info, demo logins and external URLs.
 export const site = {
-  coachFirstName: 'سارا',
-  coachLastName: 'احمدی',
-  coachFullName: 'سارا احمدی',
+  coachName: 'فاطمه قلی‌پور',
+  coachFirstName: 'فاطمه',
+  coachNameLatin: 'Fatemeh Gholipour',
   title: 'مربی بدنسازی و فیتنس بانوان',
-  city: 'اصفهان',
+  city: 'تهران',
   phoneDisplay: '0912 000 0000',
-  phonePersian: '۰۹۱۲۰۰۰۰۰۰۰',
   phoneHref: 'tel:09120000000',
-  instagram: '@coach.sara',
-  address: 'اصفهان، باشگاه بانوان (آدرس نمونه)',
-  panelName: 'FitZone',
-  heroImage: '/images/hero.webp',
+  instagram: '@fatemeh.gholipour.fit',
+  instagramUrl: 'https://instagram.com/fatemeh.gholipour.fit',
+  address: 'تهران، استودیو بانوان (آدرس نمونه)',
+  hours: 'شنبه تا پنجشنبه · ۹ تا ۲۰',
 };
 
-// Demo accounts shown on the login page (the server seeds these).
+// Demo accounts shown on the login pages (the server seeds these).
 export const demoAccounts = {
-  coachPhone: '۰۹۱۲۰۰۰۰۰۰۰',
-  athletePhone: '۰۹۱۲۱۲۳۴۵۶۷',
+  coach: { phone: '۰۹۱۲۰۰۰۰۰۰۰', password: 'coach1234' },
+  athlete: { phone: '۰۹۱۲۱۲۳۴۵۶۷', password: 'athlete1234' },
 };
 
 // API base URL — empty means "same origin" (/api is proxied to the server in dev).
