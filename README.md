@@ -1,20 +1,25 @@
-# Coach Style Sport — Sara Ahmadi · FitZone
+# Fatemeh Gholipour — coaching website & dashboards
 
-A complete, Persian (RTL) website and training panel for **سارا احمدی · مربی بدنسازی و فیتنس بانوان**,
-recreated from <https://coach-style-sport.vercel.app/> as a clean, easy-to-edit codebase.
+Persian (RTL) website and training platform for **فاطمه قلی‌پور · مربی بدنسازی و فیتنس بانوان**
+(Fatemeh Gholipour, women's fitness coach).
 
-- **Public website** — Home, About, Services, Plans, Results, Contact (consultation form, `?plan=basic|pro|vip`).
-- **FitZone athlete panel** — today's workout, guided workout mode with automatic rest timer, 3D animated
-  exercises (three.js), camera form check with in-browser AI (MediaPipe), progress chart, workout reminder,
-  chat with the coach.
-- **FitZone coach panel** — dashboard, athletes, athlete detail, program builder with templates, exercise
-  library, 3D studio (tune a move per athlete · build a new move · create a move from a video), chat.
-- **Installable PWA** ("نصب اپ") — manifest, service worker, iOS "Add to Home Screen" tip.
+- **Public website** (light ivory / espresso / champagne-gold design) — home, coach introduction,
+  client testimonials, courses (category menu + detail pages), program types (category menu + detail
+  pages + pricing), analysis & assessments, and **online booking** of assessment appointments.
+- **Athlete dashboard** — personalized per athlete: the menu and home page only show the modules of
+  their program type (workout + 3D moves, nutrition plan, camera form check, progress, bookings, chat).
+- **Coach dashboard** — overview, athletes (program type, dashboard modules, password reset), chat,
+  bookings & open time slots, workout program builder, nutrition plan builder, 3D studio (tune a move
+  and send it to one athlete, build moves, move from video), exercise library, and an editor for the
+  courses / program types shown on the public site.
+- **Phone number + password login** (bcrypt-hashed). No SMS provider needed.
+- **Installable PWA**.
 
-| Layer    | Stack                                                                                                                                            |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Frontend | React 18, Vite, Tailwind CSS, React Router, React Query, three.js + @react-three/fiber + drei, recharts, MediaPipe Tasks Vision, vite-plugin-pwa |
-| Backend  | Node.js + Express, JWT auth, JSON-file store (no database to install)                                                                            |
+| Layer    | Stack                                                                                                                               |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend | React 18, Vite, Tailwind CSS, React Router, React Query, three.js + @react-three/fiber + drei, recharts, MediaPipe, vite-plugin-pwa |
+| Backend  | Node.js + Express, JWT + bcryptjs, JSON-file store (no database to install)                                                         |
+| Fonts    | Vazirmatn (Persian, bundled) · Cormorant Garamond (Latin accents, `@fontsource`, self-hosted)                                       |
 
 ---
 
@@ -27,167 +32,160 @@ npm install          # installs root, client and server (npm workspaces)
 npm run dev          # API on http://localhost:4000 + website on http://localhost:5173
 ```
 
-Open <http://localhost:5173>. Panel login (demo mode, no SMS needed):
+### Demo accounts
 
-Coach and athletes have **separate login pages and separate panels**:
+| Role  | Login page     | Dashboard  | Phone         | Password      | Program type (what the dashboard shows)    |
+| ----- | -------------- | ---------- | ------------- | ------------- | ------------------------------------------ |
+| Coach | `/coach/login` | `/coach`   | `09120000000` | `coach1234`   | —                                          |
+| مریم  | `/login`       | `/athlete` | `09121234567` | `athlete1234` | weight loss — every module                 |
+| نگار  | `/login`       | `/athlete` | `09359876543` | `athlete1234` | home workout — workout, 3D, progress, chat |
+| الهام | `/login`       | `/athlete` | `09191112233` | `athlete1234` | muscle gain — every module                 |
+| سمیرا | `/login`       | `/athlete` | `09124445566` | `athlete1234` | postpartum — no camera form check          |
 
-| Role           | Login page     | Panel      | Phone         | Code                       |
-| -------------- | -------------- | ---------- | ------------- | -------------------------- |
-| Coach (سارا)   | `/coach/login` | `/coach`   | `09120000000` | any 5 digits, e.g. `12345` |
-| Athlete (مریم) | `/login`       | `/athlete` | `09121234567` | any 5 digits               |
+New athletes sign up at `/signup` (name, phone, password, program type) and are linked to the coach.
+Forgot password → the coach sets a new one on the athlete's page in her dashboard.
 
-New athletes sign up on the athlete login page ("ثبت‌نام") and are linked to the coach automatically. The coach login has no sign-up.
+### Scripts (run from the repo root)
 
-### All scripts (run from the repo root)
+| Command                        | What it does                                   |
+| ------------------------------ | ---------------------------------------------- |
+| `npm run dev`                  | Server + client together (auto-reload)         |
+| `npm run dev:client`           | Only the Vite dev server                       |
+| `npm run dev:server`           | Only the API (`node --watch`)                  |
+| `npm run build`                | Production build of the client → `client/dist` |
+| `npm start`                    | Start the API                                  |
+| `npm run lint`                 | ESLint on the client                           |
+| `npm run format`               | Prettier on the whole repo                     |
+| `npm run reset-data -w server` | Restore the demo data in `server/data/db.json` |
 
-| Command                        | What it does                                         |
-| ------------------------------ | ---------------------------------------------------- |
-| `npm run dev`                  | Server + client together (concurrently, auto-reload) |
-| `npm run dev:client`           | Only the Vite dev server                             |
-| `npm run dev:server`           | Only the API (`node --watch`)                        |
-| `npm run build`                | Production build of the client → `client/dist`       |
-| `npm start`                    | Start the API in production mode                     |
-| `npm run lint`                 | ESLint on the client                                 |
-| `npm run format`               | Prettier on the whole repo                           |
-| `npm run reset-data -w server` | Restore the demo data in `server/data/db.json`       |
+> After changing seed data or the catalog defaults, run `npm run reset-data -w server`
+> (the server keeps using its existing `db.json` otherwise).
+
+---
+
+## Routes
+
+### Public site (`client/src/pages/…`)
+
+| Route                       | Page                               | File                                   |
+| --------------------------- | ---------------------------------- | -------------------------------------- |
+| `/`                         | Home (ties every section together) | `home/HomePage.jsx`                    |
+| `/about`                    | معرفی مربی — coach introduction    | `about/AboutPage.jsx`                  |
+| `/testimonials`             | رضایت مشتری‌ها — testimonials      | `testimonials/TestimonialsPage.jsx`    |
+| `/courses` (`?cat=`)        | دوره‌ها — category menu + cards    | `courses/CoursesPage.jsx`              |
+| `/courses/:courseId`        | Course detail                      | `course-detail/CourseDetailPage.jsx`   |
+| `/programs` (`?cat=`)       | نوع برنامه‌ها — category menu      | `programs/ProgramsPage.jsx`            |
+| `/programs/:programId`      | Program type detail + pricing      | `program-detail/ProgramDetailPage.jsx` |
+| `/assessments`              | آنالیز و معاینات                   | `assessments/AssessmentsPage.jsx`      |
+| `/booking` (`?assessment=`) | نوبت‌دهی و رزرو وقت معاینات        | `booking/BookingPage.jsx`              |
+| `/login` · `/signup`        | Athlete login / sign-up            | `login/`, `signup/`                    |
+| `/coach/login`              | Coach login                        | `coach-login/CoachLoginPage.jsx`       |
+
+### Athlete dashboard (`/athlete/*`, `client/src/pages/athlete/…`)
+
+`/athlete` today · `/program` workout · `/nutrition` · `/viewer` 3D moves · `/form-check` ·
+`/progress` · `/bookings` · `/chat`. Every page except today and chat is wrapped in `ModuleGate`,
+so it only opens when the athlete's `modules` include it.
+
+### Coach dashboard (`/coach/*`, `client/src/pages/coach/…`)
+
+`/coach` overview · `/athletes` · `/athletes/:id` · `/chat/:athleteId?` · `/bookings` ·
+`/program/:athleteId?` · `/nutrition/:athleteId?` · `/studio` · `/library` · `/schedule` (open slots) ·
+`/content` (courses & program types).
 
 ---
 
 ## Folder structure
 
 ```
-coach-style-sport/
+fatemeh-gholipour-coach/
 ├── package.json            # npm workspaces + root scripts
+├── vercel.json + api/index.mjs   # one-project Vercel deploy (client + API as a serverless function)
 ├── client/                 # React app (Vite)
-│   ├── index.html
-│   ├── vite.config.js      # React, PWA manifest, "@/" alias, /api dev proxy
-│   ├── tailwind.config.js  # colors, font, shadows (the brand look)
-│   ├── public/             # hero image, app icons, 3D humanoid model (models/Xbot.glb)
+│   ├── tailwind.config.js  # colors, fonts, shadows, animations (the brand look)
+│   ├── public/brand/       # logo SVGs + favicon · public/icons/ PWA icons · public/models/ 3D model
 │   └── src/
-│       ├── app/            # App.jsx, AppProviders.jsx, router.jsx (all routes)
-│       ├── pages/          # one folder per page/route
-│       │   ├── home/ about/ services/ plans/ results/ contact/ login/ coach-login/ not-found/
-│       │   ├── athlete/    # AthleteLayout + today/ program/ progress/ viewer/ form-check/ chat/
-│       │   └── coach/      # CoachLayout + dashboard/ athletes/ athlete-detail/ program/ library/ studio/ chat/
+│       ├── app/            # providers + router.jsx (all routes)
+│       ├── pages/          # one folder per route (see tables above)
 │       ├── components/
-│       │   ├── ui/         # Button, Card, Badge, Avatar, Section, SectionTitle, PageHero, Tabs, Modal, FormFields…
-│       │   └── layout/     # SiteHeader, MobileMenu, SiteFooter, SiteLayout, PanelLayout, ProtectedRoute, InstallAppButton
+│       │   ├── brand/      # BrandMark (FG mark), BrandLogo (lockup)
+│       │   ├── site/       # public-site blocks: PageIntro, SectionHeading, CategoryMenu, ArtPanel, LinkButton…
+│       │   ├── ui/         # dashboard blocks: Button, Card, Badge, Tabs, Modal, FormFields…
+│       │   ├── auth/       # AuthCard, PhoneField, PasswordField, DemoHint
+│       │   └── layout/     # SiteHeader/Footer/Layout, PanelLayout/Sidebar/BottomNav, ProtectedRoute
 │       ├── features/
-│       │   ├── home/       # HeroSection, StatsStrip, Marquee, AboutPreview, …, Testimonials
-│       │   ├── marketing/  # ServicesGrid, StepsGrid, PlansGrid, PlanCard (shared by several pages)
-│       │   ├── three/      # 3D: Stage3D, AnimatedFigure, buildMannequin, HumanoidRig, poseMath, movePoses…
-│       │   ├── workout/    # ExerciseCard, WorkoutPlayer, RestTimerRing, ReminderCard, useExerciseActions
-│       │   ├── formCheck/  # FormCheckModal, useCameraFormCheck, formRules, RepCounter, poseDetector
-│       │   ├── chat/       # ChatThread
-│       │   ├── progress/   # WeightChart, WeightForm
-│       │   └── coach/      # dashboard widgets, AthleteList, ProgramEditor, studio/ (3 studio tabs)
+│       │   ├── home/ catalog/ testimonials/ booking/   # public-site sections
+│       │   ├── athlete/    # useMyModules (personalization), ModuleGate, today cards
+│       │   ├── coach/      # athlete settings, editors (program, nutrition, catalog), slots, studio/
+│       │   ├── three/ workout/ formCheck/ chat/ progress/ nutrition/
 │       ├── data/           # ALL site texts & content (edit text here)
-│       ├── config/site.js  # name, phone, Instagram, address, API URL, model URLs
-│       ├── services/api/   # fetch functions per resource (httpClient adds the JWT)
-│       ├── hooks/api/      # React Query hooks wrapping the API
-│       ├── context/        # AuthContext (session), ToastContext
-│       ├── utils/          # Persian digits, Jalali dates, schedule, beep/vibrate, storage…
-│       ├── styles/         # index.css (Vazirmatn font + Tailwind)
-│       └── assets/fonts/   # Vazirmatn woff2
-└── server/                 # Express API
-    ├── .env.example
-    └── src/
-        ├── index.js        # starts the server
-        ├── app.js          # express app: CORS, JSON, routes, errors
-        ├── config/env.js   # all environment variables
-        ├── routes/         # URL → controller (one file per resource)
-        ├── controllers/    # read request, call service, send response
-        ├── services/       # business logic
-        ├── middlewares/    # requireAuth (JWT), requireRole, canAccessAthlete, validateBody, errorHandler
-        ├── data/           # seedData.js (demo data), store.js (JSON file), builtInMoves.js, publicContent.js
-        └── utils/          # HttpError, createId, digits, weekDays
+│       │   └── catalog/    # courses, program types, assessments (also seeds the server)
+│       ├── config/site.js  # name, phone, Instagram, address, demo logins, API URL
+│       ├── services/api/   # fetch functions per resource
+│       ├── hooks/          # api/ React Query hooks · auth/usePasswordLogin
+│       └── utils/          # Persian digits, Jalali dates, slots, schedule…
+└── server/src/
+    ├── routes/ → middlewares/ → controllers/ → services/ → data/store.js
+    ├── data/               # seedData.js + seedPlans.js (demo data), catalogDefaults.js, builtInMoves.js
+    └── utils/              # password (bcrypt), tehranTime (slots), digits, HttpError…
 ```
-
-Every main folder has a short `README.md` and every file starts with a one-line comment explaining its role.
 
 ---
 
 ## Where do I change…? (to change X, edit file Y)
 
-### Website content (all Persian texts)
+### Website content
 
-| To change…                                                       | Edit                                                       |
-| ---------------------------------------------------------------- | ---------------------------------------------------------- |
-| Coach name, phone, Instagram, city, address                      | `client/src/config/site.js`                                |
-| Header / panel menu items                                        | `client/src/data/navigation.js`                            |
-| Hero headline, buttons, stats, marquee text                      | `client/src/data/home.js` (`hero`, `stats`, `marqueeText`) |
-| Home "about me" preview, panel preview, final CTA                | `client/src/data/home.js`                                  |
-| Hero background photo                                            | replace `client/public/images/hero.webp`                   |
-| The six services / four steps / panel features                   | `client/src/data/services.js`                              |
-| Plan prices, features, quarterly discount, comparison table, FAQ | `client/src/data/plans.js`                                 |
-| Testimonials                                                     | `client/src/data/testimonials.js`                          |
-| Results (before/after cards) and filters                         | `client/src/data/results.js`                               |
-| About page (story, credentials, timeline, philosophy)            | `client/src/data/about.js`                                 |
-| Contact page cards, working hours, goal options                  | `client/src/data/contact.js`                               |
-| Goals offered at athlete sign-up                                 | `client/src/data/athleteGoals.js`                          |
-| Program templates in the coach program builder                   | `client/src/data/programTemplates.js`                      |
-| Footer                                                           | `client/src/components/layout/SiteFooter.jsx`              |
+| To change…                                                   | Edit                                                           |
+| ------------------------------------------------------------ | -------------------------------------------------------------- |
+| Coach name, phone, Instagram, address, hours, demo logins    | `client/src/config/site.js`                                    |
+| Header / footer menu, coach dashboard menu                   | `client/src/data/navigation.js`                                |
+| Home hero, the six "paths", "how it works" steps             | `client/src/data/home.js`                                      |
+| Coach intro: story, stats, credentials, philosophy, gallery  | `client/src/data/coach.js`                                     |
+| Testimonials, rating summary, before/after cards, categories | `client/src/data/testimonials.js`                              |
+| Default courses + course categories                          | `client/src/data/catalog/courses.js` *                         |
+| Default program types + categories + their dashboard modules | `client/src/data/catalog/programTypes.js` *                    |
+| Assessment types (title, price, duration, what's included)   | `client/src/data/catalog/assessments.js` *                     |
+| Athlete dashboard modules (labels, icons, routes)            | `client/src/data/athleteModules.js`                            |
+| Workout / nutrition templates in the coach editors           | `client/src/data/programTemplates.js`, `nutritionTemplates.js` |
+| Order of sections on the home page                           | `client/src/pages/home/HomePage.jsx`                           |
+| Footer                                                       | `client/src/components/layout/SiteFooter.jsx`                  |
+
+\* These are the **defaults**: the server copies them into its database on first start. After that the
+coach edits courses and program types live from **Dashboard → دوره‌ها و برنامه‌ها**. To apply changed
+defaults, run `npm run reset-data -w server` (this also resets demo athletes, chats and bookings).
 
 ### Look & layout
 
-| To change…                              | Edit                                                                                                                       |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Brand colors, font, shadows, animations | `client/tailwind.config.js`                                                                                                |
-| Global CSS / fonts                      | `client/src/styles/index.css`                                                                                              |
-| Button styles                           | `client/src/components/ui/Button.jsx`                                                                                      |
-| Section headings (lime kicker + title)  | `client/src/components/ui/SectionTitle.jsx`                                                                                |
-| A home section's layout                 | the matching file in `client/src/features/home/`                                                                           |
-| Order of sections on the home page      | `client/src/pages/home/HomePage.jsx`                                                                                       |
-| Marquee speed                           | `animation.marquee` in `client/tailwind.config.js`                                                                         |
-| Panel sidebar / mobile bottom bar       | `client/src/components/layout/PanelSidebar.jsx`, `PanelBottomNav.jsx`                                                      |
-| Add a new page                          | create `client/src/pages/<name>/<Name>Page.jsx`, add it in `client/src/app/router.jsx` and `client/src/data/navigation.js` |
-| PWA name / icons / colors               | `client/vite.config.js` (`VitePWA.manifest`) + `client/public/icons/`                                                      |
+| To change…                                      | Edit                                                                                                                                                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Colors, fonts, shadows, animations              | `client/tailwind.config.js`                                                                                                                                                                      |
+| Global CSS, font loading, `.eyebrow` style      | `client/src/styles/index.css`                                                                                                                                                                    |
+| Logo (mark + lockup)                            | `client/src/components/brand/` + `client/public/brand/`                                                                                                                                          |
+| Favicon / PWA icons / app name                  | `client/public/brand/favicon.svg`, `client/public/icons/`, `client/vite.config.js`                                                                                                               |
+| Placeholder "photos" → real photos              | replace `<ArtPanel …>` with `<img>` where used (`features/home/HeroSection.jsx`, `pages/about/AboutPage.jsx`, `features/catalog/CourseCard.jsx`, `features/testimonials/TransformationCard.jsx`) |
+| Public page top band                            | `client/src/components/site/PageIntro.jsx`                                                                                                                                                       |
+| Category menu (courses, programs, testimonials) | `client/src/components/site/CategoryMenu.jsx`                                                                                                                                                    |
+| Dashboard sidebar / phone bottom bar            | `client/src/components/layout/PanelSidebar.jsx`, `PanelBottomNav.jsx`                                                                                                                            |
+| Dashboard buttons, cards, badges                | `client/src/components/ui/`                                                                                                                                                                      |
+| Add a public page                               | create `client/src/pages/<name>/<Name>Page.jsx`, add it to `client/src/app/router.jsx` and `client/src/data/navigation.js`                                                                       |
 
-### Panel features
+### Features & rules
 
-| To change…                                        | Edit                                                                         |
-| ------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Built-in exercises (name, muscle, cue, dumbbells) | `server/src/data/builtInMoves.js`                                            |
-| 3D key poses of built-in exercises                | `client/src/features/three/movePoses.js`                                     |
-| Animation timing / default tempo                  | `client/src/features/three/poseMath.js` (`DEFAULT_VARIANT`, `tempoProgress`) |
-| Simple mannequin look (colors, proportions)       | `client/src/features/three/buildMannequin.js`                                |
-| Realistic model (body shapes, muscle coloring)    | `client/src/features/three/HumanoidRig.js`                                   |
-| Which muscles light up per exercise               | `client/src/features/three/muscles.js`                                       |
-| Lights / floor of the 3D stage                    | `client/src/features/three/StageEnvironment.jsx`                             |
-| Guided workout & rest timer                       | `client/src/features/workout/WorkoutPlayer.jsx`, `useCountdown.js`           |
-| Workout reminder                                  | `client/src/features/workout/ReminderCard.jsx`, `reminder.js`                |
-| Form-check rules (angles, tolerances, tips)       | `client/src/features/formCheck/formRules.js`                                 |
-| Rep counting & scoring                            | `client/src/features/formCheck/RepCounter.js`                                |
-| Chat polling interval                             | `CHAT_REFRESH_MS` in `client/src/hooks/api/queryKeys.js`                     |
-| Demo data (athletes, programs, chats…)            | `server/src/data/seedData.js` then `npm run reset-data -w server`            |
-| Athlete login & sign-up page                      | `client/src/pages/login/AthleteLoginPage.jsx`                                |
-| Coach login page                                  | `client/src/pages/coach-login/CoachLoginPage.jsx`                            |
-| Shared login UI / logic                           | `client/src/components/auth/`, `client/src/hooks/auth/useOtpLogin.js`        |
-| Login / OTP rules                                 | `server/src/services/auth.service.js`                                        |
-| Who may access what                               | `server/src/routes/*.routes.js` + `server/src/middlewares/`                  |
-
----
-
-## Environment variables
-
-### `server/.env` (copy from `server/.env.example`)
-
-| Variable         | Default                 | Meaning                                                |
-| ---------------- | ----------------------- | ------------------------------------------------------ |
-| `PORT`           | `4000`                  | API port                                               |
-| `CLIENT_ORIGIN`  | `http://localhost:5173` | Allowed CORS origin(s), comma separated                |
-| `JWT_SECRET`     | dev value               | **Set a long random string in production**             |
-| `JWT_EXPIRES_IN` | `7d`                    | Login lifetime                                         |
-| `DATA_FILE`      | `data/db.json`          | Where the JSON store is written                        |
-| `DEMO_OTP`       | `true`                  | Show the "any 5-digit code" hint (no SMS provider yet) |
-
-### `client/.env` (copy from `client/.env.example`)
-
-| Variable                   | Meaning                                                                                                  |
-| -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `VITE_API_URL`             | API base URL. Empty in dev (Vite proxies `/api`). In production e.g. `https://your-api.onrender.com/api` |
-| `VITE_MEDIAPIPE_WASM_URL`  | MediaPipe WASM files (default: jsDelivr CDN)                                                             |
-| `VITE_MEDIAPIPE_MODEL_URL` | Pose model file (default: Google storage, ~10 MB, downloaded once)                                       |
+| To change…                                       | Edit                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Booking form / steps                             | `client/src/pages/booking/BookingPage.jsx`, `client/src/features/booking/`                 |
+| Booking rules (statuses, double-booking, cancel) | `server/src/services/bookings.service.js`                                                  |
+| Open slots (default seed times, Friday off)      | `seedSlots()` in `server/src/data/seedData.js`; coach adds more at `/coach/schedule`       |
+| Preset times in the coach slot picker            | `PRESET_TIMES` in `client/src/features/coach/SlotAdder.jsx`                                |
+| Which modules an athlete sees                    | coach: athlete page → «نوع برنامه و بخش‌های پنل»; defaults: `modules` in `programTypes.js` |
+| Login / sign-up rules, password length           | `server/src/services/auth.service.js`, `server/src/utils/password.js`                      |
+| Demo data (athletes, programs, nutrition, chats) | `server/src/data/seedData.js`, `seedPlans.js`, then `npm run reset-data -w server`         |
+| Built-in exercises                               | `server/src/data/builtInMoves.js` (+ 3D poses in `client/src/features/three/movePoses.js`) |
+| 3D stage, model look, muscle colors              | `client/src/features/three/` (see its README)                                              |
+| Form-check rules                                 | `client/src/features/formCheck/formRules.js`                                               |
+| Chat polling interval                            | `CHAT_REFRESH_MS` in `client/src/hooks/api/queryKeys.js`                                   |
+| Who may access what                              | `server/src/routes/*.routes.js` + `server/src/middlewares/`                                |
 
 ---
 
@@ -195,65 +193,77 @@ Every main folder has a short `README.md` and every file starts with a one-line 
 
 All routes are under `/api`. Logged-in routes need `Authorization: Bearer <token>`.
 
-| Method & path                                                          | Who                             | Purpose                                   |
-| ---------------------------------------------------------------------- | ------------------------------- | ----------------------------------------- |
-| `POST /auth/request-otp`                                               | public                          | Ask for a login code                      |
-| `POST /auth/verify-otp`                                                | public                          | Log in (and sign up new athletes)         |
-| `GET /auth/me`                                                         | logged in                       | Current session                           |
-| `GET /content/plans · services · testimonials · results · faq`         | public                          | Marketing content                         |
-| `POST /contact`                                                        | public                          | Consultation request (name, phone, plan…) |
-| `GET /contact` · `PATCH /contact/:id/read`                             | coach                           | Contact-form inbox                        |
-| `GET /athletes` · `GET /athletes/:id`                                  | coach / self                    | Athletes                                  |
-| `POST /athletes/:id/weights`                                           | coach / self                    | Log weight                                |
-| `GET /programs/:athleteId` · `PUT …`                                   | read: coach/self · write: coach | Workout program                           |
-| `GET /panel/today`                                                     | athlete                         | Workout of the day (or next one)          |
-| `GET /panel/coach`                                                     | logged in                       | Coach profile                             |
-| `GET /moves` · `POST /moves` · `DELETE /moves/:id`                     | read: all · write: coach        | Exercise library                          |
-| `GET /variants/:athleteId` · `PUT /variants/:athleteId/:moveId`        | read: coach/self · write: coach | Per-athlete 3D tuning                     |
-| `GET /chat/:athleteId` · `POST …` · `POST …/read` · `GET /chat/unread` | coach / self                    | Chat                                      |
-| `GET /form-checks/:athleteId` · `POST …`                               | coach / self                    | Camera form-check reports                 |
+| Method & path                                                                                 | Who                                 | Purpose                                     |
+| --------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------- |
+| `POST /auth/login` `{ phone, password, role }`                                                | public                              | Log in (`role` = `coach` \| `athlete`)      |
+| `POST /auth/signup` `{ name, phone, password, programTypeId }`                                | public                              | New athlete account                         |
+| `GET /auth/me`                                                                                | logged in                           | Current session                             |
+| `GET /catalog`                                                                                | public                              | Courses, program types, assessments         |
+| `PUT /catalog/:kind/:id` · `DELETE …` (`kind` = courses \| programTypes, `id` = `new` to add) | coach                               | Edit public catalog                         |
+| `GET /bookings/slots`                                                                         | public                              | Open future slots                           |
+| `POST /bookings` `{ slotId, assessmentId, name, phone, note }`                                | public (links athlete if logged in) | Book an assessment                          |
+| `GET /bookings` · `GET /bookings/mine`                                                        | coach · athlete                     | Booking lists                               |
+| `PATCH /bookings/:id` `{ status }`                                                            | coach (any) · athlete (cancel own)  | pending → confirmed → done / cancelled      |
+| `GET /slots` · `POST /slots` `{ date, times[] }` · `DELETE /slots/:id`                        | coach                               | Manage open times                           |
+| `GET /athletes` · `GET /athletes/:id`                                                         | coach / self                        | Athletes (password hashes never returned)   |
+| `PATCH /athletes/:id` `{ programTypeId, modules }`                                            | coach                               | Personalize the athlete dashboard           |
+| `PUT /athletes/:id/password` `{ password }`                                                   | coach                               | Reset an athlete's password                 |
+| `POST /athletes/:id/weights`                                                                  | coach / self                        | Log weight                                  |
+| `GET /programs/:athleteId` · `PUT …`                                                          | read: coach/self · write: coach     | Workout program (sending posts a chat note) |
+| `GET /nutrition/:athleteId` · `PUT …`                                                         | read: coach/self · write: coach     | Nutrition plan (sending posts a chat note)  |
+| `GET /panel/today` · `GET /panel/coach`                                                       | athlete · logged in                 | Workout of the day · coach profile          |
+| `GET /moves` · `POST /moves` · `DELETE /moves/:id`                                            | read: all · write: coach            | Exercise library                            |
+| `GET /variants/:athleteId` · `PUT /variants/:athleteId/:moveId`                               | read: coach/self · write: coach     | Per-athlete 3D move (saving = sending it)   |
+| `GET /chat/:athleteId` · `POST …` · `POST …/read` · `GET /chat/unread`                        | coach / self                        | Chat                                        |
+| `GET /form-checks/:athleteId` · `POST …`                                                      | coach / self                        | Camera form-check reports                   |
 
-The store is a JSON file — good for a demo or a small coach. To move to a real database, replace
+Booking slot dates/times are stored as **Tehran wall-clock** strings (`"2026-12-28"`, `"17:30"`).
+
+The store is a JSON file — fine for a demo or a small coach. To move to a real database, replace
 `server/src/data/store.js` (services only call `getDb()` / `updateDb()`).
+
+---
+
+## Environment variables
+
+`server/.env` (copy from `server/.env.example`): `PORT` (4000), `CLIENT_ORIGIN`
+(`http://localhost:5173`), `JWT_SECRET` (**set a long random string in production**),
+`JWT_EXPIRES_IN` (7d), `DATA_FILE` (`data/db.json`).
+
+`client/.env` (copy from `client/.env.example`): `VITE_API_URL` (empty = same origin),
+`VITE_MEDIAPIPE_WASM_URL`, `VITE_MEDIAPIPE_MODEL_URL`.
 
 ---
 
 ## Deploy
 
-### Option A — everything on Vercel (one project, recommended)
+### Vercel (one project, recommended)
 
-The repo root is ready for Vercel: `vercel.json` builds the client and serves the Express API as a serverless function from `api/index.mjs` on the same domain (so `VITE_API_URL` stays empty).
+The repo root is ready: `vercel.json` builds `client/dist` and serves the Express API from
+`api/index.mjs` on the same domain.
 
-1. Import the repo in Vercel and keep **Root Directory = `./`** (the repo root).
-2. Add the env var `JWT_SECRET` (any long random string). Optionally `DEMO_OTP=true`.
-3. Deploy. Site and API share one URL: `https://<project>.vercel.app` and `https://<project>.vercel.app/api/health`.
+1. Import the repo in Vercel, keep **Root Directory = `./`**.
+2. Add the env var `JWT_SECRET` (any long random string).
+3. Deploy → `https://<project>.vercel.app` and `https://<project>.vercel.app/api/health`.
 
-> On Vercel the JSON store is written to `/tmp`, so data (new athletes, chats, programs) resets whenever Vercel starts a fresh instance. Fine for a demo; for real use, swap `server/src/data/store.js` for a database (e.g. Vercel Postgres, Supabase, MongoDB Atlas) or use Option B.
+> On Vercel the JSON store lives in `/tmp/fg-coach-db.json`, so data (sign-ups, bookings, chats,
+> catalog edits) resets whenever Vercel starts a fresh instance. Fine for a demo; for real use swap
+> `server/src/data/store.js` for a database or run the API on a server with a persistent disk.
 
-### Option B — client on Vercel, server on a Node host
+### API on your own server (VPS)
 
-#### Client → Vercel
+Deploy the **whole repo** (the server reads the catalog defaults from `client/src/data/catalog`):
+`npm install && npm run build`, then `npm start` with `JWT_SECRET` and `CLIENT_ORIGIN` set. Serve
+`client/dist` with any static server/Nginx and proxy `/api` to the Node process. Keep
+`server/data/` on persistent storage.
 
-1. Import the repo in Vercel and set **Root Directory = `client`** (framework preset: Vite).
-2. Build command `npm run build`, output directory `dist` (defaults).
-3. Add env var `VITE_API_URL=https://<your-api-host>/api`.
-4. `client/vercel.json` already rewrites all routes to `index.html` so deep links like `/coach/studio` work.
-
-#### Server → any Node host (Render, Railway, Fly.io, a VPS…)
-
-1. Root directory `server`, build command `npm install`, start command `npm start`.
-2. Set `JWT_SECRET`, `CLIENT_ORIGIN=https://<your-vercel-domain>` and optionally `PORT`.
-3. Use a persistent disk (or volume) for `server/data/` so `db.json` survives restarts.
-
-The camera (form check, video-to-3D) and notifications require **HTTPS** in production (localhost is fine in dev).
+Camera features (form check, video-to-3D) and notifications need **HTTPS** in production.
 
 ---
 
 ## Notes
 
-- The realistic 3D humanoid is the MIT-licensed "Xbot" model from the three.js examples
-  (`client/public/models/Xbot.glb`, ~3 MB, loaded only on 3D views). If it fails to load, the simple mannequin is shown.
-- Camera form check and video-to-3D run **entirely in the browser**; videos are never uploaded — only the summary
-  (reps, score, tips) is saved.
-- Chat refreshes every 4 seconds (polling) — simple and works on any host.
-- Workout reminders are local notifications while the app/browser is open; reliable push with a locked phone needs a push server.
+- The 3D humanoid is the MIT-licensed "Xbot" model from the three.js examples (`client/public/models/Xbot.glb`).
+- Camera form check and video-to-3D run entirely in the browser; only the summary is saved.
+- Chat refreshes every 4 seconds (polling).
+- All imagery is placeholder art (gradients + the FG mark); no stock photos are hot-linked.

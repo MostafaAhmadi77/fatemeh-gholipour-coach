@@ -7,9 +7,10 @@ routes/  ->  middlewares/ (auth, validation)  ->  controllers/  ->  services/  -
 ```
 
 - `config/` – reads environment variables (one place for all settings)
-- `data/` – seed data + the tiny JSON-file store (no external DB)
+- `data/` – demo seed data (`seedData.js`, `seedPlans.js`), catalog defaults (imported from
+  `client/src/data/catalog`), built-in moves and the tiny JSON-file store
 - `routes/` – URL -> controller mapping, one file per resource
 - `controllers/` – read the request, call a service, send the response
-- `services/` – business rules (who can see what, how a program is saved…)
-- `middlewares/` – JWT auth, role checks, body validation, error handling
-- `utils/` – small helpers (ids, HttpError, asyncHandler)
+- `services/` – business rules (auth, bookings & slots, catalog, programs, nutrition…)
+- `middlewares/` – JWT auth (`requireAuth`, `optionalAuth`), role checks, body validation, errors
+- `utils/` – password hashing, Tehran time for slots, ids, HttpError, digits

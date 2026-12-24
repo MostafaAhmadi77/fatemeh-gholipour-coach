@@ -1,17 +1,10 @@
 # pages/
 
 One folder per route. A page only arranges sections/features — texts come from `src/data`.
+The full route list is in the root `README.md` (section "Routes") and in `src/app/router.jsx`.
 
-| Route                                | File                             |
-| ------------------------------------ | -------------------------------- |
-| `/`                                  | `home/HomePage.jsx`              |
-| `/about`                             | `about/AboutPage.jsx`            |
-| `/services`                          | `services/ServicesPage.jsx`      |
-| `/plans`                             | `plans/PlansPage.jsx`            |
-| `/results`                           | `results/ResultsPage.jsx`        |
-| `/contact` (`?plan=pro`)             | `contact/ContactPage.jsx`        |
-| `/login` (`?tab=register`) — athlete | `login/AthleteLoginPage.jsx`     |
-| `/coach/login` — coach               | `coach-login/CoachLoginPage.jsx` |
-| `/athlete/*`                         | `athlete/` (layout + 6 pages)    |
-| `/coach/*`                           | `coach/` (layout + 7 pages)      |
-| anything else                        | `not-found/NotFoundPage.jsx`     |
+- Public: `home/ about/ testimonials/ courses/ course-detail/ programs/ program-detail/ assessments/ booking/ not-found/`
+- Auth: `login/ signup/ coach-login/`
+- `athlete/` — layout + today, program, nutrition, viewer, form-check, progress, bookings, chat
+- `coach/` — layout + dashboard, athletes, athlete-detail, chat, bookings, program, nutrition,
+  studio, library, schedule, content

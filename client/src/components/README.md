@@ -1,5 +1,8 @@
 # components/
 
-- `ui/` — small, dumb, reusable building blocks (no data fetching). Import from `@/components/ui`.
-- `layout/` — page frames: public `SiteLayout` (header, mobile menu, footer), `PanelLayout`
-  (sidebar + mobile bottom nav), `ProtectedRoute` (role guard) and the floating `InstallAppButton`.
+- `brand/` — `BrandMark` (the FG monoline mark, takes the text color) and `BrandLogo` (mark + name).
+- `site/` — building blocks of the light public site. Import from `@/components/site`.
+- `ui/` — small reusable blocks of the dark dashboards. Import from `@/components/ui`.
+- `auth/` — `AuthCard` split-screen frame, `PhoneField`, `PasswordField`, `DemoHint`.
+- `layout/` — `SiteLayout` (header, mobile menu, footer), `PanelLayout` (sidebar + phone bottom bar
+  with a «بیشتر» sheet), `ProtectedRoute` (role guard) and the floating `InstallAppButton`.
