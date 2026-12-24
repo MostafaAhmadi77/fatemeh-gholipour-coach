@@ -3,14 +3,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { env } from '../config/env.js';
-import { createSeedData } from './seedData.js';
+import { DB_VERSION, createSeedData } from './seedData.js';
 
 let db = null;
 
 function loadFromDisk() {
   try {
     const saved = JSON.parse(fs.readFileSync(env.dataFile, 'utf8'));
-    if (saved?.version === 1) return saved;
+    if (saved?.version === DB_VERSION) return saved;
   } catch {
     // file missing or broken -> start from the seed data
   }

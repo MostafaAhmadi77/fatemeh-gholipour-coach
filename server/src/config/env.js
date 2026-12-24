@@ -16,8 +16,7 @@ export const env = {
   // On Vercel the project folder is read-only, so the JSON store lives in /tmp
   // (demo-grade: it resets whenever Vercel starts a fresh instance).
   dataFile: process.env.VERCEL
-    ? '/tmp/fitzone-db.json'
+    ? '/tmp/fg-coach-db.json'
     : path.resolve(serverRoot, process.env.DATA_FILE || 'data/db.json'),
-  demoOtp: (process.env.DEMO_OTP ?? 'true') === 'true',
   isProduction: process.env.NODE_ENV === 'production',
 };

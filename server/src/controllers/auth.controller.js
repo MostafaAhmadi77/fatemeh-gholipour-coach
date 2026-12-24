@@ -1,16 +1,22 @@
-// POST /api/auth/request-otp · POST /api/auth/verify-otp · GET /api/auth/me
+// POST /api/auth/login · POST /api/auth/signup · GET /api/auth/me
 import * as authService from '../services/auth.service.js';
 import { normalizePhone } from '../utils/digits.js';
 
-export function requestOtp(_req, res) {
-  res.json(authService.requestOtp());
+export function login(req, res) {
+  const { phone, password, role } = req.body;
+  res.json(authService.login({ phone: normalizePhone(phone), password, role }));
 }
 
-export function verifyOtp(req, res) {
-  const { phone, code, signup } = req.body;
-  res.json(
-    authService.verifyOtp({ phone: normalizePhone(phone), code: normalizePhone(code), signup }),
-  );
+export function signup(req, res) {
+  const { name, phone, password, programTypeId, weightKg } = req.body;
+  const result = authService.signup({
+    name: name.trim(),
+    phone: normalizePhone(phone),
+    password,
+    programTypeId,
+    weightKg: Number(weightKg) || null,
+  });
+  res.status(201).json(result);
 }
 
 export function me(req, res) {

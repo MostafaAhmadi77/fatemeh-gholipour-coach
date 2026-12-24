@@ -2,7 +2,7 @@
   "name": "server",
   "version": "1.0.0",
   "private": true,
-  "description": "FitZone API — Node.js + Express, JSON-file store, JWT auth",
+  "description": "Fatemeh Gholipour coaching API — Node.js + Express, JSON-file store, JWT + bcrypt auth",
   "type": "module",
   "main": "src/index.js",
   "scripts": {

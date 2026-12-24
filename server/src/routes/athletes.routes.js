@@ -1,17 +1,26 @@
-// /api/athletes — list (coach), detail and weight logging (coach or the athlete).
+// /api/athletes — list (coach), detail, coach edits & password reset, weight logging.
 import { Router } from 'express';
 import * as athletes from '../controllers/athletes.controller.js';
 import { canAccessAthlete } from '../middlewares/canAccessAthlete.js';
 import { requireRole } from '../middlewares/requireRole.js';
 import { validateBody } from '../middlewares/validateBody.js';
+import { passwordProblem } from '../utils/password.js';
 
 const router = Router(); // all routes here require login (see routes/index.js)
 
 const checkWeight = ({ kg }) =>
   !(Number(kg) > 20 && Number(kg) < 300) && 'وزن را بین ۲۰ تا ۳۰۰ کیلو وارد کنید.';
+const checkPassword = ({ password }) => passwordProblem(password);
 
 router.get('/', requireRole('coach'), athletes.list);
 router.get('/:athleteId', canAccessAthlete, athletes.getOne);
+router.patch('/:athleteId', requireRole('coach'), athletes.update);
+router.put(
+  '/:athleteId/password',
+  requireRole('coach'),
+  validateBody(checkPassword),
+  athletes.resetPassword,
+);
 router.post('/:athleteId/weights', canAccessAthlete, validateBody(checkWeight), athletes.addWeight);
 
 export default router;

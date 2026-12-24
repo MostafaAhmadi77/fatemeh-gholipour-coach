@@ -3,26 +3,30 @@ import { Router } from 'express';
 import { requireAuth } from '../middlewares/requireAuth.js';
 import athletesRoutes from './athletes.routes.js';
 import authRoutes from './auth.routes.js';
+import bookingsRoutes from './bookings.routes.js';
+import catalogRoutes from './catalog.routes.js';
 import chatRoutes from './chat.routes.js';
-import contactRoutes from './contact.routes.js';
-import contentRoutes from './content.routes.js';
 import formChecksRoutes from './formChecks.routes.js';
 import movesRoutes from './moves.routes.js';
+import nutritionRoutes from './nutrition.routes.js';
 import panelRoutes from './panel.routes.js';
 import programsRoutes from './programs.routes.js';
+import slotsRoutes from './slots.routes.js';
 import variantsRoutes from './variants.routes.js';
 
 const router = Router();
 
-// Public
+// Public (some routes inside check login themselves)
 router.get('/health', (_req, res) => res.json({ ok: true }));
 router.use('/auth', authRoutes);
-router.use('/content', contentRoutes);
-router.use('/contact', contactRoutes); // POST is public, inbox is coach-only
+router.use('/catalog', catalogRoutes); // GET public, edits coach-only
+router.use('/bookings', bookingsRoutes); // slots + POST public, lists need login
 
 // Logged-in users (coach or athlete)
 router.use('/athletes', requireAuth, athletesRoutes);
 router.use('/programs', requireAuth, programsRoutes);
+router.use('/nutrition', requireAuth, nutritionRoutes);
+router.use('/slots', requireAuth, slotsRoutes);
 router.use('/panel', requireAuth, panelRoutes);
 router.use('/moves', requireAuth, movesRoutes);
 router.use('/variants', requireAuth, variantsRoutes);

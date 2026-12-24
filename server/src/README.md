@@ -1,6 +1,6 @@
 # server/src
 
-Express API for the FitZone panel. Request flow:
+Express API for the Fatemeh Gholipour coaching site and dashboards. Request flow:
 
 ```
 routes/  ->  middlewares/ (auth, validation)  ->  controllers/  ->  services/  ->  data/store.js

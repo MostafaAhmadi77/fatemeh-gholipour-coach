@@ -1,9 +1,21 @@
 // Demo data written to db.json the first time the server starts (or with `npm run reset-data`).
-// Demo logins:  coach 09120000000  ·  athlete 09121234567  ·  OTP: any 5 digits.
+// Demo logins (phone / password):
+//   coach   09120000000 / coach1234      (login at /coach/login)
+//   athletes 09121234567, 09359876543, 09191112233, 09124445566 / athlete1234
+import { hashPassword } from '../utils/password.js';
+import { addDays, tehranNow, weekDay } from '../utils/tehranTime.js';
+import { assessments, courses, programTypes } from './catalogDefaults.js';
+import { seedNutrition, seedPrograms } from './seedPlans.js';
+
+export const DB_VERSION = 2;
+export const DEMO_COACH_PHONE = '09120000000';
+const DEMO_COACH_PASSWORD = 'coach1234';
+const DEMO_ATHLETE_PASSWORD = 'athlete1234';
+
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
-
 const iso = (time) => new Date(time).toISOString();
+const modulesOf = (programTypeId) => programTypes.find((p) => p.id === programTypeId).modules;
 
 // Builds a weight history ending today, one entry every `gapDays` days.
 function weightHistory(kilos, gapDays, now) {
@@ -13,84 +25,128 @@ function weightHistory(kilos, gapDays, now) {
   }));
 }
 
-export const DEMO_COACH_PHONE = '09120000000';
+function athlete(id, name, phone, programTypeId, kilos, gapDays, joinedDaysAgo, passwordHash, now) {
+  return {
+    id,
+    name,
+    phone,
+    passwordHash,
+    programTypeId,
+    modules: modulesOf(programTypeId),
+    startWeight: kilos[0],
+    joinedAt: iso(now - joinedDaysAgo * DAY_MS),
+    weights: weightHistory(kilos, gapDays, now),
+  };
+}
+
+// Open slots for the next 14 days (no Fridays), four times a day.
+function seedSlots() {
+  const today = tehranNow().slice(0, 10);
+  const slots = [];
+  for (let offset = 1; offset <= 14; offset++) {
+    const date = addDays(today, offset);
+    if (weekDay(date) === 5) continue; // Friday off
+    for (const time of ['10:00', '11:30', '17:00', '18:30']) {
+      slots.push({ id: `s-${date}-${time.replace(':', '')}`, date, time, bookingId: null });
+    }
+  }
+  return slots;
+}
+
+function seedBookings(slots, now) {
+  const bookings = [
+    {
+      id: 'b1',
+      slotId: slots[1].id,
+      assessmentId: 'body-composition',
+      athleteId: 'a1',
+      name: 'مریم',
+      phone: '09121234567',
+      note: 'آنالیز ماهانه',
+      status: 'confirmed',
+      createdAt: iso(now - 2 * DAY_MS),
+    },
+    {
+      id: 'b2',
+      slotId: slots[6].id,
+      assessmentId: 'posture',
+      athleteId: null,
+      name: 'شیوا کریمی',
+      phone: '09351231234',
+      note: 'درد گردن پشت میز',
+      status: 'pending',
+      createdAt: iso(now - 5 * HOUR_MS),
+    },
+  ];
+  for (const booking of bookings) slots.find((s) => s.id === booking.slotId).bookingId = booking.id;
+  return bookings;
+}
 
 export function createSeedData(now = Date.now()) {
+  const athletePassword = hashPassword(DEMO_ATHLETE_PASSWORD);
+  const slots = seedSlots();
+
   return {
-    version: 1,
+    version: DB_VERSION,
     coach: {
       id: 'c1',
-      name: 'سارا احمدی',
+      name: 'فاطمه قلی‌پور',
       phone: DEMO_COACH_PHONE,
-      specialty: 'مربی بدنسازی و فیتنس بانوان',
-      city: 'اصفهان',
-      bio: 'مربی رسمی بدنسازی و فیتنس با سال‌ها تجربه در باشگاه‌های بانوان. تمرکزم روی چربی‌سوزی، فرم‌دهی و افزایش قدرت است؛ با برنامه‌ای که با بدن و زندگی تو جور باشد.',
+      passwordHash: hashPassword(DEMO_COACH_PASSWORD),
+      specialty: 'مربی بدنسازی، فیتنس و حرکات اصلاحی بانوان',
     },
     athletes: [
-      {
-        id: 'a1',
-        name: 'مریم',
-        phone: '09121234567',
-        goal: 'کاهش وزن',
-        startWeight: 66,
-        joinedAt: iso(now - 40 * DAY_MS),
-        weights: weightHistory([66, 65.2, 64.5, 63.8, 63.1, 62.4], 7, now),
-      },
-      {
-        id: 'a2',
-        name: 'نگار',
-        phone: '09359876543',
-        goal: 'فرم‌دهی',
-        startWeight: 58,
-        joinedAt: iso(now - 35 * DAY_MS),
-        weights: weightHistory([58, 57.6, 57.8, 57.3], 10, now),
-      },
-      {
-        id: 'a3',
-        name: 'الهام',
-        phone: '09191112233',
-        goal: 'قدرت',
-        startWeight: 70,
-        joinedAt: iso(now - 30 * DAY_MS),
-        weights: weightHistory([70, 70.4, 71], 14, now),
-      },
+      athlete(
+        'a1',
+        'مریم',
+        '09121234567',
+        'weight-loss',
+        [66, 65.2, 64.5, 63.8, 63.1, 62.4],
+        7,
+        40,
+        athletePassword,
+        now,
+      ),
+      athlete(
+        'a2',
+        'نگار',
+        '09359876543',
+        'home-workout',
+        [58, 57.6, 57.8, 57.3],
+        10,
+        35,
+        athletePassword,
+        now,
+      ),
+      athlete(
+        'a3',
+        'الهام',
+        '09191112233',
+        'muscle-gain',
+        [56, 56.4, 57, 57.5],
+        10,
+        30,
+        athletePassword,
+        now,
+      ),
+      athlete(
+        'a4',
+        'سمیرا',
+        '09124445566',
+        'postpartum',
+        [72, 71.1, 70.4],
+        14,
+        28,
+        athletePassword,
+        now,
+      ),
     ],
-    // programs[athleteId] = the program currently assigned to that athlete
-    programs: {
-      a1: {
-        id: 'p1',
-        title: 'برنامه کاهش وزن · ماه اول',
-        note: 'قبل از هر جلسه ۱۰ دقیقه گرم کردن. آب زیاد بخور 💧',
-        sentAt: iso(now - 2 * DAY_MS),
-        days: [
-          {
-            day: 'شنبه',
-            exercises: [
-              { moveId: 'squat', sets: 4, reps: '12', restSec: 60 },
-              { moveId: 'lunge', sets: 3, reps: '10', restSec: 60 },
-              { moveId: 'plank', sets: 3, reps: '40 ثانیه', restSec: 45 },
-            ],
-          },
-          {
-            day: 'دوشنبه',
-            exercises: [
-              { moveId: 'shoulder-press', sets: 3, reps: '12', restSec: 60 },
-              { moveId: 'bicep-curl', sets: 3, reps: '12', restSec: 45 },
-              { moveId: 'glute-bridge', sets: 3, reps: '15', restSec: 45 },
-            ],
-          },
-          {
-            day: 'چهارشنبه',
-            exercises: [
-              { moveId: 'deadlift', sets: 4, reps: '10', restSec: 90 },
-              { moveId: 'hip-thrust', sets: 4, reps: '12', restSec: 75 },
-              { moveId: 'plank', sets: 3, reps: '45 ثانیه', restSec: 45 },
-            ],
-          },
-        ],
-      },
-    },
-    // chats[athleteId] = messages between the coach and that athlete
+    // editable copy of the public catalog (coach edits it from her dashboard)
+    catalog: { courses, programTypes, assessments },
+    programs: seedPrograms(now), // programs[athleteId]
+    nutrition: seedNutrition(now), // nutrition[athleteId]
+    slots,
+    bookings: seedBookings(slots, now),
     chats: {
       a1: [
         {
@@ -102,7 +158,7 @@ export function createSeedData(now = Date.now()) {
         {
           id: 'm2',
           from: 'athlete',
-          text: 'مرسی سارا جون! امروز اسکات رو با ۱۲ کیلو زدم 🙌',
+          text: 'مرسی فاطمه جون! امروز اسکات رو با ۱۲ کیلو زدم 🙌',
           time: iso(now - 5 * HOUR_MS),
         },
         { id: 'm3', from: 'athlete', text: 'وزنم رسید به ۶۲٫۴', time: iso(now - 4 * HOUR_MS) },
@@ -111,22 +167,28 @@ export function createSeedData(now = Date.now()) {
         {
           id: 'm4',
           from: 'athlete',
-          text: 'سلام، برای فرم‌دهی پایین‌تنه چی پیشنهاد می‌کنی؟',
+          text: 'سلام، توی خونه فقط دو تا دمبل ۳ کیلویی دارم، کافیه؟',
           time: iso(now - DAY_MS),
         },
         {
           id: 'm5',
           from: 'coach',
-          text: 'سلام نگار جان، این هفته برنامه‌ت رو می‌فرستم.',
+          text: 'سلام نگار جان، کاملاً کافیه؛ برنامه‌ت رو با همین‌ها نوشتم.',
           time: iso(now - 20 * HOUR_MS),
         },
       ],
+      a4: [
+        {
+          id: 'm6',
+          from: 'coach',
+          text: 'سمیرا جان این هفته فقط تمرین‌های تنفس و کف لگن، عجله نکن 🌸',
+          time: iso(now - 3 * DAY_MS),
+        },
+      ],
     },
-    // coachSeen[athleteId] = last time the coach opened that chat (for unread counts)
-    coachSeen: {},
-    // moves the coach built in the 3D studio
-    customMoves: [],
-    // variants[athleteId][moveId] = coach's per-athlete tuning of a 3D move
+    coachSeen: {}, // coachSeen[athleteId] = last time the coach opened that chat
+    customMoves: [], // moves the coach built in the 3D studio
+    // variants[athleteId][moveId] = coach's per-athlete tuning of a 3D move ("sent" to that athlete)
     variants: {
       a1: {
         squat: {
@@ -142,10 +204,10 @@ export function createSeedData(now = Date.now()) {
           az: 40,
           el: 12,
           note: 'فعلاً تا ۸۵٪ پایین برو؛ زانو هم‌جهت پنجه.',
+          sentAt: iso(now - 3 * DAY_MS),
         },
       },
     },
-    // formChecks[athleteId] = camera form-check reports
     formChecks: {
       a1: [
         {
@@ -163,7 +225,5 @@ export function createSeedData(now = Date.now()) {
         },
       ],
     },
-    // messages sent from the public contact form
-    contactRequests: [],
   };
 }
