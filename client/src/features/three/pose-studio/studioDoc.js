@@ -18,7 +18,7 @@ export const newDoc = (frames = [newFrame()], props = {}) => ({
   props: { equipment: 'none', bench: false, mat: false, ...props },
   speed: 1,
   reps: 10,
-  mirror: isSymmetric(frames[0].pose),
+  mirror: false, // left and right are edited separately; «قرینه» is an opt-in
 });
 
 const updateFrame = (doc, fn) => ({

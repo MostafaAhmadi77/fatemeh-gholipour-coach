@@ -1,9 +1,8 @@
-// The 2–3 plain-language sliders of the selected body part, limited to what the joint can do.
-import { Button, RangeSlider } from '@/components/ui';
-import { toPersianDigits } from '@/utils/digits';
+// The 2–3 plain-language controls (slider + typed number) of the selected body part,
+// limited to what the joint can do. Left and right are separate unless «قرینه» is turned on.
+import { Button } from '@/components/ui';
 import { getValue, mirrorPartId, PARTS } from '../rig/joints';
-
-const degrees = (v) => `${toPersianDigits(Math.round(v))}°`;
+import { JointControl } from './JointControl';
 
 export function JointSliders({ partId, pose, mirror, onChange, onReset, onCopy }) {
   const part = PARTS[partId];
@@ -24,13 +23,12 @@ export function JointSliders({ partId, pose, mirror, onChange, onReset, onCopy }
         )}
       </div>
       {part.sliders.map((slider) => (
-        <RangeSlider
+        <JointControl
           key={slider.key}
           label={slider.label}
           value={getValue(pose, partId, slider.key)}
           min={slider.min}
           max={slider.max}
-          format={degrees}
           onChange={(v) => onChange(partId, slider.key, v)}
         />
       ))}

@@ -193,7 +193,6 @@ export default function PoseStudio() {
                 const next = D.setPose(d, preset.pose);
                 return {
                   ...next,
-                  mirror: D.isSymmetric(preset.pose),
                   props: { ...d.props, ...(preset.props ?? {}) },
                 };
               })
