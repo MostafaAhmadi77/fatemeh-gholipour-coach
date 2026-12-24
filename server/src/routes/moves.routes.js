@@ -6,9 +6,12 @@ import { validateBody } from '../middlewares/validateBody.js';
 
 const router = Router();
 
-const checkMove = ({ name, pose }) => {
+// A move needs a name and either keyframes (`rig.frames`, Pose Studio) or the old start/end `pose`.
+const checkMove = ({ name, pose, rig }) => {
   if (!name || name.trim().length < 2) return 'نام حرکت را بنویس';
-  if (!Array.isArray(pose) || pose.length !== 2) return 'حالت شروع و پایان حرکت لازم است';
+  const hasFrames = Array.isArray(rig?.frames) && rig.frames.length >= 1 && rig.frames.length <= 40;
+  const hasPose = Array.isArray(pose) && pose.length === 2;
+  if (!hasFrames && !hasPose) return 'حداقل یک ژست برای حرکت لازم است';
   return null;
 };
 

@@ -1,0 +1,49 @@
+// The 2–3 plain-language sliders of the selected body part, limited to what the joint can do.
+import { Button, RangeSlider } from '@/components/ui';
+import { toPersianDigits } from '@/utils/digits';
+import { getValue, mirrorPartId, PARTS } from '../rig/joints';
+
+const degrees = (v) => `${toPersianDigits(Math.round(v))}°`;
+
+export function JointSliders({ partId, pose, mirror, onChange, onReset, onCopy }) {
+  const part = PARTS[partId];
+  if (!part) {
+    return (
+      <p className="border-line text-mute rounded-2xl border border-dashed p-4 text-center text-[13px] leading-7">
+        روی یک عضو بدنِ آدمک بزن (یا از فهرست انتخاب کن) تا تنظیماتش اینجا بیاید.
+      </p>
+    );
+  }
+  const sided = !!mirrorPartId(partId);
+  return (
+    <div className="border-line bg-ink flex flex-col gap-3 rounded-2xl border p-3">
+      <div className="flex items-center justify-between gap-2">
+        <b className="text-sage text-sm">{part.label}</b>
+        {sided && mirror && (
+          <span className="text-mute text-[11px]">قرینه روشن: سمت دیگر هم تغییر می‌کند</span>
+        )}
+      </div>
+      {part.sliders.map((slider) => (
+        <RangeSlider
+          key={slider.key}
+          label={slider.label}
+          value={getValue(pose, partId, slider.key)}
+          min={slider.min}
+          max={slider.max}
+          format={degrees}
+          onChange={(v) => onChange(partId, slider.key, v)}
+        />
+      ))}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="subtle" onClick={() => onReset(partId)}>
+          بازنشانی این عضو
+        </Button>
+        {sided && (
+          <Button size="sm" variant="subtle" onClick={() => onCopy(partId)}>
+            کپی به سمت دیگر
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
