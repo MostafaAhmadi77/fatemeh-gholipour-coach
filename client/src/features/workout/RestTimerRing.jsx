@@ -9,13 +9,13 @@ export function RestTimerRing({ secondsLeft, total }) {
   return (
     <div className="relative h-56 w-56">
       <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
-        <circle cx="60" cy="60" r={RADIUS} fill="none" stroke="#2A2F26" strokeWidth="8" />
+        <circle cx="60" cy="60" r={RADIUS} fill="none" stroke="#2E2520" strokeWidth="8" />
         <circle
           cx="60"
           cy="60"
           r={RADIUS}
           fill="none"
-          stroke="#C6F022"
+          stroke="#D6B985"
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={CIRCUMFERENCE}

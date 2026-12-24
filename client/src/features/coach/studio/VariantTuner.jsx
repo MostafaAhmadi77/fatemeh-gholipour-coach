@@ -43,7 +43,7 @@ export function VariantTuner({ athletes }) {
   async function save() {
     const cameraAngle = viewRef.current?.() ?? { az: variant.az, el: variant.el };
     await saveVariant.mutateAsync({ moveId, variant: { ...variant, ...cameraAngle } });
-    toast('تنظیم برای شاگرد ذخیره شد ✅');
+    toast('حرکت تنظیم‌شده برای شاگرد ارسال شد ✅');
   }
 
   return (
@@ -74,7 +74,6 @@ export function VariantTuner({ athletes }) {
             {athletes.map((athlete) => (
               <option key={athlete.id} value={athlete.id}>
                 {athlete.name}
-                {athlete.goal ? ` · ${athlete.goal}` : ''}
               </option>
             ))}
           </SelectField>
@@ -183,7 +182,7 @@ export function VariantTuner({ athletes }) {
         />
         <div className="grid grid-cols-2 gap-2">
           <Button onClick={save} disabled={!athleteId || saveVariant.isPending}>
-            ذخیره برای شاگرد
+            ذخیره و ارسال برای شاگرد
           </Button>
           <Button variant="ghost" onClick={() => setVariant({ ...DEFAULT_VARIANT })}>
             بازنشانی

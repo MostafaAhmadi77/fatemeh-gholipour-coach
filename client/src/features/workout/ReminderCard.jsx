@@ -44,7 +44,7 @@ export function ReminderCard({ athleteId }) {
     setPermission(result);
     if (result !== 'granted') return toast('اجازه اعلان داده نشد');
     await showNotification(
-      'FitZone · آزمایش',
+      'فاطمه قلی‌پور · آزمایش',
       reminderText(program, new Date(), (id) => byId(id).name),
     );
     toast('اعلان آزمایشی فرستاده شد');
@@ -73,7 +73,7 @@ export function ReminderCard({ athleteId }) {
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <CardTitle className="flex items-center gap-2">
-          <Icon name="clock" className="text-lime h-5 w-5" /> یادآور تمرین
+          <Icon name="clock" className="text-gold h-5 w-5" /> یادآور تمرین
         </CardTitle>
         {reminder.on && <Badge>فعال</Badge>}
       </div>

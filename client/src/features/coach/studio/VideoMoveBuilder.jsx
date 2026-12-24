@@ -103,7 +103,7 @@ export function VideoMoveBuilder() {
             className="absolute inset-0 h-full w-full object-cover"
           />
           {recorder.state === 'countdown' && (
-            <div className="text-lime absolute inset-0 grid place-items-center text-7xl font-black">
+            <div className="text-gold absolute inset-0 grid place-items-center text-7xl font-black">
               {toPersianDigits(recorder.countdown)}
             </div>
           )}
@@ -120,7 +120,7 @@ export function VideoMoveBuilder() {
               <div className="text-mute max-w-sm text-center text-sm leading-7">
                 <p className="mb-2 text-base font-bold text-white">راهنمای فیلم‌برداری</p>
                 <p>
-                  گوشی را از <b className="text-lime">بغل</b> و هم‌ارتفاع لگن بگذار، تمام بدن (سر تا
+                  گوشی را از <b className="text-gold">بغل</b> و هم‌ارتفاع لگن بگذار، تمام بدن (سر تا
                   پنجه) در کادر باشد، نور کافی و پس‌زمینه ساده. ۲ تا ۳ تکرار آهسته کافی است.
                 </p>
               </div>
@@ -179,7 +179,7 @@ export function VideoMoveBuilder() {
         {analyzing && (
           <div className="bg-ink h-2 overflow-hidden rounded-full">
             <i
-              className="bg-lime block h-full transition-all"
+              className="bg-gold block h-full transition-all"
               style={{ width: `${Math.round(progress * 100)}%` }}
             />
           </div>

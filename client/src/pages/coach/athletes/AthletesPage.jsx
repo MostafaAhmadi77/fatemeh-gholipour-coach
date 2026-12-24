@@ -12,14 +12,17 @@ export default function AthletesPage() {
   const [search, setSearch] = useState('');
   const filtered = athletes.filter(
     (a) =>
-      !search || a.name.includes(search) || a.phone.includes(search) || a.goal.includes(search),
+      !search ||
+      a.name.includes(search) ||
+      a.phone.includes(search) ||
+      toPersianDigits(a.phone).includes(search),
   );
 
   return (
     <div>
       <PageHeader
         title="شاگردان"
-        subtitle={`${toPersianDigits(athletes.length)} شاگرد · شاگرد جدید از صفحه ورود ثبت‌نام می‌کند و مستقیم به شما وصل می‌شود.`}
+        subtitle={`${toPersianDigits(athletes.length)} شاگرد · شاگرد جدید از صفحه ثبت‌نام حساب می‌سازد و مستقیم به شما وصل می‌شود.`}
       />
       <Card>
         <label className="border-line bg-ink mb-4 flex items-center gap-2 rounded-full border px-4">
@@ -27,7 +30,7 @@ export default function AthletesPage() {
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="جستجوی نام، شماره یا هدف…"
+            placeholder="جستجوی نام یا شماره…"
             className="h-11 flex-1 bg-transparent text-sm outline-none"
           />
         </label>

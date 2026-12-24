@@ -26,7 +26,7 @@ export default function CoachProgramPage() {
         >
           {athletes.map((a) => (
             <option key={a.id} value={a.id}>
-              {a.name} · {a.goal}
+              {a.name}
             </option>
           ))}
         </SelectField>

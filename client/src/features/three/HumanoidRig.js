@@ -109,7 +109,7 @@ export class HumanoidRig {
   regions = {};
   yOffset = 0;
   baseColor = new THREE.Color(0xeae6dd);
-  hotColor = new THREE.Color(0xff5a2e).convertSRGBToLinear();
+  hotColor = new THREE.Color(0xe0796b).convertSRGBToLinear();
   muscles = null;
   musclesOn = true;
   frame = 0;
@@ -146,7 +146,7 @@ export class HumanoidRig {
       metalness: 0.06,
     });
     this.joints.material = new THREE.MeshStandardMaterial({
-      color: 0x1f231c,
+      color: 0x241d18,
       roughness: 0.45,
       metalness: 0.35,
     });
@@ -166,11 +166,11 @@ export class HumanoidRig {
       roughness: 0.5,
       metalness: 0.4,
     });
-    const plateMaterial = new THREE.MeshStandardMaterial({ color: 0xc6f022, roughness: 0.4 });
+    const plateMaterial = new THREE.MeshStandardMaterial({ color: 0xd6b985, roughness: 0.4 });
     this.dumbbells = [0, 1].map(() => createDumbbell(barMaterial, plateMaterial));
 
     // Ponytail on the head bone (shown for the female shape)
-    const hairMaterial = new THREE.MeshStandardMaterial({ color: 0x1a1c17, roughness: 0.65 });
+    const hairMaterial = new THREE.MeshStandardMaterial({ color: 0x1c1612, roughness: 0.65 });
     this.ponytail = new THREE.Group();
     const bun = new THREE.Mesh(new THREE.SphereGeometry(4.6, 16, 12), hairMaterial);
     bun.position.set(0, 13, -9.5);
@@ -364,8 +364,8 @@ export class HumanoidRig {
       prep.mesh.geometry.computeBoundingSphere();
     }
     this.ponytail.visible = sex === 'f';
-    this.baseColor = new THREE.Color(sex === 'f' ? 0xeae6dd : 0xc3c8bd).convertSRGBToLinear();
-    this.joints.material.color.set(sex === 'f' ? 0x1f231c : 0x2a3024);
+    this.baseColor = new THREE.Color(sex === 'f' ? 0xeae6dd : 0xcabfb2).convertSRGBToLinear();
+    this.joints.material.color.set(sex === 'f' ? 0x241d18 : 0x2e2520);
     this.paint(1);
   }
 

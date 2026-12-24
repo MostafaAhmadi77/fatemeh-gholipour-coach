@@ -50,7 +50,7 @@ export function useWorkoutReminder(athleteId) {
       if (wait > MAX_TIMEOUT_MS) return;
       timer = setTimeout(() => {
         showNotification(
-          'FitZone · وقت تمرین',
+          'فاطمه قلی‌پور · وقت تمرین',
           reminderText(program, next, (id) => byId(id).name),
         );
         timer = setTimeout(schedule, 60_000);

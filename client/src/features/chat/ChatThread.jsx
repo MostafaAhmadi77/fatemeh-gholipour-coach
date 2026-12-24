@@ -1,4 +1,4 @@
-// Chat box shared by coach and athlete. `me` = 'coach' | 'athlete' (my bubbles are lime).
+// Chat box shared by coach and athlete. `me` = 'coach' | 'athlete' (my bubbles are gold).
 import { useEffect, useRef, useState } from 'react';
 import { Avatar, Icon, Loader } from '@/components/ui';
 import { useChatMessages, useMarkChatRead, useSendMessage } from '@/hooks/api/useChat';
@@ -48,7 +48,7 @@ export function ChatThread({ athleteId, me, title, subtitle }) {
               <div
                 className={cn(
                   'max-w-[78%] rounded-2xl px-3.5 py-2 text-sm leading-7',
-                  mine ? 'bg-lime text-ink rounded-bl-md' : 'bg-surface-raised rounded-br-md',
+                  mine ? 'bg-gold text-ink rounded-bl-md' : 'bg-surface-raised rounded-br-md',
                 )}
               >
                 {message.text}
@@ -70,13 +70,13 @@ export function ChatThread({ athleteId, me, title, subtitle }) {
           onChange={(event) => setText(event.target.value)}
           placeholder="پیام بنویس…"
           aria-label="پیام"
-          className="border-line bg-ink focus:border-lime flex-1 rounded-full border px-4 text-sm outline-none"
+          className="border-line bg-ink focus:border-gold flex-1 rounded-full border px-4 text-sm outline-none"
         />
         <button
           type="submit"
           aria-label="ارسال"
           disabled={!text.trim()}
-          className="bg-lime text-ink grid h-11 w-11 place-items-center rounded-full disabled:opacity-50"
+          className="bg-gold text-ink grid h-11 w-11 place-items-center rounded-full disabled:opacity-50"
         >
           <Icon name="send" className="h-5 w-5 -scale-x-100" />
         </button>

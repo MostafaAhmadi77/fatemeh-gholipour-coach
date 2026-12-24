@@ -198,7 +198,7 @@ export function useCameraFormCheck({ rules, tempo, targetReps, onFinish }) {
 function drawSkeleton(ctx, points, ratio) {
   ctx.lineWidth = 4 * ratio;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(198,240,34,.9)';
+  ctx.strokeStyle = 'rgba(214,185,133,.9)';
   for (const [a, b] of SKELETON_LINES) {
     if ((points[a].v ?? 1) < 0.3 || (points[b].v ?? 1) < 0.3) continue;
     ctx.beginPath();

@@ -1,6 +1,6 @@
-// "/athlete/viewer" — pick any move and see it in 3D (with the coach's tuning, if any).
+// "/athlete/viewer" — moves the coach tuned & sent to this athlete first, then any move in 3D.
 import { Suspense, useState } from 'react';
-import { Badge, Card, PageHeader, SelectField } from '@/components/ui';
+import { Badge, Card, Chip, PageHeader, SelectField } from '@/components/ui';
 import { useMe } from '@/hooks/api/useAthletes';
 import { useMoves, useVariants } from '@/hooks/api/useMoves';
 import { ModelControls, MoveViewer, VariantNote } from '@/features/three';
@@ -9,7 +9,9 @@ export default function ViewerPage() {
   const { athleteId } = useMe();
   const { moves, byId } = useMoves();
   const { data: variants = {} } = useVariants(athleteId);
-  const [moveId, setMoveId] = useState('squat');
+  const sentIds = Object.keys(variants);
+  const [pickedId, setMoveId] = useState(null);
+  const moveId = pickedId ?? sentIds[0] ?? 'squat';
   const move = byId(moveId);
   const variant = variants[moveId];
 
@@ -19,6 +21,18 @@ export default function ViewerPage() {
         title="نمایش سه‌بعدی حرکات"
         subtitle="دور آدمک بچرخ و فرم درست را از هر زاویه ببین."
       />
+      {sentIds.length > 0 && (
+        <Card className="mb-4">
+          <p className="text-gold mb-2 text-sm font-bold">ارسال‌شده توسط مربی، مخصوص تو</p>
+          <div className="flex flex-wrap gap-2">
+            {sentIds.map((id) => (
+              <Chip key={id} on={id === moveId} onClick={() => setMoveId(id)}>
+                {byId(id).name}
+              </Chip>
+            ))}
+          </div>
+        </Card>
+      )}
       <div className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
         <Suspense
           fallback={<div className="bg-surface min-h-[440px] rounded-[22px] lg:min-h-[560px]" />}

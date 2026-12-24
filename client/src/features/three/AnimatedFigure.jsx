@@ -14,7 +14,7 @@ class ModelErrorBoundary extends Component {
     return { failed: true };
   }
   componentDidCatch(error) {
-    console.warn('[FitZone 3D]', error.message);
+    console.warn('[3D]', error.message);
     this.props.onError?.();
   }
   render() {

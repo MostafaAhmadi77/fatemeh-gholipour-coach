@@ -8,7 +8,7 @@ export function ExerciseCard({ exercise, move, personalized, on3D, onFormCheck }
       <button
         type="button"
         onClick={on3D}
-        className="bg-surface-raised text-lime hover:ring-lime grid h-16 w-16 shrink-0 place-items-center rounded-2xl transition hover:ring-1"
+        className="bg-surface-raised text-gold hover:ring-gold grid h-16 w-16 shrink-0 place-items-center rounded-2xl transition hover:ring-1"
         aria-label={`نمایش سه‌بعدی ${move.name}`}
       >
         <Icon name="cube" className="h-7 w-7" />
@@ -25,7 +25,7 @@ export function ExerciseCard({ exercise, move, personalized, on3D, onFormCheck }
           <button
             type="button"
             onClick={onFormCheck}
-            className="border-line hover:border-lime mt-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold"
+            className="border-line hover:border-gold mt-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold"
           >
             <Icon name="camera" className="h-4 w-4" /> بررسی فرم با دوربین
           </button>

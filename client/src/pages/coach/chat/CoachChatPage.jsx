@@ -29,7 +29,7 @@ export default function CoachChatPage() {
               className={cn(
                 'flex shrink-0 items-center gap-3 rounded-2xl p-2.5 text-right transition',
                 selected?.id === athlete.id
-                  ? 'bg-lime/10 ring-lime ring-1'
+                  ? 'bg-gold/10 ring-gold ring-1'
                   : 'hover:bg-surface-raised',
               )}
             >
@@ -47,7 +47,7 @@ export default function CoachChatPage() {
             athleteId={selected.id}
             me="coach"
             title={selected.name}
-            subtitle={selected.goal}
+            subtitle={toPersianDigits(selected.phone)}
           />
         ) : (
           <EmptyState title="هنوز شاگردی ندارید" />

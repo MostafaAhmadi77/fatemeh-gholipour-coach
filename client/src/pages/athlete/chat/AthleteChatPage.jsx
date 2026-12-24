@@ -13,7 +13,7 @@ export default function AthleteChatPage() {
       <ChatThread
         athleteId={athleteId}
         me="athlete"
-        title={coach.data?.name ?? 'سارا احمدی'}
+        title={coach.data?.name ?? 'فاطمه قلی‌پور'}
         subtitle={coach.data?.specialty}
       />
     </div>

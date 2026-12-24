@@ -12,7 +12,7 @@ import { EmptyState } from '@/components/ui';
 import { shortDate } from '@/utils/dates';
 import { toPersianDigits } from '@/utils/digits';
 
-const axisTick = { fill: '#9AA08F', fontSize: 11, fontFamily: 'Vazirmatn' };
+const axisTick = { fill: '#A8998A', fontSize: 11, fontFamily: 'Vazirmatn' };
 
 export function WeightChart({ weights, height = 240 }) {
   if (weights.length < 2) return <EmptyState title="برای نمودار حداقل دو وزن لازم است." />;
@@ -25,8 +25,8 @@ export function WeightChart({ weights, height = 240 }) {
     <div dir="ltr" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: -18 }}>
-          <CartesianGrid stroke="#30362B" strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="date" tick={axisTick} tickLine={false} axisLine={{ stroke: '#30362B' }} />
+          <CartesianGrid stroke="#3A2F28" strokeDasharray="3 3" vertical={false} />
+          <XAxis dataKey="date" tick={axisTick} tickLine={false} axisLine={{ stroke: '#3A2F28' }} />
           <YAxis
             domain={[min, max]}
             tickFormatter={toPersianDigits}
@@ -36,21 +36,21 @@ export function WeightChart({ weights, height = 240 }) {
           />
           <Tooltip
             contentStyle={{
-              background: '#22261F',
-              border: '1px solid #30362B',
+              background: '#241D18',
+              border: '1px solid #3A2F28',
               borderRadius: 12,
               fontFamily: 'Vazirmatn',
               direction: 'rtl',
             }}
-            labelStyle={{ color: '#9AA08F' }}
+            labelStyle={{ color: '#A8998A' }}
             formatter={(value) => [`${toPersianDigits(value)} کیلو`, 'وزن']}
           />
           <Line
             type="monotone"
             dataKey="kg"
-            stroke="#C6F022"
+            stroke="#D6B985"
             strokeWidth={3}
-            dot={{ r: 4, fill: '#C6F022' }}
+            dot={{ r: 4, fill: '#D6B985' }}
             activeDot={{ r: 6 }}
             isAnimationActive={false}
           />

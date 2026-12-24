@@ -1,22 +1,26 @@
-// "/athlete" — greeting, today's workout (or next one), start workout, stats, exercise list, reminder.
+// "/athlete" — personalized home: greeting + program type, today's workout (if the program has
+// workouts), stats, nutrition and next-booking cards (if enabled), workout reminder.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card, EmptyState, Icon, Loader, StatCard } from '@/components/ui';
-import { useMe } from '@/hooks/api/useAthletes';
-import { useMoves } from '@/hooks/api/useMoves';
-import { useTodayWorkout } from '@/hooks/api/usePrograms';
+import { NextBooking, NutritionSummary } from '@/features/athlete/SummaryCards';
+import { TodayHero } from '@/features/athlete/TodayHero';
+import { useMyModules } from '@/features/athlete/useMyModules';
 import { ExerciseCard } from '@/features/workout/ExerciseCard';
 import { ReminderCard } from '@/features/workout/ReminderCard';
 import { useExerciseActions } from '@/features/workout/useExerciseActions';
 import { WorkoutPlayer } from '@/features/workout/WorkoutPlayer';
+import { useMe } from '@/hooks/api/useAthletes';
+import { useMoves } from '@/hooks/api/useMoves';
+import { useTodayWorkout } from '@/hooks/api/usePrograms';
 import { latestWeight } from '@/utils/athlete';
-import { longDate, weekDayName } from '@/utils/dates';
 import { toPersianDigits } from '@/utils/digits';
 import { totalSets } from '@/utils/schedule';
 
 export default function TodayPage() {
   const { athleteId, data: athlete, isLoading } = useMe();
-  const today = useTodayWorkout(athleteId);
+  const { has, programType } = useMyModules();
+  const today = useTodayWorkout(has('workout') ? athleteId : null);
   const { byId } = useMoves();
   const actions = useExerciseActions(athleteId);
   const [playing, setPlaying] = useState(false);
@@ -24,54 +28,48 @@ export default function TodayPage() {
   if (isLoading || today.isLoading) return <Loader />;
   if (!athlete) return <EmptyState title="اطلاعات شاگرد پیدا نشد" />;
 
-  const workout = today.data?.workout ?? null;
+  const workout = has('workout') ? (today.data?.workout ?? null) : undefined;
+  const weight = latestWeight(athlete);
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="border-line/60 bg-surface-card relative overflow-hidden rounded-[22px] border p-6">
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-[repeating-linear-gradient(135deg,rgba(198,240,34,.10)_0_1px,transparent_1px_14px)]" />
-        <p className="text-mute text-sm">
-          {weekDayName()} · {longDate()}
-        </p>
-        <h1 className="mt-1 text-3xl font-black">سلام {athlete.name} 👋</h1>
-        <p className="text-soft mt-2">
-          {workout ? (
-            workout.isToday ? (
-              `امروز ${workout.day.day} است و روز تمرینت.`
-            ) : (
-              <>
-                امروز استراحت داری. جلسه بعدی: <b className="text-white">{workout.day.day}</b>
-              </>
-            )
-          ) : (
-            'مربی هنوز برنامه‌ای برایت نفرستاده.'
-          )}
-        </p>
-        {workout?.day.exercises.length > 0 && (
-          <Button size="lg" className="mt-5" onClick={() => setPlaying(true)}>
-            <Icon name="play" /> شروع تمرین
-          </Button>
-        )}
-      </section>
+      <TodayHero
+        athlete={athlete}
+        programType={programType}
+        workout={workout}
+        onStart={() => setPlaying(true)}
+      />
 
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        {has('workout') && (
+          <>
+            <StatCard
+              highlight
+              value={toPersianDigits(workout?.day.exercises.length ?? 0)}
+              label="حرکت"
+              icon={<Icon name="dumbbell" />}
+            />
+            <StatCard
+              value={toPersianDigits(workout ? totalSets(workout.day) : 0)}
+              label="ست"
+              icon={<Icon name="bolt" />}
+            />
+          </>
+        )}
         <StatCard
-          highlight
-          value={toPersianDigits(workout?.day.exercises.length ?? 0)}
-          label="حرکت"
-          icon={<Icon name="dumbbell" />}
-        />
-        <StatCard
-          value={toPersianDigits(workout ? totalSets(workout.day) : 0)}
-          label="ست"
-          icon={<Icon name="bolt" />}
-        />
-        <StatCard
-          value={toPersianDigits(latestWeight(athlete))}
+          highlight={!has('workout')}
+          value={weight ? toPersianDigits(weight) : '—'}
           label="آخرین وزن (کیلو)"
           icon={<Icon name="scale" />}
         />
       </div>
+
+      {(has('nutrition') || has('bookings')) && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {has('nutrition') && <NutritionSummary athleteId={athleteId} />}
+          {has('bookings') && <NextBooking />}
+        </div>
+      )}
 
       {workout && (
         <Card>
@@ -95,7 +93,9 @@ export default function TodayPage() {
                   move={move}
                   personalized={!!actions.variants[move.id]}
                   on3D={() => actions.open3D(move)}
-                  onFormCheck={() => actions.openFormCheck(move, exercise)}
+                  onFormCheck={
+                    has('formCheck') ? () => actions.openFormCheck(move, exercise) : undefined
+                  }
                 />
               );
             })}
@@ -103,7 +103,7 @@ export default function TodayPage() {
         </Card>
       )}
 
-      <ReminderCard athleteId={athleteId} />
+      {has('workout') && <ReminderCard athleteId={athleteId} />}
 
       {playing && workout && (
         <WorkoutPlayer day={workout.day} moveById={byId} onClose={() => setPlaying(false)} />

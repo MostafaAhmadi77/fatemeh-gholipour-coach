@@ -8,7 +8,7 @@ import { VideoMoveBuilder } from '@/features/coach/studio/VideoMoveBuilder';
 import { ModelControls } from '@/features/three';
 
 const STUDIO_TABS = [
-  { id: 'athlete', label: 'تنظیم برای شاگرد' },
+  { id: 'athlete', label: 'تنظیم و ارسال برای شاگرد' },
   { id: 'custom', label: 'ساخت حرکت جدید' },
   { id: 'video', label: 'حرکت از ویدیو' },
 ];
@@ -21,7 +21,7 @@ export default function StudioPage() {
     <div>
       <PageHeader
         title="استودیو سه‌بعدی"
-        subtitle="حرکت را برای هر شاگرد تنظیم کن، حرکت تازه بساز یا از ویدیوی خودت حرکت سه‌بعدی بگیر."
+        subtitle="حرکت را برای هر شاگرد تنظیم کن و بفرست (شاگرد در پنلش و در چت می‌بیند)، حرکت تازه بساز یا از ویدیوی خودت حرکت سه‌بعدی بگیر."
       />
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <Tabs value={tab} onChange={setTab} items={STUDIO_TABS} />

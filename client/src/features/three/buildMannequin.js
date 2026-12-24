@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import { DEG, HIP_HEIGHT, UNIT } from './poseMath';
 
 const COLORS = {
-  skin: 0xe4e6dc,
-  outfit: 0x2f3529,
-  accent: 0xc6f022,
+  skin: 0xece3d6,
+  outfit: 0x3a2f28,
+  accent: 0xd6b985,
   dark: 0x15171a,
   shoe: 0xf2f4ee,
 };

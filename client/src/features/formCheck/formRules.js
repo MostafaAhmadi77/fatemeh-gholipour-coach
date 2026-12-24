@@ -53,9 +53,9 @@ export const CUES = {
   notVisible: 'تمام بدنت را از بغل در کادر بیاور',
 };
 
-/** Color of a 0–100 score: lime / amber / red. */
+/** Color of a 0–100 score: gold / amber / red. */
 export const scoreColor = (score) =>
-  score >= 80 ? '#C6F022' : score >= 55 ? '#FFC94D' : '#FF8A7A';
+  score >= 80 ? '#D6B985' : score >= 55 ? '#FFC94D' : '#FF8A7A';
 
 /** Angle at b (degrees) formed by a-b-c. */
 function angleAt(a, b, c) {
