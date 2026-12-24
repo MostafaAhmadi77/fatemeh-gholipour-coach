@@ -7,7 +7,7 @@ export function ProtectedRoute({ role, children }) {
   const location = useLocation();
 
   if (!session || session.role !== role) {
-    const loginPage = role === 'coach' ? '/coach/login' : '/login';
+    const loginPage = role === 'coach' ? '/login?role=coach' : '/login';
     return <Navigate to={loginPage} replace state={{ from: location.pathname }} />;
   }
   return children;

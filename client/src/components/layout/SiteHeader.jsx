@@ -12,7 +12,7 @@ export function usePanelLink() {
   const { session } = useAuth();
   if (session?.role === 'coach') return { to: '/coach', label: 'داشبورد مربی' };
   if (session?.role === 'athlete') return { to: '/athlete', label: 'پنل من' };
-  return { to: '/login', label: 'ورود شاگردان' };
+  return { to: '/login', label: 'ورود' };
 }
 
 export function SiteHeader() {

@@ -45,10 +45,7 @@ export function SiteFooter() {
           </span>
           <div className="mt-2 flex gap-4">
             <Link to="/login" className="text-sage">
-              ورود شاگردان
-            </Link>
-            <Link to="/coach/login" className="text-mute hover:text-white">
-              ورود مربی
+              ورود
             </Link>
           </div>
         </div>

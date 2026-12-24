@@ -1,7 +1,7 @@
 // The route table. Every page is lazy-loaded (its own JS file) so the first load stays small.
 // Public site: SiteLayout · Athlete dashboard: /athlete/* · Coach dashboard: /coach/* (role-protected).
 import { Suspense, lazy } from 'react';
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import RouteError from './RouteError';
 import { Loader } from '@/components/ui';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
@@ -21,9 +21,8 @@ const BookingPage = lazy(() => import('@/pages/booking/BookingPage'));
 const NotFoundPage = lazy(() => import('@/pages/not-found/NotFoundPage'));
 
 // Auth pages
-const AthleteLoginPage = lazy(() => import('@/pages/login/AthleteLoginPage'));
+const LoginPage = lazy(() => import('@/pages/login/LoginPage'));
 const SignupPage = lazy(() => import('@/pages/signup/SignupPage'));
-const CoachLoginPage = lazy(() => import('@/pages/coach-login/CoachLoginPage'));
 
 // Athlete dashboard (each module page is shown only if the athlete's program includes it)
 const AthleteLayout = lazy(() => import('@/pages/athlete/AthleteLayout'));
@@ -70,9 +69,9 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: '/login', element: withSuspense(<AthleteLoginPage />), errorElement: <RouteError /> },
+  { path: '/login', element: withSuspense(<LoginPage />), errorElement: <RouteError /> },
   { path: '/signup', element: withSuspense(<SignupPage />), errorElement: <RouteError /> },
-  { path: '/coach/login', element: withSuspense(<CoachLoginPage />), errorElement: <RouteError /> },
+  { path: '/coach/login', element: <Navigate to="/login?role=coach" replace /> }, // old link
   {
     path: '/athlete',
     errorElement: <RouteError />,

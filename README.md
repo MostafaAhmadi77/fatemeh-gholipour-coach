@@ -36,7 +36,7 @@ npm run dev          # API on http://localhost:4000 + website on http://localhos
 
 | Role  | Login page     | Dashboard  | Phone         | Password      | Program type (what the dashboard shows)    |
 | ----- | -------------- | ---------- | ------------- | ------------- | ------------------------------------------ |
-| Coach | `/coach/login` | `/coach`   | `09120000000` | `coach1234`   | —                                          |
+| Coach | `/login?role=coach` | `/coach`   | `09120000000` | `coach1234`   | —                                          |
 | مریم  | `/login`       | `/athlete` | `09121234567` | `athlete1234` | weight loss — every module                 |
 | نگار  | `/login`       | `/athlete` | `09359876543` | `athlete1234` | home workout — workout, 3D, progress, chat |
 | الهام | `/login`       | `/athlete` | `09191112233` | `athlete1234` | muscle gain — every module                 |
@@ -79,7 +79,7 @@ Forgot password → the coach sets a new one on the athlete's page in her dashbo
 | `/assessments`              | آنالیز و معاینات                   | `assessments/AssessmentsPage.jsx`      |
 | `/booking` (`?assessment=`) | نوبت‌دهی و رزرو وقت معاینات        | `booking/BookingPage.jsx`              |
 | `/login` · `/signup`        | Athlete login / sign-up            | `login/`, `signup/`                    |
-| `/coach/login`              | Coach login                        | `coach-login/CoachLoginPage.jsx`       |
+| `/login` (`?role=coach`)    | Login, athlete/coach switch        | `login/LoginPage.jsx`                  |
 
 ### Athlete dashboard (`/athlete/*`, `client/src/pages/athlete/…`)
 

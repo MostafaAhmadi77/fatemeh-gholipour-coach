@@ -1,18 +1,18 @@
-// "/coach/login" — the coach's own login (phone + password). No sign-up here.
-import { AuthCard, DemoHint, PasswordField, PhoneField } from '@/components/auth';
+// Phone + password form for one role ('athlete' or 'coach'), with the demo-account shortcut.
+import { DemoHint, PasswordField, PhoneField } from '@/components/auth';
 import { Button } from '@/components/ui';
 import { demoAccounts } from '@/config/site';
 import { usePasswordLogin } from '@/hooks/auth/usePasswordLogin';
 
-export default function CoachLoginPage() {
-  const login = usePasswordLogin({ role: 'coach', redirectTo: '/coach' });
+const REDIRECT = { athlete: '/athlete', coach: '/coach' };
+const SUBMIT_LABEL = { athlete: 'ورود به پنل', coach: 'ورود به داشبورد' };
+
+export function LoginForm({ role }) {
+  const login = usePasswordLogin({ role, redirectTo: REDIRECT[role] });
+  const demo = demoAccounts[role];
 
   return (
-    <AuthCard
-      title="ورود مربی"
-      subtitle="داشبورد مدیریت شاگردان، برنامه‌ها و نوبت‌ها."
-      quote="Lead with grace."
-    >
+    <>
       <form onSubmit={login.submit} className="flex flex-col gap-4" noValidate>
         <PhoneField value={login.phone} onChange={login.setPhone} error={login.errors.phone} />
         <PasswordField
@@ -24,16 +24,16 @@ export default function CoachLoginPage() {
           <p className="bg-danger/10 text-danger rounded-xl p-3 text-sm">{login.errors.form}</p>
         )}
         <Button type="submit" size="lg" block disabled={login.busy}>
-          {login.busy ? 'در حال ورود…' : 'ورود به داشبورد'}
+          {login.busy ? 'در حال ورود…' : SUBMIT_LABEL[role]}
         </Button>
       </form>
       <DemoHint
-        {...demoAccounts.coach}
+        {...demo}
         onUse={() => {
-          login.setPhone(demoAccounts.coach.phone);
-          login.setPassword(demoAccounts.coach.password);
+          login.setPhone(demo.phone);
+          login.setPassword(demo.password);
         }}
       />
-    </AuthCard>
+    </>
   );
 }
