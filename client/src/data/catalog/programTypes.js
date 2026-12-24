@@ -10,6 +10,7 @@ export const programCategories = [
 export const programTypes = [
   {
     id: 'weight-loss',
+    image: { src: '/images/program-weight-loss.webp', alt: 'تمرین هوازی روی تردمیل برای کاهش وزن' },
     category: 'body',
     title: 'کاهش وزن و چربی‌سوزی',
     tagline: 'سبک‌تر، پرانرژی‌تر، بدون رژیم سخت',
@@ -29,6 +30,7 @@ export const programTypes = [
   },
   {
     id: 'muscle-gain',
+    image: { src: '/images/program-muscle-gain.webp', alt: 'اسکات با هالتر برای عضله‌سازی و قدرت' },
     category: 'body',
     title: 'عضله‌سازی و قدرت',
     tagline: 'قوی‌تر شو؛ قدم به قدم و اصولی',
@@ -46,6 +48,7 @@ export const programTypes = [
   },
   {
     id: 'toning',
+    image: { src: '/images/program-toning.webp', alt: 'نشر جانب با دمبل برای فرم‌دهی اندام' },
     category: 'body',
     title: 'فرم‌دهی اندام',
     tagline: 'خوش‌فرم و سفت، با تمرکز روی پایین‌تنه',
@@ -58,6 +61,10 @@ export const programTypes = [
   },
   {
     id: 'home-workout',
+    image: {
+      src: '/images/program-home-workout.webp',
+      alt: 'تمرین با دمبل روی مت در پذیرایی خانه',
+    },
     category: 'life',
     title: 'تمرین در خانه',
     tagline: 'بدون باشگاه؛ فقط یک مت و دو دمبل',
@@ -70,6 +77,10 @@ export const programTypes = [
   },
   {
     id: 'postpartum',
+    image: {
+      src: '/images/program-postpartum.webp',
+      alt: 'تمرین آرام بعد از زایمان روی مت در کنار نوزاد',
+    },
     category: 'life',
     title: 'پس از زایمان',
     tagline: 'بازگشت امن و آرام به بدن قبلی',
@@ -82,6 +93,10 @@ export const programTypes = [
   },
   {
     id: 'nutrition-only',
+    image: {
+      src: '/images/program-nutrition-only.webp',
+      alt: 'ظرف‌های غذای آماده و سالم هفته روی کابینت آشپزخانه',
+    },
     category: 'nutrition',
     title: 'فقط برنامه غذایی',
     tagline: 'بشقاب درست، نتیجه ماندگار',

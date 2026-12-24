@@ -11,6 +11,10 @@ export const courseCategories = [
 export const courses = [
   {
     id: 'glute-lab',
+    image: {
+      src: '/images/course-glute-lab.webp',
+      alt: 'بانوی ورزشکار در حال انجام هیپ‌تراست با هالتر در باشگاه',
+    },
     category: 'fitness',
     title: 'گلوت لب',
     subtitle: 'فرم‌دهی اصولی باسن و پایین‌تنه در ۸ هفته',
@@ -41,6 +45,10 @@ export const courses = [
   },
   {
     id: 'fat-loss-30',
+    image: {
+      src: '/images/course-fat-loss-30.webp',
+      alt: 'تمرین اینتروال پرانرژی با طناب نبرد برای چربی‌سوزی',
+    },
     category: 'fitness',
     title: 'چالش ۳۰ روزه چربی‌سوزی',
     subtitle: 'تمرین‌های کوتاه و پرانرژی برای روزهای شلوغ',
@@ -65,6 +73,10 @@ export const courses = [
   },
   {
     id: 'smart-nutrition',
+    image: {
+      src: '/images/course-smart-nutrition.webp',
+      alt: 'بشقاب سالم ایرانی با جوجه‌کباب، سبزی‌پلو و سالاد شیرازی',
+    },
     category: 'nutrition',
     title: 'تغذیه هوشمند بانوان',
     subtitle: 'غذا خوردن بدون رژیم سخت؛ با غذاهای ایرانی',
@@ -88,6 +100,10 @@ export const courses = [
   },
   {
     id: 'posture-reset',
+    image: {
+      src: '/images/course-posture-reset.webp',
+      alt: 'تمرین اصلاحی پاسچر کنار دیوار برای باز کردن قفسه سینه',
+    },
     category: 'corrective',
     title: 'ریست پاسچر',
     subtitle: 'اصلاح قوز، گردن به جلو و درد کمر پشت‌میزنشینی',
@@ -107,6 +123,10 @@ export const courses = [
   },
   {
     id: 'mobility-flow',
+    image: {
+      src: '/images/course-mobility-flow.webp',
+      alt: 'حرکت کششی لانج و چرخش تنه روی مت برای تحرک‌پذیری',
+    },
     category: 'corrective',
     title: 'موبیلیتی فلو',
     subtitle: 'انعطاف و تحرک‌پذیری مفاصل برای تمرین بهتر',
@@ -122,6 +142,10 @@ export const courses = [
   },
   {
     id: 'women-coach',
+    image: {
+      src: '/images/course-women-coach.webp',
+      alt: 'فاطمه قلی‌پور در حال آموزش مربی‌های بانو در باشگاه',
+    },
     category: 'pro',
     title: 'مربیگری بانوان',
     subtitle: 'برای مربی‌هایی که می‌خواهند حرفه‌ای‌تر کار کنند',

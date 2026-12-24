@@ -1,6 +1,7 @@
 // "/programs/:programId" — one program type: what's included, what the athlete panel shows, price.
 import { Link, useParams } from 'react-router-dom';
-import { BookingCta, LinkButton, PriceTag } from '@/components/site';
+import { BookingCta, LinkButton, Photo, PriceTag } from '@/components/site';
+import { catalogImage } from '@/data/images';
 import { Icon } from '@/components/ui';
 import { athleteModules } from '@/data/athleteModules';
 import { programCategories } from '@/data/catalog';
@@ -28,15 +29,18 @@ export default function ProgramDetailPage() {
   return (
     <>
       <section className="bg-surface-raised">
-        <div className="container-site py-12 lg:py-16">
-          <Link to={`/programs?cat=${program.category}`} className="text-sage text-sm">
-            نوع برنامه‌ها / {category?.label}
-          </Link>
-          <h1 className="mt-3 max-w-3xl text-4xl font-black leading-tight text-white sm:text-5xl">
-            {program.title}
-          </h1>
-          <p className="text-sage mt-3 text-lg">{program.tagline}</p>
-          <p className="text-soft mt-5 max-w-2xl leading-8">{program.description}</p>
+        <div className="container-site grid items-center gap-10 py-12 lg:grid-cols-[1.1fr_.9fr] lg:py-16">
+          <div>
+            <Link to={`/programs?cat=${program.category}`} className="text-sage text-sm">
+              نوع برنامه‌ها / {category?.label}
+            </Link>
+            <h1 className="mt-3 max-w-3xl text-4xl font-black leading-tight text-white sm:text-5xl">
+              {program.title}
+            </h1>
+            <p className="text-sage mt-3 text-lg">{program.tagline}</p>
+            <p className="text-soft mt-5 max-w-2xl leading-8">{program.description}</p>
+          </div>
+          <Photo image={catalogImage('program', program)} className="aspect-[4/3]" eager />
         </div>
       </section>
 

@@ -2,6 +2,7 @@
 import { LinkButton } from './LinkButton';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { Icon } from '@/components/ui';
+import { bannerPhoto } from '@/data/images';
 
 export function BookingCta({
   title = 'قدم اول: بدنت را بشناس',
@@ -10,6 +11,14 @@ export function BookingCta({
   return (
     <section className="container-site pb-20">
       <div className="bg-emerald relative overflow-hidden rounded-[32px] px-6 py-14 text-center text-white sm:px-12">
+        <img
+          src={bannerPhoto.src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity"
+        />
+        <div className="from-emerald/95 via-emerald/80 to-emerald-deep/80 pointer-events-none absolute inset-0 bg-gradient-to-l" />
         <BrandMark
           className="pointer-events-none absolute -right-8 -top-6 h-40 w-auto text-white/10"
           strokeWidth={10}

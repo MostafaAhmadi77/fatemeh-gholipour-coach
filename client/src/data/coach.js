@@ -43,12 +43,26 @@ export const coachPhilosophy = [
   },
 ];
 
-// Gallery placeholders: replace `tone` art with real photos later (see README).
+// Gallery on /about. Demo photos in client/public/images — swap for real ones (see README).
+// Items 2 and 5 are tall (3:4) photos: the grid makes every 2nd of 3 a tall tile.
+const g = (file, alt) => ({ src: `/images/${file}.webp`, alt });
 export const coachGallery = [
-  { caption: 'جلسه حضوری · استودیو', tone: 'espresso' },
-  { caption: 'آنالیز ترکیب بدن', tone: 'gold' },
-  { caption: 'کلاس گروهی موبیلیتی', tone: 'blush' },
-  { caption: 'کارگاه تغذیه', tone: 'sand' },
-  { caption: 'تمرین قدرتی', tone: 'espresso' },
-  { caption: 'ارزیابی پاسچر', tone: 'blush' },
+  {
+    caption: 'جلسه حضوری · استودیو',
+    image: g('gallery-studio-session', 'مربی در حال اصلاح فرم اسکات شاگرد'),
+  },
+  {
+    caption: 'آنالیز ترکیب بدن',
+    image: g('gallery-body-analysis', 'آنالیز ترکیب بدن با دستگاه بادی‌آنالیز'),
+  },
+  {
+    caption: 'کلاس گروهی موبیلیتی',
+    image: g('gallery-mobility-class', 'کلاس گروهی کشش و موبیلیتی بانوان'),
+  },
+  {
+    caption: 'کارگاه تغذیه',
+    image: g('gallery-nutrition-workshop', 'کارگاه تغذیه با غذاهای سالم ایرانی'),
+  },
+  { caption: 'تمرین قدرتی', image: g('gallery-strength', 'ددلیفت رومانیایی با هالتر') },
+  { caption: 'ارزیابی پاسچر', image: g('gallery-posture', 'ارزیابی پاسچر شاگرد با تبلت') },
 ];

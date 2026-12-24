@@ -1,12 +1,13 @@
 // Short coach introduction on the home page, linking to /about.
-import { ArtPanel, LinkButton, SectionHeading } from '@/components/site';
+import { LinkButton, Photo, SectionHeading } from '@/components/site';
+import { coachPhotos } from '@/data/images';
 import { coachIntro, coachPhilosophy } from '@/data/coach';
 
 export function AboutTeaser() {
   return (
     <section className="bg-ink-deep py-20 text-white">
       <div className="container-site grid items-center gap-12 lg:grid-cols-2">
-        <ArtPanel tone="gold" className="aspect-[5/4]" label="فاطمه قلی‌پور" />
+        <Photo image={coachPhotos.teaser} className="aspect-[5/4]" label="فاطمه قلی‌پور" />
         <div>
           <SectionHeading
             dark

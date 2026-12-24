@@ -1,5 +1,6 @@
 // "/about" — معرفی مربی: story, stats, credentials, philosophy and a gallery (placeholders).
-import { ArtPanel, BookingCta, PageIntro, SectionHeading } from '@/components/site';
+import { BookingCta, PageIntro, Photo, SectionHeading } from '@/components/site';
+import { coachPhotos } from '@/data/images';
 import { Icon } from '@/components/ui';
 import {
   coachCredentials,
@@ -16,10 +17,11 @@ export default function AboutPage() {
       <PageIntro eyebrow={coachIntro.kicker} title={coachIntro.headline} text={coachIntro.lead} />
 
       <section className="container-site grid items-start gap-12 py-20 lg:grid-cols-[.9fr_1.1fr]">
-        <ArtPanel
-          tone="espresso"
+        <Photo
+          image={coachPhotos.about}
           className="aspect-[4/5] lg:sticky lg:top-28"
           label="فاطمه قلی‌پور"
+          eager
         />
         <div>
           <SectionHeading eyebrow="My story" title="داستان من" />
@@ -76,13 +78,13 @@ export default function AboutPage() {
         <SectionHeading
           eyebrow="Gallery"
           title="لحظه‌هایی از کار"
-          text="تصاویر نمونه‌اند؛ عکس‌های واقعی به‌زودی."
+          text="تصاویر نمونه‌اند (نسخه نمایشی)؛ عکس‌های واقعی به‌زودی."
         />
         <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3">
           {coachGallery.map((item, index) => (
-            <ArtPanel
+            <Photo
               key={item.caption}
-              tone={item.tone}
+              image={item.image}
               label={item.caption}
               className={
                 index % 3 === 1 ? 'aspect-[3/4] md:row-span-2 md:aspect-auto' : 'aspect-[4/3]'

@@ -3,6 +3,10 @@
 export const assessments = [
   {
     id: 'body-composition',
+    image: {
+      src: '/images/assessment-body-composition.webp',
+      alt: 'دستگاه آنالیز ترکیب بدن (بادی‌آنالیز)',
+    },
     title: 'آنالیز ترکیب بدن',
     icon: 'scale',
     durationMin: 30,
@@ -17,6 +21,10 @@ export const assessments = [
   },
   {
     id: 'posture',
+    image: {
+      src: '/images/assessment-posture.webp',
+      alt: 'ارزیابی پاسچر از نیم‌رخ جلوی صفحه شطرنجی',
+    },
     title: 'ارزیابی پاسچر',
     icon: 'eye',
     durationMin: 45,
@@ -30,6 +38,10 @@ export const assessments = [
   },
   {
     id: 'movement-screen',
+    image: {
+      src: '/images/assessment-movement-screen.webp',
+      alt: 'غربالگری حرکتی با اسکات بالای سر و چوب',
+    },
     title: 'غربالگری حرکتی',
     icon: 'bolt',
     durationMin: 45,
@@ -39,6 +51,10 @@ export const assessments = [
   },
   {
     id: 'fitness-test',
+    image: {
+      src: '/images/assessment-fitness-test.webp',
+      alt: 'تست آمادگی جسمانی با حرکت پلانک و کرنومتر',
+    },
     title: 'تست آمادگی جسمانی',
     icon: 'chart',
     durationMin: 60,
@@ -48,6 +64,10 @@ export const assessments = [
   },
   {
     id: 'nutrition-assessment',
+    image: {
+      src: '/images/assessment-nutrition.webp',
+      alt: 'ارزیابی تغذیه‌ای با متر، دفترچه غذایی و میوه',
+    },
     title: 'ارزیابی تغذیه‌ای',
     icon: 'clip',
     durationMin: 40,

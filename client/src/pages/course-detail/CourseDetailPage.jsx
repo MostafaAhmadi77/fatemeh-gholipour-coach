@@ -1,6 +1,7 @@
 // "/courses/:courseId" — one course: description, outcomes, syllabus, price and sign-up buttons.
 import { Link, useParams } from 'react-router-dom';
-import { ArtPanel, LinkButton, PriceTag } from '@/components/site';
+import { LinkButton, Photo, PriceTag } from '@/components/site';
+import { catalogImage } from '@/data/images';
 import { Icon } from '@/components/ui';
 import { courseCategories } from '@/data/catalog';
 import { useCatalog } from '@/hooks/api/useCatalog';
@@ -50,7 +51,12 @@ export default function CourseDetailPage() {
               </LinkButton>
             </div>
           </div>
-          <ArtPanel tone="espresso" className="aspect-[4/3]" label={category?.label} />
+          <Photo
+            image={catalogImage('course', course)}
+            className="aspect-[4/3]"
+            label={category?.label}
+            eager
+          />
         </div>
       </section>
 

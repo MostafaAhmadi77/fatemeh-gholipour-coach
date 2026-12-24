@@ -1,14 +1,8 @@
 // Card of one course on /courses.
 import { Link } from 'react-router-dom';
-import { ArtPanel, PriceTag } from '@/components/site';
+import { Photo, PriceTag } from '@/components/site';
+import { catalogImage } from '@/data/images';
 import { toPersianDigits } from '@/utils/digits';
-
-const TONE_BY_CATEGORY = {
-  fitness: 'espresso',
-  nutrition: 'sand',
-  corrective: 'blush',
-  pro: 'gold',
-};
 
 export function CourseCard({ course, categoryLabel }) {
   return (
@@ -16,14 +10,15 @@ export function CourseCard({ course, categoryLabel }) {
       to={`/courses/${course.id}`}
       className="ring-line hover:shadow-soft bg-surface-card hover:bg-surface-raised group flex flex-col overflow-hidden rounded-[26px] ring-1 transition duration-300 hover:-translate-y-1"
     >
-      <ArtPanel
-        tone={TONE_BY_CATEGORY[course.category] ?? 'espresso'}
+      <Photo
+        image={catalogImage('course', course)}
         className="m-2 aspect-[16/10] rounded-[20px]"
+        imgClassName="transition duration-500 group-hover:scale-105"
       >
         <span className="bg-ink/80 absolute right-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold text-white">
           {categoryLabel}
         </span>
-      </ArtPanel>
+      </Photo>
       <div className="flex flex-1 flex-col p-5 pt-3">
         <h3 className="text-lg font-black text-white">{course.title}</h3>
         <p className="text-soft mt-1 flex-1 text-sm leading-7">{course.subtitle}</p>

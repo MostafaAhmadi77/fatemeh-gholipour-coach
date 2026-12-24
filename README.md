@@ -181,20 +181,44 @@ The whole app (public site, login pages, both dashboards) uses **one dark teal t
 - Buttons are pills (`rounded-full`): primary = `bg-sage text-ink`, secondary = white outline
   (`LinkButton variant="outline" | "light"`), on the green banner = `variant="ink"`.
 
+### Photos
+
+All site photos are **demo images (AI-generated sample photography)** — the coach, gym scenes,
+courses, program types, assessments, gallery and the before/after pairs. They are `webp`
+files (≤1400px wide, ~20–160 KB) in **`client/public/images/`**:
+
+| Where it shows                                          | Image set in                                                                   |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Home hero, home "about" teaser, about page portrait     | `client/src/data/images.js` → `coachPhotos`                                    |
+| Booking call-to-action banner background                | `client/src/data/images.js` → `bannerPhoto`                                    |
+| Course / program type / assessment cards + detail pages | `image: { src, alt }` on each item in `client/src/data/catalog/*.js`           |
+| About page gallery                                      | `client/src/data/coach.js` → `coachGallery[].image`                            |
+| Before/after pairs (testimonials page)                  | `client/src/data/testimonials.js` → `transformations[].photos.before / .after` |
+
+- To use a real photo, overwrite the file with the same name (keep roughly the same aspect ratio)
+  or point `src` at a new file. Write the Persian `alt` text for every photo.
+- Catalog items edited in the coach dashboard are stored on the server; if one has no `image`,
+  the card falls back to the default photo with the same `id` (`catalogImage()` in `data/images.js`).
+- **Before/after photos are fictional demo people, not clients.** Before going live, replace them with
+  real photos the client has consented to publish (same data shape), or delete `photos` to show
+  the plain gradient cards. Testimonial texts/names are demo content too.
+- Images are not pre-cached by the PWA at install; they are cached on first view (`site-photos`).
+- `<Photo image={{ src, alt }} label="…" />` (`components/site/Photo.jsx`) draws a rounded,
+  `object-cover`, lazy-loaded photo; without an image it falls back to the decorative `ArtPanel`.
+
 ### Look & layout
 
-| To change…                                                         | Edit                                                                                                                                                                                             |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Colors → `client/src/theme/palette.js`; fonts, shadows, animations | `client/tailwind.config.js`                                                                                                                                                                      |
-| Global CSS, font loading, `.eyebrow` style                         | `client/src/styles/index.css`                                                                                                                                                                    |
-| Logo (mark + lockup)                                               | `client/src/components/brand/` + `client/public/brand/`                                                                                                                                          |
-| Favicon / PWA icons / app name                                     | `client/public/brand/favicon.svg`, `client/public/icons/`, `client/vite.config.js`                                                                                                               |
-| Placeholder "photos" → real photos                                 | replace `<ArtPanel …>` with `<img>` where used (`features/home/HeroSection.jsx`, `pages/about/AboutPage.jsx`, `features/catalog/CourseCard.jsx`, `features/testimonials/TransformationCard.jsx`) |
-| Public page top band                                               | `client/src/components/site/PageIntro.jsx`                                                                                                                                                       |
-| Category menu (courses, programs, testimonials)                    | `client/src/components/site/CategoryMenu.jsx`                                                                                                                                                    |
-| Dashboard sidebar / phone bottom bar                               | `client/src/components/layout/PanelSidebar.jsx`, `PanelBottomNav.jsx`                                                                                                                            |
-| Dashboard buttons, cards, badges                                   | `client/src/components/ui/`                                                                                                                                                                      |
-| Add a public page                                                  | create `client/src/pages/<name>/<Name>Page.jsx`, add it to `client/src/app/router.jsx` and `client/src/data/navigation.js`                                                                       |
+| To change…                                                         | Edit                                                                                                                       |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Colors → `client/src/theme/palette.js`; fonts, shadows, animations | `client/tailwind.config.js`                                                                                                |
+| Global CSS, font loading, `.eyebrow` style                         | `client/src/styles/index.css`                                                                                              |
+| Logo (mark + lockup)                                               | `client/src/components/brand/` + `client/public/brand/`                                                                    |
+| Favicon / PWA icons / app name                                     | `client/public/brand/favicon.svg`, `client/public/icons/`, `client/vite.config.js`                                         |
+| Public page top band                                               | `client/src/components/site/PageIntro.jsx`                                                                                 |
+| Category menu (courses, programs, testimonials)                    | `client/src/components/site/CategoryMenu.jsx`                                                                              |
+| Dashboard sidebar / phone bottom bar                               | `client/src/components/layout/PanelSidebar.jsx`, `PanelBottomNav.jsx`                                                      |
+| Dashboard buttons, cards, badges                                   | `client/src/components/ui/`                                                                                                |
+| Add a public page                                                  | create `client/src/pages/<name>/<Name>Page.jsx`, add it to `client/src/app/router.jsx` and `client/src/data/navigation.js` |
 
 ### Features & rules
 

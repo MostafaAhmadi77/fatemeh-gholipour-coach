@@ -1,5 +1,6 @@
 // Home hero: big headline, two buttons, coach "portrait" art with floating stat cards.
-import { ArtPanel, LinkButton } from '@/components/site';
+import { LinkButton, Photo } from '@/components/site';
+import { coachPhotos } from '@/data/images';
 import { Icon } from '@/components/ui';
 import { coachStats } from '@/data/coach';
 import { homeHero } from '@/data/home';
@@ -41,16 +42,17 @@ export function HeroSection() {
         </div>
 
         <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-          <ArtPanel tone="espresso" className="shadow-soft aspect-[4/5]">
+          <Photo image={coachPhotos.hero} className="shadow-soft aspect-[4/5]" eager>
+            <div className="from-ink/70 pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b to-transparent" />
             <p
               dir="ltr"
-              className="font-display text-sage/80 absolute left-7 top-7 text-3xl italic leading-tight"
+              className="font-display text-sage absolute left-7 top-7 text-3xl italic leading-tight"
             >
               Fatemeh
               <br />
               Gholipour
             </p>
-          </ArtPanel>
+          </Photo>
           <div className="animate-rise bg-ink/95 shadow-soft absolute -right-3 top-10 rounded-2xl p-4 backdrop-blur sm:-right-8">
             <p className="text-mute text-xs">امتیاز شاگردان</p>
             <p className="mt-1 flex items-center gap-1.5 text-xl font-black text-white">
@@ -58,7 +60,7 @@ export function HeroSection() {
             </p>
           </div>
           <div className="bg-sage text-ink shadow-glow ring-sage/30 absolute -left-3 bottom-10 rounded-2xl p-4 ring-1 sm:-left-8">
-            <p className="text-mute text-xs">برنامه این هفته</p>
+            <p className="text-ink/70 text-xs">برنامه این هفته</p>
             <p className="mt-1 text-sm font-bold">۳ جلسه · ۴۵ دقیقه</p>
           </div>
         </div>
