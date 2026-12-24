@@ -36,6 +36,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // New deploys take over at once and old caches are dropped, so visitors never see a stale build.
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api/],
         globPatterns: ['**/*.{js,css,html,woff2,png,webp,svg}'],
