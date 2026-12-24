@@ -27,7 +27,7 @@ export function login({ phone, password, role }) {
   const db = getDb();
 
   if (phone === db.coach.phone) {
-    if (role !== 'coach') throw badRequest('این شماره مربی است؛ از صفحه «ورود مربی» وارد شوید.');
+    if (role !== 'coach') throw badRequest('این شماره مربی است؛ در صفحه ورود، بخش «مربی» را انتخاب کنید.');
     if (!checkPassword(password, db.coach.passwordHash)) throw unauthorized(WRONG_LOGIN);
     return signSession({ role: 'coach', userId: 'u-coach', name: db.coach.name });
   }
@@ -39,10 +39,11 @@ export function login({ phone, password, role }) {
 }
 
 /** New athlete account. Their dashboard modules come from the chosen program type. */
-export function signup({ name, phone, password, programTypeId, weightKg }) {
+/** Creates an athlete account (used by sign-up and by the coach's «افزودن شاگرد»). */
+export function createAthlete({ name, phone, password, programTypeId, weightKg }) {
   const db = getDb();
   if (phone === db.coach.phone || db.athletes.some((a) => a.phone === phone)) {
-    throw badRequest('با این شماره قبلاً ثبت‌نام شده؛ وارد شوید.');
+    throw badRequest('با این شماره قبلاً حساب ساخته شده است.');
   }
   const programType =
     db.catalog.programTypes.find((p) => p.id === programTypeId) ??
@@ -62,5 +63,8 @@ export function signup({ name, phone, password, programTypeId, weightKg }) {
     weights: weightKg ? [{ date: today.slice(0, 10), kg: weightKg }] : [],
   };
   updateDb((data) => data.athletes.push(athlete));
-  return athleteSession(athlete);
+  return athlete;
 }
+
+/** Athlete self sign-up: create the account and log in. */
+export const signup = (fields) => athleteSession(createAthlete(fields));

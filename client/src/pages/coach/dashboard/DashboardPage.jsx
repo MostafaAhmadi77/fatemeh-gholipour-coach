@@ -1,7 +1,9 @@
 // "/coach" — overview: greeting, key numbers, upcoming bookings, recent activity, form checks.
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card, CardTitle, Icon, Loader, PageHeader, StatCard } from '@/components/ui';
 import { ActivityFeed } from '@/features/coach/ActivityFeed';
+import { AddAthleteModal } from '@/features/coach/AddAthleteModal';
 import { UpcomingBookings } from '@/features/coach/UpcomingBookings';
 import { useCoachOverview } from '@/features/coach/useCoachOverview';
 import { FormReportList } from '@/features/formCheck/FormReportList';
@@ -12,6 +14,7 @@ import { toPersianDigits } from '@/utils/digits';
 export default function DashboardPage() {
   const overview = useCoachOverview();
   const { data: bookings = [] } = useBookings();
+  const [adding, setAdding] = useState(false);
   if (overview.isLoading) return <Loader />;
 
   const pending = bookings.filter((b) => b.status === 'pending').length;
@@ -22,9 +25,12 @@ export default function DashboardPage() {
         title={`${greeting()}، فاطمه 🌿`}
         subtitle={fullDate()}
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={() => setAdding(true)}>
+              <Icon name="plus" className="h-4 w-4" /> افزودن شاگرد
+            </Button>
             <Link to="/coach/program">
-              <Button size="sm">
+              <Button size="sm" variant="ghost">
                 <Icon name="clip" className="h-4 w-4" /> برنامه جدید
               </Button>
             </Link>
@@ -36,6 +42,7 @@ export default function DashboardPage() {
           </div>
         }
       />
+      <AddAthleteModal open={adding} onClose={() => setAdding(false)} />
 
       <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         <StatCard

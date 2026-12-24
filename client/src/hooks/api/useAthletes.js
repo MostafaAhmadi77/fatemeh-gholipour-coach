@@ -44,3 +44,12 @@ export function useUpdateAthlete(athleteId) {
 /** Coach: set a new password for an athlete. */
 export const useResetAthletePassword = (athleteId) =>
   useMutation({ mutationFn: (password) => athletesApi.resetPassword(athleteId, password) });
+
+/** Coach: add a new athlete account. */
+export function useAddAthlete() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: athletesApi.create,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.athletes }),
+  });
+}

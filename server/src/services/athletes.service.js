@@ -2,6 +2,7 @@
 import { getDb, updateDb } from '../data/store.js';
 import { notFound } from '../utils/HttpError.js';
 import { hashPassword } from '../utils/password.js';
+import { createAthlete } from './auth.service.js';
 
 function findAthlete(db, athleteId) {
   const athlete = db.athletes.find((a) => a.id === athleteId);
@@ -14,6 +15,9 @@ function findAthlete(db, athleteId) {
 const toPublic = ({ passwordHash, ...athlete }) => athlete;
 
 export const listAthletes = () => getDb().athletes.map(toPublic);
+
+/** Coach adds an athlete herself (name, phone, password, program type). */
+export const addAthlete = (fields) => toPublic(createAthlete(fields));
 
 export const getAthlete = (athleteId) => toPublic(findAthlete(getDb(), athleteId));
 

@@ -1,7 +1,21 @@
-// Athletes list/detail, coach edits (program type, modules, password), weight logging, coach profile.
+// Athletes list/detail, coach adds an athlete, coach edits (program type, modules, password), weight logging, coach profile.
 import * as athletesService from '../services/athletes.service.js';
+import { normalizePhone } from '../utils/digits.js';
 
 export const list = (_req, res) => res.json(athletesService.listAthletes());
+
+export function create(req, res) {
+  const { name, phone, password, programTypeId, weightKg } = req.body;
+  res.status(201).json(
+    athletesService.addAthlete({
+      name: name.trim(),
+      phone: normalizePhone(phone),
+      password,
+      programTypeId,
+      weightKg: weightKg ? Number(weightKg) : null,
+    }),
+  );
+}
 
 export const getOne = (req, res) => res.json(athletesService.getAthlete(req.params.athleteId));
 
