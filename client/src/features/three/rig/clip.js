@@ -90,6 +90,7 @@ export function buildTimeline(clip) {
   const tempo = clip.tempo ?? { down: 1.2, hold: 0.3, up: 1.2 };
   const n = clip.frames.length;
   const rotations = clip.frames.map((f) => partRotations(f.pose));
+  const offsets = clip.frames.map((f) => placeOffset(f.pose));
   const steps = clip.frames.map((frame, i) => {
     if (clip.linear) return { hold: 0, move: 1 / (clip.fps || 10) };
     const isReturn = i === n - 1;
@@ -98,14 +99,15 @@ export function buildTimeline(clip) {
     return { hold, move };
   });
   const total = steps.reduce((sum, s) => sum + s.hold + s.move, 0);
-  return { rotations, steps, total, still: n === 1, linear: clip.linear };
+  return { rotations, offsets, steps, total, still: n === 1, linear: clip.linear };
 }
 
 /** Fills `out` ({ pivot: Quaternion }) with the pose at `seconds`. Returns the rep number. */
 export function sampleTimeline(timeline, seconds, out) {
-  const { rotations, steps, total } = timeline;
+  const { rotations, offsets, steps, total } = timeline;
   if (timeline.still) {
     for (const name of PIVOT_NAMES) out[name].copy(rotations[0][name]);
+    out.offset.copy(offsets[0]);
     return 0;
   }
   const rep = Math.floor(seconds / total);
@@ -115,6 +117,7 @@ export function sampleTimeline(timeline, seconds, out) {
     const from = rotations[i];
     if (t < hold) {
       for (const name of PIVOT_NAMES) out[name].copy(from[name]);
+      out.offset.copy(offsets[i]);
       return rep;
     }
     t -= hold;
@@ -123,6 +126,7 @@ export function sampleTimeline(timeline, seconds, out) {
       const k = Math.min(1, t / move);
       const e = timeline.linear ? k : ease(k);
       for (const name of PIVOT_NAMES) out[name].slerpQuaternions(from[name], to[name], e);
+      out.offset.lerpVectors(offsets[i], offsets[(i + 1) % offsets.length], e);
       return rep;
     }
     t -= move;
@@ -130,5 +134,12 @@ export function sampleTimeline(timeline, seconds, out) {
   return rep;
 }
 
-export const emptyRotations = () =>
-  Object.fromEntries(PIVOT_NAMES.map((name) => [name, new THREE.Quaternion()]));
+/** Where the body has walked to on the floor (pose.place, cm) -> metres { x: side, y: forward }. */
+export const placeOffset = (pose = {}) =>
+  new THREE.Vector2((pose.place?.side ?? 0) / 100, (pose.place?.forward ?? 0) / 100);
+
+/** { pivot: Quaternion, …, offset: Vector2 } — reused every frame. */
+export const emptyRotations = () => ({
+  ...Object.fromEntries(PIVOT_NAMES.map((name) => [name, new THREE.Quaternion()])),
+  offset: new THREE.Vector2(),
+});

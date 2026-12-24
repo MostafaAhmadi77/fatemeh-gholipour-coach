@@ -29,6 +29,7 @@ export function JointSliders({ partId, pose, mirror, onChange, onReset, onCopy }
           value={getValue(pose, partId, slider.key)}
           min={slider.min}
           max={slider.max}
+          unit={slider.unit}
           onChange={(v) => onChange(partId, slider.key, v)}
         />
       ))}

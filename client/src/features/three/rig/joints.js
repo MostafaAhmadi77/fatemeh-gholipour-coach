@@ -51,6 +51,13 @@ const limbParts = (s) => ({
 });
 
 export const PARTS = {
+  place: {
+    label: 'جابه‌جایی روی زمین',
+    sliders: [
+      { key: 'forward', label: 'جلو / عقب رفتن روی زمین', min: -150, max: 150, unit: 'cm' },
+      { key: 'side', label: 'رفتن به چپ / راست روی زمین', min: -150, max: 150, unit: 'cm' },
+    ],
+  },
   body: {
     label: 'لگن و کل بدن',
     sliders: [

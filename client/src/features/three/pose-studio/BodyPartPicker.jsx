@@ -7,6 +7,7 @@ const CENTER = [
   ['neck', 'گردن'],
   ['spine', 'تنه'],
   ['body', 'لگن / کل بدن'],
+  ['place', 'جابه‌جایی روی زمین'],
 ];
 const limb = (s) => [
   [`${s}Shoulder`, 'شانه و بازو'],

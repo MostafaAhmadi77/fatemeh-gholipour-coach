@@ -1,9 +1,13 @@
-// One joint setting: a slider plus a number box, so the coach can drag OR type an exact angle.
+// One joint setting: a slider plus a number box, so the coach can drag OR type an exact value
+// (an angle in degrees, or centimetres for «جابه‌جایی روی زمین»).
 // Typed values are clamped to the joint's anatomical range when the box loses focus / Enter.
 import { useEffect, useId, useState } from 'react';
 import { parseNumber, toPersianDigits } from '@/utils/digits';
 
-export function JointControl({ label, value, min, max, onChange }) {
+const UNIT_LABEL = { deg: '°', cm: 'سانت' };
+
+export function JointControl({ label, value, min, max, unit = 'deg', onChange }) {
+  const u = UNIT_LABEL[unit] ?? '°';
   const id = useId();
   const rounded = Math.round(value);
   const [text, setText] = useState(String(rounded));
@@ -28,14 +32,14 @@ export function JointControl({ label, value, min, max, onChange }) {
           <input
             type="text"
             inputMode="numeric"
-            aria-label={`${label} (درجه)`}
+            aria-label={`${label} (${unit === 'cm' ? 'سانتی‌متر' : 'درجه'})`}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onBlur={commit}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             className="border-line bg-surface text-sage w-16 rounded-lg border px-2 py-1 text-center text-sm font-bold outline-none focus:border-sage"
           />
-          <span className="text-mute text-xs">°</span>
+          <span className="text-mute text-xs">{u}</span>
         </span>
       </div>
       <input
@@ -49,8 +53,14 @@ export function JointControl({ label, value, min, max, onChange }) {
         className="accent-sage w-full"
       />
       <div className="text-mute flex justify-between text-[10.5px]" dir="ltr">
-        <span>{toPersianDigits(min)}°</span>
-        <span>{toPersianDigits(max)}°</span>
+        <span>
+          {toPersianDigits(min)}
+          {u}
+        </span>
+        <span>
+          {toPersianDigits(max)}
+          {u}
+        </span>
       </div>
     </div>
   );

@@ -65,15 +65,17 @@ function measure(skeleton, bench) {
 /**
  * Places the posed skeleton: lowest point on the floor (y = 0) and the feet pinned to where
  * they were in the first keyframe, so they never slide, sink or float. `anchor` comes from
- * groundFirstFrame(); without it the body is just centred.
+ * groundFirstFrame(); without it the body is just centred. `offset` (metres) moves the body
+ * across the floor (forward/back, left/right) from «جابه‌جایی روی زمین».
  */
-export function placeOnFloor(skeleton, { anchor, bench = false } = {}) {
+export function placeOnFloor(skeleton, { anchor, bench = false, offset } = {}) {
   const pelvis = skeleton.pivots.pelvis;
   pelvis.position.set(0, 0, 0);
   skeleton.root.updateMatrixWorld(true);
   const m = measure(skeleton, bench);
   if (anchor) pelvis.position.set(anchor.x - m.feet.x, -m.floor, anchor.y - m.feet.y);
   else pelvis.position.set(-m.center.x, -m.floor, -m.center.y);
+  if (offset) pelvis.position.add({ x: offset.x, y: 0, z: offset.y }); // moved on the floor (cm → m)
   skeleton.root.updateMatrixWorld(true);
   return m;
 }

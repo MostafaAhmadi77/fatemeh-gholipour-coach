@@ -5,7 +5,7 @@ import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState 
 import { useFrame } from '@react-three/fiber';
 import { HumanoidModel } from './HumanoidModel';
 import { buildFigure, partAtPoint } from './rig/buildFigure';
-import { buildTimeline, emptyRotations, sampleTimeline } from './rig/clip';
+import { buildTimeline, emptyRotations, placeOffset, sampleTimeline } from './rig/clip';
 import { partRotations } from './rig/joints';
 import { PropSet } from './rig/props';
 import { groundFirstFrame, jointAngles, placeOnFloor, setRotations } from './rig/skeletonFK';
@@ -48,6 +48,7 @@ export function AnimatedFigure({
 
   const timeline = useMemo(() => buildTimeline(clip), [clip]);
   const staticRotations = useMemo(() => (pose ? partRotations(pose) : null), [pose]);
+  const staticOffset = useMemo(() => (pose ? placeOffset(pose) : null), [pose]);
 
   // first keyframe: where the feet are pinned, bench/mat placement, camera framing
   const first = useMemo(() => {
@@ -110,7 +111,8 @@ export function AnimatedFigure({
         onRep?.(rep);
       }
     }
-    placeOnFloor(figure.skeleton, { anchor: first.anchor, bench });
+    const offset = staticRotations ? staticOffset : rotations.offset;
+    placeOnFloor(figure.skeleton, { anchor: first.anchor, bench, offset });
     propSet.update();
     if (useRealistic) humanoid.drive(figure.skeleton);
     if (onReadout && ++c.frames % 8 === 0) onReadout(jointAngles(figure.skeleton));
