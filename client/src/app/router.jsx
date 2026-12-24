@@ -2,6 +2,7 @@
 // Public site: SiteLayout · Athlete dashboard: /athlete/* · Coach dashboard: /coach/* (role-protected).
 import { Suspense, lazy } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
+import RouteError from './RouteError';
 import { Loader } from '@/components/ui';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { SiteLayout } from '@/components/layout/SiteLayout';
@@ -55,6 +56,7 @@ const gated = (module, element) => <ModuleGate module={module}>{element}</Module
 export const router = createBrowserRouter([
   {
     element: <SiteLayout />,
+    errorElement: <RouteError />,
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/about', element: <AboutPage /> }, // معرفی مربی
@@ -68,11 +70,12 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: '/login', element: withSuspense(<AthleteLoginPage />) },
-  { path: '/signup', element: withSuspense(<SignupPage />) },
-  { path: '/coach/login', element: withSuspense(<CoachLoginPage />) },
+  { path: '/login', element: withSuspense(<AthleteLoginPage />), errorElement: <RouteError /> },
+  { path: '/signup', element: withSuspense(<SignupPage />), errorElement: <RouteError /> },
+  { path: '/coach/login', element: withSuspense(<CoachLoginPage />), errorElement: <RouteError /> },
   {
     path: '/athlete',
+    errorElement: <RouteError />,
     element: withSuspense(
       <ProtectedRoute role="athlete">
         <AthleteLayout />
@@ -91,6 +94,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/coach',
+    errorElement: <RouteError />,
     element: withSuspense(
       <ProtectedRoute role="coach">
         <CoachLayout />
