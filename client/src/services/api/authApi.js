@@ -1,9 +1,10 @@
-// /api/auth — phone + one-time-code login
+// /api/auth — phone + password login and athlete sign-up
 import { http } from './httpClient';
 
 export const authApi = {
-  requestOtp: (phone) => http.post('/auth/request-otp', { phone }),
-  /** signup = { name, goal, weightKg } for new athletes */
-  verifyOtp: (phone, code, signup) => http.post('/auth/verify-otp', { phone, code, signup }),
+  /** role = 'coach' | 'athlete' (which login page is used) */
+  login: ({ phone, password, role }) => http.post('/auth/login', { phone, password, role }),
+  /** { name, phone, password, programTypeId, weightKg? } */
+  signup: (data) => http.post('/auth/signup', data),
   me: () => http.get('/auth/me'),
 };

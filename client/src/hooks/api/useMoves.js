@@ -42,6 +42,9 @@ export function useSaveVariant(athleteId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ moveId, variant }) => variantsApi.save(athleteId, moveId, variant),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.variants(athleteId) }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.variants(athleteId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.chat(athleteId) }); // server posts a chat note
+    },
   });
 }

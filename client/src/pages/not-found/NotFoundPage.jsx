@@ -1,15 +1,15 @@
-// 404 page.
-import { Link } from 'react-router-dom';
+// 404 page (inside the light public layout).
+import { LinkButton } from '@/components/site';
 
 export default function NotFoundPage() {
   return (
-    <div className="grid min-h-[60vh] place-items-center text-center">
+    <div className="container-site grid min-h-[60vh] place-items-center py-20 text-center">
       <div>
-        <p className="text-lime text-6xl font-black">۴۰۴</p>
-        <p className="text-mute mt-2">این صفحه پیدا نشد.</p>
-        <Link to="/" className="text-lime mt-4 inline-block">
+        <p className="font-display text-gold-deep text-8xl italic">404</p>
+        <p className="text-cocoa mt-3">این صفحه پیدا نشد.</p>
+        <LinkButton to="/" className="mt-6">
           بازگشت به خانه
-        </Link>
+        </LinkButton>
       </div>
     </div>
   );

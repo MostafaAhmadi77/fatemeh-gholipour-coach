@@ -1,4 +1,4 @@
-// Athletes, the logged-in athlete ("me"), weight logging and the coach profile.
+// Athletes, the logged-in athlete ("me"), weight logging, coach edits and the coach profile.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/context/AuthContext';
 import { athletesApi } from '@/services/api';
@@ -31,3 +31,16 @@ export function useAddWeight(athleteId) {
 
 export const useCoachProfile = () =>
   useQuery({ queryKey: queryKeys.coach, queryFn: athletesApi.coachProfile });
+
+/** Coach: change an athlete's program type / dashboard modules. */
+export function useUpdateAthlete(athleteId) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (changes) => athletesApi.update(athleteId, changes),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.athletes }),
+  });
+}
+
+/** Coach: set a new password for an athlete. */
+export const useResetAthletePassword = (athleteId) =>
+  useMutation({ mutationFn: (password) => athletesApi.resetPassword(athleteId, password) });

@@ -1,29 +1,22 @@
-// "/" — the landing page. Each section is its own component in features/home.
-import { CtaBanner } from '@/components/ui';
-import { homeCta } from '@/data/home';
-import { AboutPreview } from '@/features/home/AboutPreview';
+// "/" — landing page tying every section of the site together. Reorder sections here.
+import { AboutTeaser } from '@/features/home/AboutTeaser';
+import { BookingCta } from '@/components/site';
 import { HeroSection } from '@/features/home/HeroSection';
-import { Marquee } from '@/features/home/Marquee';
-import { PanelPreview } from '@/features/home/PanelPreview';
-import { PlansSection } from '@/features/home/PlansSection';
-import { ServicesSection } from '@/features/home/ServicesSection';
-import { StatsStrip } from '@/features/home/StatsStrip';
+import { PathsGrid } from '@/features/home/PathsGrid';
+import { ProgramsTeaser } from '@/features/home/ProgramsTeaser';
 import { StepsSection } from '@/features/home/StepsSection';
-import { Testimonials } from '@/features/home/Testimonials';
+import { TestimonialsTeaser } from '@/features/home/TestimonialsTeaser';
 
 export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <StatsStrip />
-      <Marquee />
-      <AboutPreview />
-      <ServicesSection />
+      <PathsGrid />
+      <AboutTeaser />
+      <ProgramsTeaser />
       <StepsSection />
-      <PlansSection />
-      <PanelPreview />
-      <Testimonials />
-      <CtaBanner {...homeCta} />
+      <TestimonialsTeaser />
+      <BookingCta />
     </>
   );
 }

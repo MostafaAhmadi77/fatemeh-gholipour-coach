@@ -3,13 +3,18 @@ export const queryKeys = {
   athletes: ['athletes'],
   athlete: (id) => ['athletes', id],
   coach: ['coach'],
+  catalog: ['catalog'],
   program: (athleteId) => ['program', athleteId],
+  nutrition: (athleteId) => ['nutrition', athleteId],
   moves: ['moves'],
   variants: (athleteId) => ['variants', athleteId],
   chat: (athleteId) => ['chat', athleteId],
   unread: ['chat', 'unread'],
   formChecks: (athleteId) => ['formChecks', athleteId],
-  contact: ['contact'],
+  openSlots: ['slots', 'open'],
+  slots: ['slots', 'all'],
+  bookings: ['bookings'],
+  myBookings: ['bookings', 'mine'],
 };
 
 // Chat & unread counts refresh on this interval (simple polling, no websockets needed).

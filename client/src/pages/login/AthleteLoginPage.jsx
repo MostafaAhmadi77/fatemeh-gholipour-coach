@@ -1,142 +1,49 @@
-// "/login" — athlete (student) login and sign-up. The coach has a separate page: /coach/login.
-// URL options: ?tab=register (open sign-up) · ?pwa=1 (installed app start page)
-import { useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { AuthCard, CodeStep, PhoneField } from '@/components/auth';
-import { Button, SelectField, Tabs, TextField } from '@/components/ui';
+// "/login" — athlete login with phone + password. New athletes go to /signup.
+import { Link } from 'react-router-dom';
+import { AuthCard, DemoHint, PasswordField, PhoneField } from '@/components/auth';
+import { Button } from '@/components/ui';
 import { demoAccounts } from '@/config/site';
-import { useAuth } from '@/context/AuthContext';
-import { athleteGoals } from '@/data/athleteGoals';
-import { useOtpLogin } from '@/hooks/auth/useOtpLogin';
-import { isValidMobile, parseNumber } from '@/utils/digits';
+import { usePasswordLogin } from '@/hooks/auth/usePasswordLogin';
 
 export default function AthleteLoginPage() {
-  const [searchParams] = useSearchParams();
-  const { session } = useAuth();
-  const login = useOtpLogin({ role: 'athlete', redirectTo: '/athlete' });
-
-  const [mode, setMode] = useState(searchParams.get('tab') === 'register' ? 'signup' : 'login');
-  const [name, setName] = useState('');
-  const [goal, setGoal] = useState('');
-  const [weight, setWeight] = useState('');
-
-  // opening the installed app while logged in goes straight to the right panel
-  if (session && searchParams.get('pwa')) {
-    return <Navigate to={session.role === 'coach' ? '/coach' : '/athlete'} replace />;
-  }
-
-  const isSignup = mode === 'signup';
-  const { errors, setErrors } = login;
-
-  function validate() {
-    const found = {};
-    if (!isValidMobile(login.phoneDigits))
-      found.phone = 'شماره باید با ۰۹ شروع شود و ۱۱ رقم باشد؛ مثل ۰۹۱۲۳۴۵۶۷۸۹.';
-    if (isSignup) {
-      if (name.trim().length < 2) found.name = 'نام خود را وارد کنید.';
-      if (!goal) found.goal = 'هدف خود را انتخاب کنید.';
-      const kg = parseNumber(weight);
-      if (!(kg > 20 && kg < 300)) found.weight = 'وزن فعلی را بین ۲۰ تا ۳۰۰ کیلو وارد کنید.';
-    }
-    setErrors(found);
-    return !Object.keys(found).length;
-  }
-
-  async function submitCode() {
-    const signup = isSignup
-      ? { name: name.trim(), goal, weightKg: parseNumber(weight) }
-      : undefined;
-    const result = await login.verifyCode(signup);
-    if (result?.needsSignup) {
-      setMode('signup');
-      login.setStep('form');
-      setErrors({ phone: 'این شماره هنوز ثبت‌نام نکرده؛ اطلاعاتت را کامل کن و دوباره کد بگیر.' });
-    }
-  }
+  const login = usePasswordLogin({ role: 'athlete', redirectTo: '/athlete' });
 
   return (
     <AuthCard
-      title="پنل شاگرد"
-      subtitle={
-        isSignup
-          ? 'حساب بساز؛ مستقیم به مربی‌ات، سارا احمدی، وصل می‌شوی'
-          : 'به باشگاه آنلاین خوش آمدی'
-      }
+      title="ورود شاگردان"
+      subtitle="با شماره موبایل و رمز عبوری که موقع ثبت‌نام ساختی وارد شو."
       footer={
         <>
-          مربی هستی؟{' '}
-          <Link to="/coach/login" className="text-lime">
-            ورود مربی
+          حساب نداری؟{' '}
+          <Link to="/signup" className="text-gold font-bold">
+            ثبت‌نام کن
           </Link>
+          <span className="text-line mx-2">|</span>
+          رمزت را فراموش کردی؟ به مربی پیام بده تا رمز جدید برایت بگذارد.
         </>
       }
     >
-      {login.step === 'form' ? (
-        <>
-          <Tabs
-            className="mb-4 justify-center"
-            value={mode}
-            onChange={(next) => {
-              setMode(next);
-              setErrors({});
-            }}
-            items={[
-              { id: 'login', label: 'ورود' },
-              { id: 'signup', label: 'ثبت‌نام' },
-            ]}
-          />
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (validate()) login.requestCode();
-            }}
-            className="flex flex-col gap-3"
-            noValidate
-          >
-            {isSignup && (
-              <TextField
-                label="نام و نام خانوادگی"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                error={errors.name}
-              />
-            )}
-            <PhoneField value={login.phone} onChange={login.setPhone} error={errors.phone} />
-            {isSignup && (
-              <>
-                <SelectField
-                  label="هدف"
-                  value={goal}
-                  onChange={(e) => setGoal(e.target.value)}
-                  error={errors.goal}
-                >
-                  <option value="">انتخاب کنید</option>
-                  {athleteGoals.map((option) => (
-                    <option key={option}>{option}</option>
-                  ))}
-                </SelectField>
-                <TextField
-                  label="وزن فعلی (کیلو)"
-                  dir="ltr"
-                  inputMode="decimal"
-                  placeholder="62"
-                  value={weight}
-                  onChange={(e) => setWeight(e.target.value)}
-                  error={errors.weight}
-                />
-              </>
-            )}
-            <Button type="submit" disabled={login.busy} block>
-              {login.busy ? 'در حال ارسال…' : 'دریافت کد ورود'}
-            </Button>
-            <p className="bg-ink text-mute rounded-xl p-3 text-center text-xs leading-6">
-              نسخه نمایشی · شاگرد نمونه: <b dir="ltr">{demoAccounts.athletePhone}</b>
-            </p>
-          </form>
-        </>
-      ) : (
-        <CodeStep login={login} onSubmit={submitCode} />
-      )}
+      <form onSubmit={login.submit} className="flex flex-col gap-4" noValidate>
+        <PhoneField value={login.phone} onChange={login.setPhone} error={login.errors.phone} />
+        <PasswordField
+          value={login.password}
+          onChange={login.setPassword}
+          error={login.errors.password}
+        />
+        {login.errors.form && (
+          <p className="bg-danger/10 text-danger rounded-xl p-3 text-sm">{login.errors.form}</p>
+        )}
+        <Button type="submit" size="lg" block disabled={login.busy}>
+          {login.busy ? 'در حال ورود…' : 'ورود به پنل'}
+        </Button>
+      </form>
+      <DemoHint
+        {...demoAccounts.athlete}
+        onUse={() => {
+          login.setPhone(demoAccounts.athlete.phone);
+          login.setPassword(demoAccounts.athlete.password);
+        }}
+      />
     </AuthCard>
   );
 }

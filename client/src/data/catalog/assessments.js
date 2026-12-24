@@ -1,0 +1,58 @@
+// Assessment types (آنالیز و معاینات) shown on /assessments and offered on the booking page.
+// Plain data (the server reads it to validate bookings). price = thousands of tomans.
+export const assessments = [
+  {
+    id: 'body-composition',
+    title: 'آنالیز ترکیب بدن',
+    icon: 'scale',
+    durationMin: 30,
+    price: 350,
+    summary: 'درصد چربی، توده عضلانی، آب بدن و متابولیسم پایه با دستگاه بادی‌آنالیز.',
+    includes: [
+      'درصد چربی و عضله',
+      'چربی احشایی',
+      'متابولیسم پایه (BMR)',
+      'گزارش مکتوب و مقایسه دوره‌ای',
+    ],
+  },
+  {
+    id: 'posture',
+    title: 'ارزیابی پاسچر',
+    icon: 'eye',
+    durationMin: 45,
+    price: 450,
+    summary: 'بررسی وضعیت ستون فقرات، شانه‌ها، لگن و زانوها از روبه‌رو و نیم‌رخ.',
+    includes: [
+      'عکس‌برداری پاسچر',
+      'تشخیص قوز، گودی کمر و گردن به جلو',
+      'تمرین‌های اصلاحی پیشنهادی',
+    ],
+  },
+  {
+    id: 'movement-screen',
+    title: 'غربالگری حرکتی',
+    icon: 'bolt',
+    durationMin: 45,
+    price: 500,
+    summary: 'هفت تست حرکتی استاندارد برای پیدا کردن محدودیت‌ها و عدم تقارن‌ها پیش از شروع تمرین.',
+    includes: ['اسکات، لانج و تست شانه', 'امتیاز هر الگوی حرکتی', 'ریسک آسیب و اولویت‌های تمرین'],
+  },
+  {
+    id: 'fitness-test',
+    title: 'تست آمادگی جسمانی',
+    icon: 'chart',
+    durationMin: 60,
+    price: 550,
+    summary: 'استقامت قلبی، قدرت، انعطاف و تعادل؛ نقطه شروع دقیق برای برنامه تمرینی.',
+    includes: ['تست پله و ضربان', 'قدرت بالا و پایین‌تنه', 'انعطاف‌پذیری و تعادل'],
+  },
+  {
+    id: 'nutrition-assessment',
+    title: 'ارزیابی تغذیه‌ای',
+    icon: 'clip',
+    durationMin: 40,
+    price: 400,
+    summary: 'بررسی عادت‌های غذایی، سبک زندگی و آزمایش‌ها برای نوشتن برنامه غذایی دقیق.',
+    includes: ['یادآمد غذایی ۳ روزه', 'نیاز کالری و پروتئین', 'نکات آزمایش خون (در صورت وجود)'],
+  },
+];
