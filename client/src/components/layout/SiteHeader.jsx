@@ -23,32 +23,32 @@ export function SiteHeader() {
   useEffect(() => setMenuOpen(false), [pathname]); // close the menu after navigating
 
   return (
-    <header className="border-sand/60 bg-ivory/85 sticky top-0 z-40 border-b backdrop-blur-md">
+    <header className="border-line bg-ink/85 sticky top-0 z-40 border-b backdrop-blur-md">
       <div className="container-site flex h-[72px] items-center gap-6">
-        <BrandLogo className="text-espresso" />
+        <BrandLogo className="text-white" />
         <nav className="hidden flex-1 justify-center gap-1 lg:flex" aria-label="منوی اصلی">
           <SiteNavLinks
             linkClassName="relative rounded-full px-3.5 py-2 text-[13.5px] transition"
-            activeClassName="bg-cream font-bold text-espresso"
-            idleClassName="text-cocoa hover:text-espresso"
+            activeClassName="bg-surface-raised font-bold text-white"
+            idleClassName="text-soft hover:text-white"
           />
         </nav>
         <span className="flex-1 lg:hidden" />
         <Link
           to={panel.to}
-          className="text-cocoa hover:text-espresso hidden text-[13px] transition sm:inline"
+          className="text-soft hidden text-[13px] transition hover:text-white sm:inline"
         >
           {panel.label}
         </Link>
         <Link
           to="/booking"
-          className="bg-espresso text-ivory hover:bg-cocoa hidden h-10 items-center rounded-full px-5 text-[13px] font-bold transition sm:inline-flex"
+          className="bg-sage text-ink hover:bg-sage-dark hidden h-10 items-center rounded-full px-5 text-[13px] font-bold transition sm:inline-flex"
         >
           رزرو وقت
         </Link>
         <button
           type="button"
-          className="ring-sand grid h-10 w-10 place-items-center rounded-full ring-1 lg:hidden"
+          className="ring-line grid h-10 w-10 place-items-center rounded-full ring-1 lg:hidden"
           aria-label="منو"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(!menuOpen)}

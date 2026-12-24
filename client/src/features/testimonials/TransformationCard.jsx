@@ -4,7 +4,7 @@ import { toPersianDigits } from '@/utils/digits';
 
 export function TransformationCard({ item }) {
   return (
-    <article className="ring-sand rounded-[26px] bg-white/70 p-3 ring-1">
+    <article className="ring-line bg-surface-card rounded-[26px] p-3 ring-1">
       <div className="grid grid-cols-2 gap-2">
         <ArtPanel
           tone="sand"
@@ -18,8 +18,8 @@ export function TransformationCard({ item }) {
         />
       </div>
       <div className="flex items-center justify-between px-2 pb-1 pt-3">
-        <b className="text-espresso">{item.name}</b>
-        <span className="text-taupe text-xs">
+        <b className="text-white">{item.name}</b>
+        <span className="text-mute text-xs">
           {item.note} · {toPersianDigits(item.weeks)} هفته
         </span>
       </div>

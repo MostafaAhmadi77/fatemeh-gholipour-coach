@@ -102,7 +102,7 @@ export default function AthleteDetailPage() {
             <div className="grid gap-3 md:grid-cols-3">
               {program.data.days.map((day) => (
                 <div key={day.day} className="bg-ink/60 rounded-2xl p-4">
-                  <b className="text-gold">{day.day}</b>
+                  <b className="text-sage">{day.day}</b>
                   <ul className="mt-2 space-y-1 text-sm">
                     {day.exercises.map((exercise, index) => (
                       <li key={index} className="flex justify-between">
@@ -119,7 +119,7 @@ export default function AthleteDetailPage() {
           </div>
         ) : (
           <EmptyState title="هنوز برنامه‌ای ارسال نشده">
-            <Link to={`/coach/program/${athlete.id}`} className="text-gold">
+            <Link to={`/coach/program/${athlete.id}`} className="text-sage">
               نوشتن برنامه
             </Link>
           </EmptyState>
@@ -138,7 +138,7 @@ export default function AthleteDetailPage() {
             </>
           ) : (
             <EmptyState title="برنامه غذایی ارسال نشده">
-              <Link to={`/coach/nutrition/${athlete.id}`} className="text-gold">
+              <Link to={`/coach/nutrition/${athlete.id}`} className="text-sage">
                 نوشتن برنامه غذایی
               </Link>
             </EmptyState>

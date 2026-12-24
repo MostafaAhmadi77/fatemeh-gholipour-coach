@@ -113,7 +113,7 @@ export function FormCheckModal({ open, onClose, athleteId, move, variant, repsTe
             <div
               dir="rtl"
               className={`absolute inset-x-4 bottom-4 rounded-2xl px-4 py-2.5 text-center text-sm font-bold ${
-                camera.cue.kind === 'good' ? 'bg-gold text-ink' : 'bg-danger/90 text-ink'
+                camera.cue.kind === 'good' ? 'bg-sage text-ink' : 'bg-danger/90 text-ink'
               }`}
             >
               {camera.cue.text}
@@ -124,7 +124,7 @@ export function FormCheckModal({ open, onClose, athleteId, move, variant, repsTe
         {/* side panel */}
         <div className="flex flex-col gap-3">
           <div className="bg-surface-card rounded-2xl p-3 text-[13px] leading-7">
-            <b className="text-gold">هدف مربی{variant ? ' برای تو' : ''}:</b>{' '}
+            <b className="text-sage">هدف مربی{variant ? ' برای تو' : ''}:</b>{' '}
             {rules.hold
               ? 'بدن در یک خط صاف'
               : `عمق ${toPersianDigits(Math.round(tuned.depth * 100))}٪ · ${jointName} حدود ${toPersianDigits(Math.round(rules.target ?? 0))}°`}{' '}

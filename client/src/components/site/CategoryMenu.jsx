@@ -22,8 +22,8 @@ export function CategoryMenu({ items, value, onChange, label = 'دسته‌بن�
             className={cn(
               'flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm transition',
               active
-                ? 'bg-espresso text-ivory shadow-soft'
-                : 'bg-ivory text-cocoa ring-sand hover:ring-gold ring-1 ring-inset',
+                ? 'bg-sage text-ink shadow-glow'
+                : 'bg-surface-card text-soft ring-line hover:ring-sage ring-1 ring-inset',
             )}
           >
             {item.label}
@@ -31,7 +31,7 @@ export function CategoryMenu({ items, value, onChange, label = 'دسته‌بن�
               <span
                 className={cn(
                   'rounded-full px-2 text-[11px]',
-                  active ? 'bg-gold text-espresso' : 'bg-cream text-taupe',
+                  active ? 'bg-ink/15 text-ink' : 'bg-surface-raised text-mute',
                 )}
               >
                 {toPersianDigits(item.count)}

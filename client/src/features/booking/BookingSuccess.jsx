@@ -5,8 +5,8 @@ import { slotDayLabel, slotTimeLabel } from '@/utils/slots';
 
 export function BookingSuccess({ booking, isAthlete, onAnother }) {
   return (
-    <div className="animate-rise bg-espresso text-ivory rounded-[28px] p-8 text-center sm:p-12">
-      <span className="bg-gold text-espresso mx-auto grid h-16 w-16 place-items-center rounded-full">
+    <div className="animate-rise bg-surface-card rounded-[28px] p-8 text-center text-white sm:p-12">
+      <span className="bg-sage text-ink mx-auto grid h-16 w-16 place-items-center rounded-full">
         <Icon name="check" className="h-8 w-8" />
       </span>
       <h2 className="mt-5 text-2xl font-black">درخواست نوبت ثبت شد</h2>
@@ -28,7 +28,7 @@ export function BookingSuccess({ booking, isAthlete, onAnother }) {
         <button
           type="button"
           onClick={onAnother}
-          className="text-ivory ring-ivory/30 h-12 rounded-full px-6 text-sm ring-1"
+          className="h-12 rounded-full px-6 text-sm text-white ring-1 ring-white/40"
         >
           رزرو نوبت دیگر
         </button>

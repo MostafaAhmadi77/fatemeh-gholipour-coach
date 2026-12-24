@@ -39,7 +39,7 @@ export function CatalogEditor({ kind }) {
         <Link
           to={config.publicPath}
           target="_blank"
-          className="text-gold flex items-center gap-1 text-xs"
+          className="text-sage flex items-center gap-1 text-xs"
         >
           <Icon name="eye" className="h-4 w-4" /> مشاهده در سایت
         </Link>

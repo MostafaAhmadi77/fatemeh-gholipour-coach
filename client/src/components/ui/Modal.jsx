@@ -38,7 +38,7 @@ export function Modal({ open, onClose, title, wide = false, className, children 
             type="button"
             aria-label="بستن"
             onClick={onClose}
-            className="bg-surface-raised hover:bg-line grid h-9 w-9 place-items-center rounded-full"
+            className="bg-surface-raised hover:bg-line-strong grid h-9 w-9 place-items-center rounded-full"
           >
             <Icon name="x" />
           </button>

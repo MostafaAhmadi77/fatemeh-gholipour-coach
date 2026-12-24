@@ -4,7 +4,7 @@ import { coachIntro, coachPhilosophy } from '@/data/coach';
 
 export function AboutTeaser() {
   return (
-    <section className="bg-ink text-ivory py-20">
+    <section className="bg-ink-deep py-20 text-white">
       <div className="container-site grid items-center gap-12 lg:grid-cols-2">
         <ArtPanel tone="gold" className="aspect-[5/4]" label="فاطمه قلی‌پور" />
         <div>
@@ -16,8 +16,8 @@ export function AboutTeaser() {
           />
           <ul className="mt-8 grid gap-4 sm:grid-cols-2">
             {coachPhilosophy.slice(0, 2).map((item) => (
-              <li key={item.title} className="border-gold/60 border-r-2 pr-4">
-                <b className="text-gold">{item.title}</b>
+              <li key={item.title} className="border-sage/60 border-r-2 pr-4">
+                <b className="text-sage">{item.title}</b>
                 <p className="text-mute mt-1 text-sm leading-7">{item.text}</p>
               </li>
             ))}

@@ -16,9 +16,9 @@ import { slotDayLabel, slotTimeLabel } from '@/utils/slots';
 
 function Step({ number, title, children }) {
   return (
-    <section className="bg-cream/60 ring-sand rounded-[28px] p-5 ring-1 sm:p-7">
-      <h2 className="text-espresso mb-5 flex items-center gap-3 text-lg font-black">
-        <span className="bg-espresso text-gold grid h-8 w-8 place-items-center rounded-full text-sm">
+    <section className="bg-surface-raised/60 ring-line rounded-[28px] p-5 ring-1 sm:p-7">
+      <h2 className="mb-5 flex items-center gap-3 text-lg font-black text-white">
+        <span className="bg-emerald grid h-8 w-8 place-items-center rounded-full text-sm text-white">
           {toPersianDigits(number)}
         </span>
         {title}
@@ -115,9 +115,9 @@ export default function BookingPage() {
               </Step>
               <Step number={2} title="روز و ساعت">
                 {slots.isLoading ? (
-                  <p className="text-taupe">در حال دریافت زمان‌های آزاد…</p>
+                  <p className="text-mute">در حال دریافت زمان‌های آزاد…</p>
                 ) : slots.isError ? (
-                  <p className="text-rose">دریافت زمان‌ها ممکن نشد؛ صفحه را دوباره باز کنید.</p>
+                  <p className="text-danger">دریافت زمان‌ها ممکن نشد؛ صفحه را دوباره باز کنید.</p>
                 ) : (
                   <SlotPicker
                     slots={slots.data ?? []}
@@ -130,7 +130,7 @@ export default function BookingPage() {
                     onSlotChange={setSlotId}
                   />
                 )}
-                {errors.slot && <p className="text-rose mt-3 text-sm">{errors.slot}</p>}
+                {errors.slot && <p className="text-danger mt-3 text-sm">{errors.slot}</p>}
               </Step>
               <Step number={3} title="مشخصات شما">
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -167,18 +167,18 @@ export default function BookingPage() {
                 </div>
               </Step>
               {errors.submit && (
-                <p className="bg-blush/60 text-rose rounded-xl p-3 text-sm">{errors.submit}</p>
+                <p className="bg-danger/15 text-danger rounded-xl p-3 text-sm">{errors.submit}</p>
               )}
               <button
                 type="submit"
                 disabled={createBooking.isPending}
-                className="bg-espresso text-ivory hover:bg-cocoa h-14 rounded-full text-[15px] font-bold transition disabled:opacity-60 lg:hidden"
+                className="bg-sage text-ink hover:bg-sage-dark h-14 rounded-full text-[15px] font-bold transition disabled:opacity-60 lg:hidden"
               >
                 {createBooking.isPending ? 'در حال ثبت…' : 'ثبت درخواست نوبت'}
               </button>
             </form>
 
-            <aside className="bg-espresso text-ivory hidden h-fit flex-col gap-4 rounded-[28px] p-6 lg:sticky lg:top-28 lg:flex">
+            <aside className="bg-surface-card hidden h-fit flex-col gap-4 rounded-[28px] p-6 text-white lg:sticky lg:top-28 lg:flex">
               <h2 className="font-black">خلاصه نوبت</h2>
               <dl className="divide-line divide-y text-sm">
                 <div className="flex justify-between py-3">
@@ -198,7 +198,7 @@ export default function BookingPage() {
                 type="button"
                 onClick={submit}
                 disabled={createBooking.isPending}
-                className="bg-gold text-espresso shadow-glow hover:bg-gold-dark h-12 rounded-full font-bold transition disabled:opacity-60"
+                className="bg-sage text-ink shadow-glow hover:bg-sage-dark h-12 rounded-full font-bold transition disabled:opacity-60"
               >
                 {createBooking.isPending ? 'در حال ثبت…' : 'ثبت درخواست نوبت'}
               </button>

@@ -14,7 +14,7 @@ function WeightInfo({ athlete }) {
       {' · '}
       {toPersianDigits(now)} کیلو
       {change !== 0 && (
-        <span className={change < 0 ? 'text-gold' : 'text-warn'}>
+        <span className={change < 0 ? 'text-sage' : 'text-warn'}>
           {' '}
           ({change > 0 ? '+' : '−'}
           {toPersianDigits(Math.abs(change).toFixed(1))})

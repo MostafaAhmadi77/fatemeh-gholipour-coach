@@ -15,7 +15,7 @@ export default function AthleteLoginPage() {
       footer={
         <>
           حساب نداری؟{' '}
-          <Link to="/signup" className="text-gold font-bold">
+          <Link to="/signup" className="text-sage font-bold">
             ثبت‌نام کن
           </Link>
           <span className="text-line mx-2">|</span>

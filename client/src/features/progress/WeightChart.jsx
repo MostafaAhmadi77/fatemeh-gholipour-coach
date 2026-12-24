@@ -11,8 +11,9 @@ import {
 import { EmptyState } from '@/components/ui';
 import { shortDate } from '@/utils/dates';
 import { toPersianDigits } from '@/utils/digits';
+import { palette } from '@/theme/palette';
 
-const axisTick = { fill: '#A8998A', fontSize: 11, fontFamily: 'Vazirmatn' };
+const axisTick = { fill: palette.mute, fontSize: 11, fontFamily: 'Vazirmatn' };
 
 export function WeightChart({ weights, height = 240 }) {
   if (weights.length < 2) return <EmptyState title="برای نمودار حداقل دو وزن لازم است." />;
@@ -25,8 +26,13 @@ export function WeightChart({ weights, height = 240 }) {
     <div dir="ltr" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: -18 }}>
-          <CartesianGrid stroke="#3A2F28" strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="date" tick={axisTick} tickLine={false} axisLine={{ stroke: '#3A2F28' }} />
+          <CartesianGrid stroke={palette.lineStrong} strokeDasharray="3 3" vertical={false} />
+          <XAxis
+            dataKey="date"
+            tick={axisTick}
+            tickLine={false}
+            axisLine={{ stroke: palette.lineStrong }}
+          />
           <YAxis
             domain={[min, max]}
             tickFormatter={toPersianDigits}
@@ -36,21 +42,21 @@ export function WeightChart({ weights, height = 240 }) {
           />
           <Tooltip
             contentStyle={{
-              background: '#241D18',
-              border: '1px solid #3A2F28',
+              background: palette.card,
+              border: `1px solid ${palette.lineStrong}`,
               borderRadius: 12,
               fontFamily: 'Vazirmatn',
               direction: 'rtl',
             }}
-            labelStyle={{ color: '#A8998A' }}
+            labelStyle={{ color: palette.mute }}
             formatter={(value) => [`${toPersianDigits(value)} کیلو`, 'وزن']}
           />
           <Line
             type="monotone"
             dataKey="kg"
-            stroke="#D6B985"
+            stroke={palette.sage}
             strokeWidth={3}
-            dot={{ r: 4, fill: '#D6B985' }}
+            dot={{ r: 4, fill: palette.sage }}
             activeDot={{ r: 6 }}
             isAnimationActive={false}
           />

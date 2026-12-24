@@ -29,7 +29,7 @@ export default function CoachChatPage() {
               className={cn(
                 'flex shrink-0 items-center gap-3 rounded-2xl p-2.5 text-right transition',
                 selected?.id === athlete.id
-                  ? 'bg-gold/10 ring-gold ring-1'
+                  ? 'bg-sage/10 ring-sage ring-1'
                   : 'hover:bg-surface-raised',
               )}
             >

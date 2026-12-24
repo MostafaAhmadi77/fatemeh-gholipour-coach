@@ -39,7 +39,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   ::selection {
-    @apply bg-gold text-ink;
+    @apply bg-sage text-ink;
   }
 }
 
@@ -50,11 +50,11 @@
   }
   /* Small tracked label above headings ("— COURSES") */
   .eyebrow {
-    @apply font-display text-gold-deep text-[15px] uppercase italic tracking-[0.25em];
+    @apply font-display text-sage text-[15px] uppercase italic tracking-[0.25em];
   }
-  /* Thin gold rule used as an ornament */
-  .gold-rule {
-    @apply via-gold h-px w-16 bg-gradient-to-l from-transparent to-transparent;
+  /* Thin sage rule used as an ornament */
+  .accent-rule {
+    @apply via-sage h-px w-16 bg-gradient-to-l from-transparent to-transparent;
   }
 }
 

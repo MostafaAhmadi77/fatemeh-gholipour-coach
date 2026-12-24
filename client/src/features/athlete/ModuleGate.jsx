@@ -10,7 +10,7 @@ export function ModuleGate({ module, children }) {
   return (
     <EmptyState title="این بخش در برنامه تو فعال نیست">
       برای فعال شدنش با مربی{' '}
-      <Link to="/athlete/chat" className="text-gold">
+      <Link to="/athlete/chat" className="text-sage">
         گفتگو کن
       </Link>
       .

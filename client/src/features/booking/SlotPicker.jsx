@@ -8,7 +8,7 @@ export function SlotPicker({ slots, day, onDayChange, slotId, onSlotChange }) {
 
   if (!days.length) {
     return (
-      <p className="bg-cream text-cocoa rounded-2xl p-6 text-center">
+      <p className="bg-surface-raised text-soft rounded-2xl p-6 text-center">
         فعلاً زمان آزادی نیست؛ به‌زودی زمان‌های جدید اضافه می‌شود.
       </p>
     );
@@ -34,8 +34,8 @@ export function SlotPicker({ slots, day, onDayChange, slotId, onSlotChange }) {
               className={cn(
                 'flex w-20 shrink-0 flex-col items-center rounded-2xl py-3 transition',
                 active
-                  ? 'bg-espresso text-ivory shadow-soft'
-                  : 'text-cocoa ring-sand hover:ring-gold bg-white/70 ring-1',
+                  ? 'bg-sage text-ink shadow-glow'
+                  : 'text-soft ring-line hover:ring-sage bg-surface-card ring-1',
               )}
             >
               <span className="text-[11px] opacity-80">{parts.weekday}</span>
@@ -44,7 +44,7 @@ export function SlotPicker({ slots, day, onDayChange, slotId, onSlotChange }) {
               <span
                 className={cn(
                   'mt-1 h-1.5 w-1.5 rounded-full',
-                  daySlots.length > 2 ? 'bg-gold' : 'bg-rose',
+                  daySlots.length > 2 ? 'bg-sage' : 'bg-emerald',
                 )}
               />
             </button>
@@ -67,8 +67,8 @@ export function SlotPicker({ slots, day, onDayChange, slotId, onSlotChange }) {
             className={cn(
               'h-12 rounded-xl text-sm font-bold transition',
               slot.id === slotId
-                ? 'bg-gold text-espresso shadow-glow'
-                : 'text-espresso ring-sand hover:ring-gold bg-white/70 ring-1',
+                ? 'bg-sage text-ink shadow-glow'
+                : 'ring-line hover:ring-sage bg-surface-card text-white ring-1',
             )}
           >
             {slotTimeLabel(slot.time)}

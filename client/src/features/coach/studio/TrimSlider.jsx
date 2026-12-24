@@ -7,14 +7,14 @@ export function TrimSlider({ duration, range, onChange }) {
     <div className="flex flex-col gap-1">
       <div className="text-soft flex justify-between text-xs">
         <span>برش ویدیو</span>
-        <b className="text-gold" dir="ltr">
+        <b className="text-sage" dir="ltr">
           {toPersianDigits(start.toFixed(1))}s – {toPersianDigits(end.toFixed(1))}s
         </b>
       </div>
       <input
         type="range"
         aria-label="شروع"
-        className="accent-gold"
+        className="accent-sage"
         min={0}
         max={duration}
         step={0.1}
@@ -24,7 +24,7 @@ export function TrimSlider({ duration, range, onChange }) {
       <input
         type="range"
         aria-label="پایان"
-        className="accent-gold"
+        className="accent-sage"
         min={0}
         max={duration}
         step={0.1}

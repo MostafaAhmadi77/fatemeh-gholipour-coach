@@ -1,4 +1,4 @@
-// Text input styled for the light public pages (booking form, sign-up).
+// Text input styled for the public pages (booking form, sign-up).
 import { forwardRef, useId } from 'react';
 import { cn } from '@/utils/cn';
 
@@ -10,7 +10,7 @@ export const LightField = forwardRef(function LightField(
   const Control = as;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-cocoa text-[13px] font-medium">
+      <label htmlFor={id} className="text-soft text-[13px] font-medium">
         {label}
       </label>
       <Control
@@ -18,17 +18,17 @@ export const LightField = forwardRef(function LightField(
         id={id}
         aria-invalid={!!error}
         className={cn(
-          'text-espresso placeholder:text-taupe/60 focus:border-gold-deep focus:ring-gold-deep w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition focus:ring-1',
-          error ? 'border-danger' : 'border-sand',
+          'placeholder:text-mute/60 focus:border-sage focus:ring-sage bg-surface-raised w-full rounded-xl border px-4 py-3 text-sm text-white outline-none transition focus:ring-1',
+          error ? 'border-danger' : 'border-line',
           as === 'textarea' && 'min-h-[88px] resize-y',
           className,
         )}
         {...props}
       />
       {error ? (
-        <p className="text-rose text-xs">{error}</p>
+        <p className="text-danger text-xs">{error}</p>
       ) : hint ? (
-        <p className="text-taupe text-xs">{hint}</p>
+        <p className="text-mute text-xs">{hint}</p>
       ) : null}
     </div>
   );

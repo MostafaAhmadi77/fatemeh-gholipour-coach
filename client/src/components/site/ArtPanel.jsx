@@ -4,10 +4,10 @@ import { BrandMark } from '@/components/brand/BrandMark';
 import { cn } from '@/utils/cn';
 
 const TONES = {
-  espresso: 'from-[#2B1F18] via-[#3B2A20] to-[#15100D] text-gold/40',
-  gold: 'from-[#E9D3AA] via-[#D6B985] to-[#A8834F] text-ivory/50',
-  blush: 'from-[#F3DED4] via-[#E5C2B4] to-[#C99A8A] text-ivory/60',
-  sand: 'from-[#F1E7DA] via-[#E2D3C0] to-[#CBB79E] text-espresso/20',
+  espresso: 'from-surface-raised via-surface-card to-ink-deep text-sage/40',
+  gold: 'from-sage-soft via-sage to-emerald text-ink/30',
+  blush: 'from-emerald via-emerald-deep to-ink text-white/40',
+  sand: 'from-surface-card via-emerald-deep to-ink-deep text-sage/30',
 };
 
 export function ArtPanel({ tone = 'espresso', label, className, children }) {

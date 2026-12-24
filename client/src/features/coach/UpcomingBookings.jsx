@@ -16,7 +16,7 @@ export function UpcomingBookings({ bookings }) {
     <Card>
       <div className="mb-3 flex items-center justify-between">
         <CardTitle>نوبت‌های پیش رو</CardTitle>
-        <Link to="/coach/bookings" className="text-gold text-xs">
+        <Link to="/coach/bookings" className="text-sage text-xs">
           همه نوبت‌ها
         </Link>
       </div>

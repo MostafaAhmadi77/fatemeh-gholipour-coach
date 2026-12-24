@@ -3,7 +3,7 @@ import { forwardRef, useId } from 'react';
 import { cn } from '@/utils/cn';
 
 const controlClass =
-  'w-full rounded-xl border border-line bg-ink px-3.5 py-2.5 text-sm text-white placeholder:text-mute/70 outline-none transition focus:border-gold focus:ring-1 focus:ring-gold';
+  'w-full rounded-xl border border-line bg-ink px-3.5 py-2.5 text-sm text-white placeholder:text-mute/70 outline-none transition focus:border-sage focus:ring-1 focus:ring-sage';
 
 function FieldWrapper({ label, error, hint, id, children }) {
   return (

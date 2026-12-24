@@ -10,8 +10,8 @@ import { slotDayLabel, slotTimeLabel, tehranToday } from '@/utils/slots';
 function SummaryCard({ to, icon, title, children }) {
   return (
     <Link to={to} className="block transition hover:-translate-y-0.5">
-      <Card className="hover:border-gold/40 h-full">
-        <div className="text-gold mb-2 flex items-center gap-2">
+      <Card className="hover:border-sage/40 h-full">
+        <div className="text-sage mb-2 flex items-center gap-2">
           <Icon name={icon} className="h-5 w-5" />
           <b className="text-white">{title}</b>
         </div>

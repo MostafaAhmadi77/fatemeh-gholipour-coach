@@ -5,9 +5,9 @@ import { longDate, weekDayName } from '@/utils/dates';
 
 export function TodayHero({ athlete, programType, workout, onStart }) {
   return (
-    <section className="border-line/60 from-surface-raised via-surface-card to-surface relative overflow-hidden rounded-[26px] border bg-gradient-to-br p-6 sm:p-8">
+    <section className="border-line from-surface-raised via-surface-card to-surface relative overflow-hidden rounded-[26px] border bg-gradient-to-br p-6 sm:p-8">
       <BrandMark
-        className="text-gold/10 pointer-events-none absolute -left-6 -top-4 h-36 w-auto"
+        className="text-sage/10 pointer-events-none absolute -left-6 -top-4 h-36 w-auto"
         strokeWidth={10}
       />
       <p className="text-mute text-sm">
@@ -15,7 +15,7 @@ export function TodayHero({ athlete, programType, workout, onStart }) {
       </p>
       <h1 className="mt-1 text-3xl font-black">سلام {athlete.name} 🌿</h1>
       {programType && (
-        <span className="bg-gold/15 text-gold mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold">
+        <span className="bg-sage/15 text-sage mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold">
           <Icon name="sparkle" className="h-3.5 w-3.5" /> {programType.title}
         </span>
       )}

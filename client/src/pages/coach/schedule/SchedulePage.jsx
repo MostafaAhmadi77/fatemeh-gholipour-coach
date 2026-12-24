@@ -44,7 +44,7 @@ export default function SchedulePage() {
                       key={slot.id}
                       className={cn(
                         'inline-flex items-center gap-1 rounded-full py-1 ps-3 text-xs',
-                        slot.bookingId ? 'bg-gold text-ink pe-3' : 'bg-surface-raised pe-1',
+                        slot.bookingId ? 'bg-sage text-ink pe-3' : 'bg-surface-raised pe-1',
                       )}
                     >
                       {slotTimeLabel(slot.time)}
@@ -53,7 +53,7 @@ export default function SchedulePage() {
                           type="button"
                           onClick={() => remove(slot)}
                           aria-label="حذف زمان"
-                          className="hover:bg-line grid h-6 w-6 place-items-center rounded-full"
+                          className="hover:bg-line-strong grid h-6 w-6 place-items-center rounded-full"
                         >
                           <Icon name="x" className="h-3.5 w-3.5" />
                         </button>

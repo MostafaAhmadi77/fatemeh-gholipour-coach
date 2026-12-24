@@ -28,7 +28,7 @@ export function PasswordField({
         type="button"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? 'پنهان کردن رمز' : 'نمایش رمز'}
-        className="text-mute hover:text-gold absolute left-3 top-[34px]"
+        className="text-mute hover:text-sage absolute left-3 top-[34px]"
       >
         <Icon name={visible ? 'x' : 'eye'} className="h-4 w-4" />
       </button>

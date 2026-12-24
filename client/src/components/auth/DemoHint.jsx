@@ -6,9 +6,9 @@ export function DemoHint({ phone, password, onUse }) {
     <button
       type="button"
       onClick={onUse}
-      className="border-line text-mute hover:border-gold/60 mt-6 w-full rounded-2xl border border-dashed p-3 text-right text-xs leading-6 transition"
+      className="border-line text-mute hover:border-sage/60 mt-6 w-full rounded-2xl border border-dashed p-3 text-right text-xs leading-6 transition"
     >
-      <b className="text-gold">حساب نمایشی</b> · برای پر کردن فرم بزنید
+      <b className="text-sage">حساب نمایشی</b> · برای پر کردن فرم بزنید
       <br />
       موبایل <span dir="ltr">{phone}</span> · رمز <span dir="ltr">{toPersianDigits(password)}</span>
     </button>

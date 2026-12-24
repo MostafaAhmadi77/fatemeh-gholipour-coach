@@ -1,15 +1,16 @@
-// Pill-shaped link for the public site. variant: dark | gold | outline | light
+// Pill-shaped link for the public site. variant: dark | gold | ink | outline | light
 import { Link } from 'react-router-dom';
 import { cn } from '@/utils/cn';
 
 const VARIANTS = {
-  dark: 'bg-espresso text-ivory hover:bg-cocoa',
-  gold: 'bg-gold text-espresso shadow-glow hover:bg-gold-dark',
-  outline: 'text-espresso ring-1 ring-inset ring-espresso/20 hover:ring-espresso/60',
-  light: 'text-ivory ring-1 ring-inset ring-ivory/30 hover:bg-ivory/10',
+  dark: 'bg-surface-raised text-white hover:bg-line-strong',
+  ink: 'bg-ink text-white hover:bg-ink-deep', // dark pill on green banners
+  gold: 'bg-sage text-ink shadow-glow hover:bg-sage-dark',
+  outline: 'text-white ring-1 ring-inset ring-white/60 hover:ring-white',
+  light: 'text-white ring-1 ring-inset ring-white/40 hover:bg-white/10',
 };
 
-export function LinkButton({ to, variant = 'dark', size = 'md', className, children, ...props }) {
+export function LinkButton({ to, variant = 'gold', size = 'md', className, children, ...props }) {
   return (
     <Link
       to={to}

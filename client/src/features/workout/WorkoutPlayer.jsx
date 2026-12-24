@@ -91,7 +91,7 @@ export function WorkoutPlayer({ day, moveById, onClose }) {
           aria-valuemax={100}
         >
           <span
-            className="bg-gold block h-full rounded-full transition-all"
+            className="bg-sage block h-full rounded-full transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -116,7 +116,7 @@ export function WorkoutPlayer({ day, moveById, onClose }) {
               {Array.from({ length: current.sets }, (_, i) => (
                 <i
                   key={i}
-                  className={`h-2.5 w-2.5 rounded-full ${i < setIndex ? 'bg-gold' : 'bg-surface-raised'}`}
+                  className={`h-2.5 w-2.5 rounded-full ${i < setIndex ? 'bg-sage' : 'bg-surface-raised'}`}
                 />
               ))}
             </div>
@@ -153,7 +153,7 @@ export function WorkoutPlayer({ day, moveById, onClose }) {
 
         {stage === 'done' && (
           <>
-            <div className="bg-gold text-ink grid h-24 w-24 place-items-center rounded-full">
+            <div className="bg-sage text-ink grid h-24 w-24 place-items-center rounded-full">
               <Icon name="check" className="h-12 w-12" />
             </div>
             <h2 className="text-2xl font-black">آفرین! تمرین امروز تموم شد</h2>

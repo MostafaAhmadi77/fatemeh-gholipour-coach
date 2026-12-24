@@ -53,7 +53,7 @@ export default function MyBookingsPage() {
               </ul>
             ) : (
               <EmptyState title="نوبت فعالی نداری">
-                <Link to="/booking" className="text-gold">
+                <Link to="/booking" className="text-sage">
                   رزرو وقت آنالیز
                 </Link>
               </EmptyState>

@@ -23,7 +23,7 @@ export default function ViewerPage() {
       />
       {sentIds.length > 0 && (
         <Card className="mb-4">
-          <p className="text-gold mb-2 text-sm font-bold">ارسال‌شده توسط مربی، مخصوص تو</p>
+          <p className="text-sage mb-2 text-sm font-bold">ارسال‌شده توسط مربی، مخصوص تو</p>
           <div className="flex flex-wrap gap-2">
             {sentIds.map((id) => (
               <Chip key={id} on={id === moveId} onClick={() => setMoveId(id)}>

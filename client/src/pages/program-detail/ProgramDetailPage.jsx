@@ -14,9 +14,9 @@ export default function ProgramDetailPage() {
 
   if (!program) {
     return (
-      <div className="container-site text-taupe py-24 text-center">
+      <div className="container-site text-mute py-24 text-center">
         {isLoading ? 'در حال بارگذاری…' : 'این برنامه پیدا نشد.'}{' '}
-        <Link to="/programs" className="text-gold-deep font-bold">
+        <Link to="/programs" className="text-sage font-bold">
           همه برنامه‌ها
         </Link>
       </div>
@@ -27,53 +27,53 @@ export default function ProgramDetailPage() {
 
   return (
     <>
-      <section className="bg-cream">
+      <section className="bg-surface-raised">
         <div className="container-site py-12 lg:py-16">
-          <Link to={`/programs?cat=${program.category}`} className="text-gold-deep text-sm">
+          <Link to={`/programs?cat=${program.category}`} className="text-sage text-sm">
             نوع برنامه‌ها / {category?.label}
           </Link>
-          <h1 className="text-espresso mt-3 max-w-3xl text-4xl font-black leading-tight sm:text-5xl">
+          <h1 className="mt-3 max-w-3xl text-4xl font-black leading-tight text-white sm:text-5xl">
             {program.title}
           </h1>
-          <p className="text-gold-deep mt-3 text-lg">{program.tagline}</p>
-          <p className="text-cocoa mt-5 max-w-2xl leading-8">{program.description}</p>
+          <p className="text-sage mt-3 text-lg">{program.tagline}</p>
+          <p className="text-soft mt-5 max-w-2xl leading-8">{program.description}</p>
         </div>
       </section>
 
       <section className="container-site grid gap-10 py-16 lg:grid-cols-[1fr_340px]">
         <div>
-          <h2 className="text-espresso text-2xl font-black">در این برنامه</h2>
+          <h2 className="text-2xl font-black text-white">در این برنامه</h2>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {(program.includes ?? []).map((item) => (
               <li
                 key={item}
-                className="ring-sand flex items-center gap-3 rounded-2xl bg-white/70 p-4 ring-1"
+                className="ring-line bg-surface-card flex items-center gap-3 rounded-2xl p-4 ring-1"
               >
-                <Icon name="check" className="text-gold-deep h-5 w-5 shrink-0" />
-                <span className="text-cocoa">{item}</span>
+                <Icon name="check" className="text-sage h-5 w-5 shrink-0" />
+                <span className="text-soft">{item}</span>
               </li>
             ))}
           </ul>
 
-          <h2 className="text-espresso mt-12 text-2xl font-black">پنل شخصی تو</h2>
-          <p className="text-cocoa mt-2">بعد از ثبت‌نام، این بخش‌ها در پنلت فعال می‌شود:</p>
+          <h2 className="mt-12 text-2xl font-black text-white">پنل شخصی تو</h2>
+          <p className="text-soft mt-2">بعد از ثبت‌نام، این بخش‌ها در پنلت فعال می‌شود:</p>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {panelModules.map((module) => (
               <div
                 key={module.id}
-                className="bg-espresso text-ivory flex flex-col items-center gap-2 rounded-2xl p-4 text-center"
+                className="bg-surface-card flex flex-col items-center gap-2 rounded-2xl p-4 text-center text-white"
               >
-                <Icon name={module.icon} className="text-gold h-6 w-6" />
+                <Icon name={module.icon} className="text-sage h-6 w-6" />
                 <span className="text-xs">{module.label}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <aside className="shadow-soft ring-sand h-fit rounded-[26px] bg-white p-6 ring-1 lg:sticky lg:top-28">
-          <p className="text-taupe text-sm">هزینه ماهانه</p>
-          <PriceTag value={program.price} per="ماه" className="text-espresso mt-1" />
-          <p className="text-cocoa mt-3 text-sm">
+        <aside className="shadow-soft ring-line h-fit rounded-[26px] bg-white p-6 ring-1 lg:sticky lg:top-28">
+          <p className="text-mute text-sm">هزینه ماهانه</p>
+          <PriceTag value={program.price} per="ماه" className="mt-1 text-white" />
+          <p className="text-soft mt-3 text-sm">
             {program.sessionsPerWeek
               ? `${toPersianDigits(program.sessionsPerWeek)} جلسه تمرین در هفته`
               : 'فقط برنامه غذایی'}

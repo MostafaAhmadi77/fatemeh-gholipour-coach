@@ -19,21 +19,21 @@ export function AssessmentPicker({ assessments, value, onChange }) {
             className={cn(
               'flex items-start gap-3 rounded-2xl p-4 text-right transition',
               active
-                ? 'bg-espresso text-ivory shadow-soft'
-                : 'ring-sand hover:ring-gold bg-white/70 ring-1',
+                ? 'bg-sage text-ink shadow-glow'
+                : 'ring-line hover:ring-sage bg-surface-card ring-1',
             )}
           >
             <span
               className={cn(
                 'grid h-10 w-10 shrink-0 place-items-center rounded-xl',
-                active ? 'bg-gold text-espresso' : 'bg-cream text-gold-deep',
+                active ? 'bg-ink/15 text-ink' : 'bg-emerald/20 text-sage',
               )}
             >
               <Icon name={item.icon} />
             </span>
             <span className="min-w-0">
               <b className="block">{item.title}</b>
-              <span className={cn('text-xs', active ? 'text-mute' : 'text-taupe')}>
+              <span className={cn('text-xs', active ? 'text-ink/70' : 'text-mute')}>
                 {toPersianDigits(item.durationMin)} دقیقه · {formatPrice(item.price)} تومان
               </span>
             </span>

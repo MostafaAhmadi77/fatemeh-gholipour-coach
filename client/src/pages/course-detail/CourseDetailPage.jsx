@@ -13,9 +13,9 @@ export default function CourseDetailPage() {
 
   if (!course) {
     return (
-      <div className="container-site text-taupe py-24 text-center">
+      <div className="container-site text-mute py-24 text-center">
         {isLoading ? 'در حال بارگذاری…' : 'این دوره پیدا نشد.'}{' '}
-        <Link to="/courses" className="text-gold-deep font-bold">
+        <Link to="/courses" className="text-sage font-bold">
           همه دوره‌ها
         </Link>
       </div>
@@ -31,19 +31,19 @@ export default function CourseDetailPage() {
 
   return (
     <article>
-      <section className="bg-cream">
+      <section className="bg-surface-raised">
         <div className="container-site grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-16">
           <div>
-            <Link to={`/courses?cat=${course.category}`} className="text-gold-deep text-sm">
+            <Link to={`/courses?cat=${course.category}`} className="text-sage text-sm">
               دوره‌ها / {category?.label}
             </Link>
-            <h1 className="text-espresso mt-3 text-4xl font-black leading-tight sm:text-5xl">
+            <h1 className="mt-3 text-4xl font-black leading-tight text-white sm:text-5xl">
               {course.title}
             </h1>
-            <p className="text-cocoa mt-3 text-lg">{course.subtitle}</p>
-            <p className="text-cocoa mt-5 leading-8">{course.description}</p>
+            <p className="text-soft mt-3 text-lg">{course.subtitle}</p>
+            <p className="text-soft mt-5 leading-8">{course.description}</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <PriceTag value={course.price} className="text-espresso" />
+              <PriceTag value={course.price} className="text-white" />
               <LinkButton to={`/signup?course=${course.id}`}>ثبت‌نام در دوره</LinkButton>
               <LinkButton to="/booking" variant="outline">
                 مشاوره قبل از ثبت‌نام
@@ -56,32 +56,32 @@ export default function CourseDetailPage() {
 
       <section className="container-site grid gap-10 py-16 lg:grid-cols-[1fr_320px]">
         <div>
-          <h2 className="text-espresso text-2xl font-black">بعد از این دوره</h2>
+          <h2 className="text-2xl font-black text-white">بعد از این دوره</h2>
           <ul className="mt-5 grid gap-3">
             {(course.outcomes ?? []).map((item) => (
               <li
                 key={item}
-                className="ring-sand flex items-start gap-3 rounded-2xl bg-white/70 p-4 ring-1"
+                className="ring-line bg-surface-card flex items-start gap-3 rounded-2xl p-4 ring-1"
               >
-                <Icon name="check" className="text-gold-deep mt-0.5 h-5 w-5 shrink-0" />
-                <span className="text-cocoa">{item}</span>
+                <Icon name="check" className="text-sage mt-0.5 h-5 w-5 shrink-0" />
+                <span className="text-soft">{item}</span>
               </li>
             ))}
           </ul>
 
-          <h2 className="text-espresso mt-12 text-2xl font-black">سرفصل‌ها</h2>
+          <h2 className="mt-12 text-2xl font-black text-white">سرفصل‌ها</h2>
           <div className="mt-5 flex flex-col gap-3">
             {(course.syllabus ?? []).map((part) => (
               <details
                 key={part.title}
-                className="ring-sand group rounded-2xl bg-white/70 p-5 ring-1"
+                className="ring-line bg-surface-card group rounded-2xl p-5 ring-1"
                 open
               >
-                <summary className="text-espresso flex cursor-pointer list-none items-center justify-between font-bold">
+                <summary className="flex cursor-pointer list-none items-center justify-between font-bold text-white">
                   {part.title}
                   <Icon name="plus" className="h-4 w-4 transition group-open:rotate-45" />
                 </summary>
-                <ul className="text-cocoa marker:text-gold-deep mt-3 list-inside list-disc space-y-1 text-sm">
+                <ul className="text-soft marker:text-sage mt-3 list-inside list-disc space-y-1 text-sm">
                   {part.items.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -91,7 +91,7 @@ export default function CourseDetailPage() {
           </div>
         </div>
 
-        <aside className="bg-espresso text-ivory h-fit rounded-[26px] p-6 lg:sticky lg:top-28">
+        <aside className="bg-surface-card h-fit rounded-[26px] p-6 text-white lg:sticky lg:top-28">
           <h3 className="font-black">مشخصات دوره</h3>
           <dl className="divide-line mt-4 divide-y">
             {facts.map(([label, value]) => (

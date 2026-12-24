@@ -63,7 +63,9 @@ export function SlotAdder() {
               aria-pressed={d === date}
               className={cn(
                 'flex w-16 shrink-0 flex-col items-center rounded-2xl py-2 text-xs transition',
-                d === date ? 'bg-gold text-ink' : 'bg-surface-raised text-soft hover:bg-line',
+                d === date
+                  ? 'bg-sage text-ink'
+                  : 'bg-surface-raised text-soft hover:bg-line-strong',
                 parts.weekday === 'جمعه' && d !== date && 'opacity-50',
               )}
             >

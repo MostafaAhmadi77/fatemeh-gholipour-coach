@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { createDumbbell } from './buildMannequin';
 import { MUSCLE_KEYS } from './muscles';
 import { DEG, HIP_HEIGHT, UNIT } from './poseMath';
+import { hex, palette } from '@/theme/palette';
 
 // Bone-length multipliers for body shapes and sexes.
 const BODY_SHAPES = {
@@ -146,7 +147,7 @@ export class HumanoidRig {
       metalness: 0.06,
     });
     this.joints.material = new THREE.MeshStandardMaterial({
-      color: 0x241d18,
+      color: 0x163038,
       roughness: 0.45,
       metalness: 0.35,
     });
@@ -162,15 +163,18 @@ export class HumanoidRig {
     );
 
     const barMaterial = new THREE.MeshStandardMaterial({
-      color: 0x15171a,
+      color: 0x0d1a1d,
       roughness: 0.5,
       metalness: 0.4,
     });
-    const plateMaterial = new THREE.MeshStandardMaterial({ color: 0xd6b985, roughness: 0.4 });
+    const plateMaterial = new THREE.MeshStandardMaterial({
+      color: hex(palette.sage),
+      roughness: 0.4,
+    });
     this.dumbbells = [0, 1].map(() => createDumbbell(barMaterial, plateMaterial));
 
     // Ponytail on the head bone (shown for the female shape)
-    const hairMaterial = new THREE.MeshStandardMaterial({ color: 0x1c1612, roughness: 0.65 });
+    const hairMaterial = new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.65 });
     this.ponytail = new THREE.Group();
     const bun = new THREE.Mesh(new THREE.SphereGeometry(4.6, 16, 12), hairMaterial);
     bun.position.set(0, 13, -9.5);
@@ -365,7 +369,7 @@ export class HumanoidRig {
     }
     this.ponytail.visible = sex === 'f';
     this.baseColor = new THREE.Color(sex === 'f' ? 0xeae6dd : 0xcabfb2).convertSRGBToLinear();
-    this.joints.material.color.set(sex === 'f' ? 0x241d18 : 0x2e2520);
+    this.joints.material.color.set(sex === 'f' ? 0x163038 : 0x1c3840);
     this.paint(1);
   }
 

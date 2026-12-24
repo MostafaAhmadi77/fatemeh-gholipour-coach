@@ -1,42 +1,34 @@
-// Design tokens. Two moods share one palette:
-//  • public site  = light "ivory" pages with espresso text and champagne-gold accents
-//  • dashboards   = dark "espresso" surfaces (ink / surface / line) with the same gold
-// Change the brand look here.
+// Design tokens. ONE dark teal theme everywhere; the hex values live in
+// src/theme/palette.js (edit colors there, not here).
+import { palette as p } from './src/theme/palette.js';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       colors: {
-        // dark (dashboards, footer, hero bands)
-        ink: '#15100D',
-        surface: { DEFAULT: '#1C1612', card: '#241D18', raised: '#2E2520' },
-        line: '#3A2F28',
-        mute: '#A8998A',
-        soft: '#E3D8CC',
-        // light (public site)
-        ivory: '#F7F1E9',
-        cream: '#EFE5D8',
-        sand: '#E2D3C0',
-        espresso: '#21180F',
-        cocoa: '#5A4A3E',
-        taupe: '#8C7A6B',
-        blush: '#EBD3C8',
-        rose: '#B97A6B',
-        // accent
-        gold: { DEFAULT: '#D6B985', dark: '#C4A36C', deep: '#9A7746', soft: '#EFE0C4' },
-        danger: '#E8877A',
-        warn: '#E9C46A',
-        hot: '#E0796B', // highlighted muscles in 3D
+        white: p.text, // near-white text everywhere (text-white, ring-white/30 …)
+        ink: { DEFAULT: p.ink, deep: p.inkDeep }, // page backgrounds
+        surface: { DEFAULT: p.surface, card: p.card, raised: p.raised }, // cards & panels
+        // subtle borders: rgba(233,244,247,.08); `border-line/50` scales that alpha
+        line: { DEFAULT: 'rgb(233 244 247 / calc(<alpha-value> * 0.08))', strong: p.lineStrong },
+        soft: p.soft, // secondary text
+        mute: p.mute, // muted text
+        sage: { DEFAULT: p.sage, dark: p.sageDark, soft: p.sageSoft }, // primary accent
+        emerald: { DEFAULT: p.emerald, deep: p.emeraldDeep }, // secondary green
+        danger: p.danger,
+        warn: p.warn,
+        hot: p.hot,
       },
       fontFamily: {
         sans: ['Vazirmatn', 'Tahoma', 'system-ui', 'sans-serif'],
         display: ['"Cormorant Garamond"', 'Georgia', 'serif'], // Latin editorial accents
       },
       boxShadow: {
-        glow: '0 12px 30px rgba(214,185,133,.22)',
+        glow: '0 12px 30px rgba(140,187,149,.22)',
         deep: '0 18px 40px rgba(0,0,0,.45)',
-        soft: '0 20px 50px -20px rgba(33,24,15,.25)',
+        soft: '0 20px 50px -20px rgba(0,0,0,.55)',
       },
       keyframes: {
         rise: {

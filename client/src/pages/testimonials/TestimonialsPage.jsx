@@ -24,18 +24,18 @@ export default function TestimonialsPage() {
         text="تجربه واقعی زن‌هایی که مسیرشان را با برنامه اختصاصی و همراهی آنلاین طی کردند."
       >
         <div className="mt-8 flex flex-wrap items-center gap-6">
-          <div className="bg-ivory shadow-soft flex items-center gap-3 rounded-full px-5 py-3">
-            <b className="text-espresso text-2xl">{satisfactionSummary.rating}</b>
+          <div className="bg-ink shadow-soft flex items-center gap-3 rounded-full px-5 py-3">
+            <b className="text-2xl text-white">{satisfactionSummary.rating}</b>
             <StarRating value={5} />
-            <span className="text-taupe text-xs">از {satisfactionSummary.reviews} نظر</span>
+            <span className="text-mute text-xs">از {satisfactionSummary.reviews} نظر</span>
           </div>
         </div>
       </PageIntro>
 
       <section className="container-site grid gap-4 py-14 sm:grid-cols-3">
         {satisfactionSummary.stats.map((stat) => (
-          <div key={stat.label} className="bg-espresso text-ivory rounded-[24px] p-6">
-            <p className="text-gold text-3xl font-black">{stat.value}</p>
+          <div key={stat.label} className="bg-surface-card rounded-[24px] p-6 text-white">
+            <p className="text-sage text-3xl font-black">{stat.value}</p>
             <p className="text-mute mt-1 text-sm">{stat.label}</p>
           </div>
         ))}

@@ -82,7 +82,7 @@ export function CatalogItemForm({ kind, item, onSave, onCancel, busy }) {
           type="checkbox"
           checked={!!draft.featured}
           onChange={(e) => setDraft((d) => ({ ...d, featured: e.target.checked }))}
-          className="accent-gold h-4 w-4"
+          className="accent-sage h-4 w-4"
         />
         ویژه (در صفحه اصلی / برچسب محبوب)
       </label>

@@ -24,35 +24,35 @@ export default function AboutPage() {
         <div>
           <SectionHeading eyebrow="My story" title="داستان من" />
           {coachIntro.story.map((paragraph) => (
-            <p key={paragraph.slice(0, 20)} className="text-cocoa mt-5 leading-9">
+            <p key={paragraph.slice(0, 20)} className="text-soft mt-5 leading-9">
               {paragraph}
             </p>
           ))}
 
           <dl className="mt-10 grid grid-cols-2 gap-4">
             {coachStats.map((stat) => (
-              <div key={stat.label} className="bg-cream rounded-[22px] p-5">
-                <dd className="text-espresso text-3xl font-black">{stat.value}</dd>
-                <dt className="text-taupe mt-1 text-sm">{stat.label}</dt>
+              <div key={stat.label} className="bg-surface-raised rounded-[22px] p-5">
+                <dd className="text-3xl font-black text-white">{stat.value}</dd>
+                <dt className="text-mute mt-1 text-sm">{stat.label}</dt>
               </div>
             ))}
           </dl>
 
-          <h3 className="text-espresso mt-14 text-xl font-black">مدارک و دوره‌ها</h3>
-          <ol className="border-sand mt-5 border-r">
+          <h3 className="mt-14 text-xl font-black text-white">مدارک و دوره‌ها</h3>
+          <ol className="border-line mt-5 border-r">
             {coachCredentials.map((item) => (
               <li key={item.title} className="relative pb-6 pr-6 last:pb-0">
-                <span className="border-ivory bg-gold-deep absolute -right-[7px] top-1.5 h-3.5 w-3.5 rounded-full border-2" />
-                <span className="text-gold-deep text-xs">{item.year}</span>
-                <p className="text-espresso font-bold">{item.title}</p>
-                <p className="text-taupe text-sm">{item.by}</p>
+                <span className="border-ink bg-sage absolute -right-[7px] top-1.5 h-3.5 w-3.5 rounded-full border-2" />
+                <span className="text-sage text-xs">{item.year}</span>
+                <p className="font-bold text-white">{item.title}</p>
+                <p className="text-mute text-sm">{item.by}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section className="bg-ink text-ivory py-20">
+      <section className="bg-ink-deep py-20 text-white">
         <div className="container-site">
           <SectionHeading dark eyebrow="Philosophy" title="فلسفه تمرین من" align="center" />
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -61,7 +61,7 @@ export default function AboutPage() {
                 key={item.title}
                 className="border-line bg-surface-card rounded-[24px] border p-6"
               >
-                <span className="font-display text-gold text-3xl italic">
+                <span className="font-display text-sage text-3xl italic">
                   {toPersianDigits(index + 1)}
                 </span>
                 <h3 className="mt-3 font-black">{item.title}</h3>
@@ -90,7 +90,7 @@ export default function AboutPage() {
             />
           ))}
         </div>
-        <p className="text-taupe mt-6 flex items-center gap-2 text-sm">
+        <p className="text-mute mt-6 flex items-center gap-2 text-sm">
           <Icon name="camera" className="h-4 w-4" /> برای عکس‌های بیشتر اینستاگرام را دنبال کنید.
         </p>
       </section>

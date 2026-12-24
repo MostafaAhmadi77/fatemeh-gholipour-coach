@@ -1,4 +1,4 @@
-// Frame shared by the coach and athlete dashboards (dark espresso theme):
+// Frame shared by the coach and athlete dashboards (dark teal theme):
 // sidebar on desktop, top bar + bottom tabs (with a «بیشتر» sheet) on phones.
 import { Suspense } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router-dom';
@@ -12,13 +12,13 @@ export function PanelLayout({ items, subtitle, home }) {
   const { signOut } = useAuth();
 
   return (
-    <div className="bg-ink min-h-screen bg-[radial-gradient(ellipse_at_80%_-10%,rgba(214,185,133,.09),transparent_50%)]">
+    <div className="bg-ink min-h-screen bg-[radial-gradient(ellipse_at_80%_-10%,rgba(140,187,149,.09),transparent_50%)]">
       <div className="mx-auto flex min-h-screen max-w-[1360px] gap-6 p-0 md:p-3">
         <PanelSidebar items={items} subtitle={subtitle} home={home} />
 
         <div className="min-w-0 flex-1 overflow-x-clip px-4 pb-28 pt-4 md:px-2 md:pb-10">
           <div className="mb-5 flex items-center justify-between md:hidden">
-            <BrandLogo to={home} className="text-ivory" markClassName="h-6 w-auto text-gold" />
+            <BrandLogo to={home} className="text-white" markClassName="h-6 w-auto text-sage" />
             <button type="button" onClick={signOut} aria-label="خروج" className="text-mute">
               <Icon name="logout" />
             </button>

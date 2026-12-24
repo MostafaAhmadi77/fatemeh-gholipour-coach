@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { palette } from './src/theme/palette.js';
 
 export default defineConfig({
   plugins: [
@@ -19,8 +20,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#15100D',
-        theme_color: '#15100D',
+        background_color: palette.ink,
+        theme_color: palette.ink,
         lang: 'fa',
         dir: 'rtl',
         icons: [

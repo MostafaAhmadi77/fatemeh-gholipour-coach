@@ -3,7 +3,7 @@
 Persian (RTL) website and training platform for **فاطمه قلی‌پور · مربی بدنسازی و فیتنس بانوان**
 (Fatemeh Gholipour, women's fitness coach).
 
-- **Public website** (light ivory / espresso / champagne-gold design) — home, coach introduction,
+- **Public website** (one dark teal + sage-green theme, shared with the dashboards) — home, coach introduction,
   client testimonials, courses (category menu + detail pages), program types (category menu + detail
   pages + pricing), analysis & assessments, and **online booking** of assessment appointments.
 - **Athlete dashboard** — personalized per athlete: the menu and home page only show the modules of
@@ -102,7 +102,7 @@ fatemeh-gholipour-coach/
 ├── package.json            # npm workspaces + root scripts
 ├── vercel.json + api/index.mjs   # one-project Vercel deploy (client + API as a serverless function)
 ├── client/                 # React app (Vite)
-│   ├── tailwind.config.js  # colors, fonts, shadows, animations (the brand look)
+│   ├── tailwind.config.js  # maps the palette to Tailwind classes; fonts, shadows, animations
 │   ├── public/brand/       # logo SVGs + favicon · public/icons/ PWA icons · public/models/ 3D model
 │   └── src/
 │       ├── app/            # providers + router.jsx (all routes)
@@ -155,20 +155,46 @@ fatemeh-gholipour-coach/
 coach edits courses and program types live from **Dashboard → دوره‌ها و برنامه‌ها**. To apply changed
 defaults, run `npm run reset-data -w server` (this also resets demo athletes, chats and bookings).
 
+### Theming (colors)
+
+The whole app (public site, login pages, both dashboards) uses **one dark teal theme**.
+**To change colors, edit `client/src/theme/palette.js`** — it is the single source of truth:
+
+| Token (Tailwind class)                        | Hex                                 | Used for                                                                  |
+| --------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
+| `ink` / `ink-deep`                            | `#0A2328` / `#07222A`               | page background / darkest bands, footer                                   |
+| `surface` / `surface-card` / `surface-raised` | `#0F2A30` / `#162E34` / `#1C3840`   | sidebars / cards / inputs, chips, hover                                   |
+| `line` / `line-strong`                        | `rgba(233,244,247,.08)` / `#2A474E` | subtle borders / solid dividers                                           |
+| `white` (remapped) · `soft` · `mute`          | `#E9F4F7` · `#C3D5D9` · `#9DB3B8`   | text · secondary text · muted text                                        |
+| `sage` / `sage-dark` / `sage-soft`            | `#8CBB95` / `#79AA83` / `#B9D8BF`   | primary accent: pill buttons (dark `text-ink`), highlighted cards, badges |
+| `emerald` / `emerald-deep`                    | `#2B8460` / `#0F544F`               | CTA banner, icon chips, check marks / decorative glows                    |
+| `danger` · `warn` · `hot`                     | `#E8877A` · `#E9C46A` · `#E0796B`   | errors · warnings · highlighted muscles in 3D                             |
+
+- `client/tailwind.config.js` imports the palette and turns it into classes (`bg-ink`, `bg-surface-card`,
+  `text-mute`, `bg-sage text-ink`, `bg-emerald`, `border-line` …). Use these classes, never raw hex.
+- JS that can't use classes imports `palette` / `hex()` from the same file: the 3D stage
+  (`features/three/StageEnvironment.jsx`, `Bench.jsx`, `HumanoidRig.js`, `buildMannequin.js`),
+  the weight chart, the rest-timer ring and the PWA manifest (`client/vite.config.js`).
+- Two copies are hard-coded and must be updated by hand if the palette changes: the
+  `<meta name="theme-color">` in `client/index.html` and the icon files (`client/public/brand/favicon.svg`,
+  `client/public/icons/*.png`).
+- Buttons are pills (`rounded-full`): primary = `bg-sage text-ink`, secondary = white outline
+  (`LinkButton variant="outline" | "light"`), on the green banner = `variant="ink"`.
+
 ### Look & layout
 
-| To change…                                      | Edit                                                                                                                                                                                             |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Colors, fonts, shadows, animations              | `client/tailwind.config.js`                                                                                                                                                                      |
-| Global CSS, font loading, `.eyebrow` style      | `client/src/styles/index.css`                                                                                                                                                                    |
-| Logo (mark + lockup)                            | `client/src/components/brand/` + `client/public/brand/`                                                                                                                                          |
-| Favicon / PWA icons / app name                  | `client/public/brand/favicon.svg`, `client/public/icons/`, `client/vite.config.js`                                                                                                               |
-| Placeholder "photos" → real photos              | replace `<ArtPanel …>` with `<img>` where used (`features/home/HeroSection.jsx`, `pages/about/AboutPage.jsx`, `features/catalog/CourseCard.jsx`, `features/testimonials/TransformationCard.jsx`) |
-| Public page top band                            | `client/src/components/site/PageIntro.jsx`                                                                                                                                                       |
-| Category menu (courses, programs, testimonials) | `client/src/components/site/CategoryMenu.jsx`                                                                                                                                                    |
-| Dashboard sidebar / phone bottom bar            | `client/src/components/layout/PanelSidebar.jsx`, `PanelBottomNav.jsx`                                                                                                                            |
-| Dashboard buttons, cards, badges                | `client/src/components/ui/`                                                                                                                                                                      |
-| Add a public page                               | create `client/src/pages/<name>/<Name>Page.jsx`, add it to `client/src/app/router.jsx` and `client/src/data/navigation.js`                                                                       |
+| To change…                                                         | Edit                                                                                                                                                                                             |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Colors → `client/src/theme/palette.js`; fonts, shadows, animations | `client/tailwind.config.js`                                                                                                                                                                      |
+| Global CSS, font loading, `.eyebrow` style                         | `client/src/styles/index.css`                                                                                                                                                                    |
+| Logo (mark + lockup)                                               | `client/src/components/brand/` + `client/public/brand/`                                                                                                                                          |
+| Favicon / PWA icons / app name                                     | `client/public/brand/favicon.svg`, `client/public/icons/`, `client/vite.config.js`                                                                                                               |
+| Placeholder "photos" → real photos                                 | replace `<ArtPanel …>` with `<img>` where used (`features/home/HeroSection.jsx`, `pages/about/AboutPage.jsx`, `features/catalog/CourseCard.jsx`, `features/testimonials/TransformationCard.jsx`) |
+| Public page top band                                               | `client/src/components/site/PageIntro.jsx`                                                                                                                                                       |
+| Category menu (courses, programs, testimonials)                    | `client/src/components/site/CategoryMenu.jsx`                                                                                                                                                    |
+| Dashboard sidebar / phone bottom bar                               | `client/src/components/layout/PanelSidebar.jsx`, `PanelBottomNav.jsx`                                                                                                                            |
+| Dashboard buttons, cards, badges                                   | `client/src/components/ui/`                                                                                                                                                                      |
+| Add a public page                                                  | create `client/src/pages/<name>/<Name>Page.jsx`, add it to `client/src/app/router.jsx` and `client/src/data/navigation.js`                                                                       |
 
 ### Features & rules
 

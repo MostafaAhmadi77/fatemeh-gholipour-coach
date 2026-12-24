@@ -62,7 +62,7 @@ export default function SignupPage() {
       footer={
         <>
           قبلاً ثبت‌نام کردی؟{' '}
-          <Link to="/login" className="text-gold font-bold">
+          <Link to="/login" className="text-sage font-bold">
             وارد شو
           </Link>
         </>

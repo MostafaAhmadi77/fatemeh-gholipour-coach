@@ -25,7 +25,7 @@ export default function CoursesPage() {
           ))}
         </div>
         {!filtered.length && (
-          <p className="text-taupe py-16 text-center">دوره‌ای در این دسته نیست.</p>
+          <p className="text-mute py-16 text-center">دوره‌ای در این دسته نیست.</p>
         )}
       </section>
       <BookingCta

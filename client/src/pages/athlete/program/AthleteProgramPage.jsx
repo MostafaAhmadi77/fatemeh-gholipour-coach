@@ -33,7 +33,7 @@ export default function AthleteProgramPage() {
       {program.note && <Card className="text-soft text-sm leading-7">📝 {program.note}</Card>}
       {program.days.map((day) => (
         <Card key={day.day}>
-          <h2 className="text-gold mb-3 text-lg font-bold">{day.day}</h2>
+          <h2 className="text-sage mb-3 text-lg font-bold">{day.day}</h2>
           <ul className="flex flex-col gap-2">
             {day.exercises.map((exercise, index) => {
               const move = byId(exercise.moveId);

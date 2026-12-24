@@ -127,7 +127,7 @@ export function CustomMoveBuilder() {
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
-            className="accent-gold"
+            className="accent-sage"
             checked={withDumbbells}
             onChange={(event) => setWithDumbbells(event.target.checked)}
           />

@@ -12,12 +12,12 @@ export function SectionHeading({ eyebrow, title, text, align = 'start', dark = f
       <h2
         className={cn(
           'mt-3 text-[28px] font-black leading-[1.35] sm:text-[38px]',
-          dark ? 'text-ivory' : 'text-espresso',
+          dark ? 'text-white' : 'text-white',
         )}
       >
         {title}
       </h2>
-      {text && <p className={cn('mt-4 leading-8', dark ? 'text-soft/80' : 'text-cocoa')}>{text}</p>}
+      {text && <p className={cn('mt-4 leading-8', dark ? 'text-soft/80' : 'text-soft')}>{text}</p>}
     </div>
   );
 }

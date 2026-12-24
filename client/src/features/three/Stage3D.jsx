@@ -51,7 +51,7 @@ export default function Stage3D({
   return (
     <div
       className={cn(
-        'relative min-h-[380px] overflow-hidden rounded-[22px] bg-[radial-gradient(ellipse_at_50%_30%,#2a3024,#15100D)]',
+        'relative min-h-[380px] overflow-hidden rounded-[22px] bg-[radial-gradient(ellipse_at_50%_30%,#1C4148,#07222A)]',
         className,
       )}
       dir="ltr"
@@ -89,7 +89,7 @@ export default function Stage3D({
 
       {realistic && humanoidState !== 'ready' && (
         <div
-          className="border-line bg-ink/85 text-gold pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full border px-3 py-1 text-[11.5px]"
+          className="border-line bg-ink/85 text-sage pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full border px-3 py-1 text-[11.5px]"
           dir="rtl"
         >
           {humanoidState === 'failed'
@@ -109,7 +109,7 @@ export default function Stage3D({
               className="border-line bg-ink/80 flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[11px]"
             >
               <i
-                className="bg-hot h-2.5 w-2.5 rounded-full shadow-[0_0_8px_#E0796B]"
+                className="bg-hot h-2.5 w-2.5 rounded-full shadow-[0_0_8px_theme(colors.hot)]"
                 style={{ opacity: 0.45 + 0.55 * (muscles[key] ?? 0) }}
               />
               {MUSCLE_LABELS[key]}
@@ -133,7 +133,7 @@ export default function Stage3D({
               key={label}
               className="border-line bg-ink/80 rounded-lg border px-2 py-1 text-[11px]"
             >
-              {label} <b className="text-gold">{toPersianDigits(angle)}°</b>
+              {label} <b className="text-sage">{toPersianDigits(angle)}°</b>
             </span>
           ))}
         </div>

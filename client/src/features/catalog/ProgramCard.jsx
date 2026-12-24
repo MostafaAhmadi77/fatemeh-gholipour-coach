@@ -8,24 +8,24 @@ export function ProgramCard({ program }) {
   return (
     <Link
       to={`/programs/${program.id}`}
-      className="ring-sand hover:shadow-soft group flex flex-col rounded-[26px] bg-white/70 p-6 ring-1 transition duration-300 hover:-translate-y-1 hover:bg-white"
+      className="ring-line hover:shadow-soft bg-surface-card hover:bg-surface-raised group flex flex-col rounded-[26px] p-6 ring-1 transition duration-300 hover:-translate-y-1"
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="bg-espresso text-gold grid h-12 w-12 place-items-center rounded-2xl">
+        <span className="bg-emerald grid h-12 w-12 place-items-center rounded-2xl text-white">
           <Icon name="sparkle" />
         </span>
         {program.featured && (
-          <span className="bg-blush text-rose rounded-full px-3 py-1 text-[11px] font-bold">
+          <span className="bg-emerald rounded-full px-3 py-1 text-[11px] font-bold text-white">
             محبوب
           </span>
         )}
       </div>
-      <h3 className="text-espresso mt-5 text-xl font-black">{program.title}</h3>
-      <p className="text-gold-deep mt-1 text-sm">{program.tagline}</p>
-      <p className="text-cocoa mt-3 flex-1 text-sm leading-7">{program.description}</p>
-      <div className="border-sand text-espresso mt-5 flex items-center justify-between border-t pt-4">
+      <h3 className="mt-5 text-xl font-black text-white">{program.title}</h3>
+      <p className="text-sage mt-1 text-sm">{program.tagline}</p>
+      <p className="text-soft mt-3 flex-1 text-sm leading-7">{program.description}</p>
+      <div className="border-line mt-5 flex items-center justify-between border-t pt-4 text-white">
         <PriceTag value={program.price} per="ماه" />
-        <span className="text-taupe text-xs">
+        <span className="text-mute text-xs">
           {program.sessionsPerWeek
             ? `${toPersianDigits(program.sessionsPerWeek)} جلسه در هفته`
             : 'بدون جلسه تمرین'}

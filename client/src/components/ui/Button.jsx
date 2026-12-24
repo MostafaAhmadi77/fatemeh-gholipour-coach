@@ -3,11 +3,11 @@ import { forwardRef } from 'react';
 import { cn } from '@/utils/cn';
 
 const VARIANTS = {
-  primary: 'bg-gold text-ink hover:bg-gold-dark shadow-glow',
-  ghost: 'bg-transparent text-white ring-1 ring-inset ring-line hover:ring-gold hover:text-gold',
-  outline: 'bg-surface-card text-white ring-1 ring-inset ring-line hover:ring-gold',
+  primary: 'bg-sage text-ink hover:bg-sage-dark shadow-glow',
+  ghost: 'bg-transparent text-white ring-1 ring-inset ring-line hover:ring-sage hover:text-sage',
+  outline: 'bg-surface-card text-white ring-1 ring-inset ring-line hover:ring-sage',
   danger: 'bg-transparent text-danger ring-1 ring-inset ring-danger/40 hover:bg-danger/10',
-  subtle: 'bg-surface-raised text-white hover:bg-line',
+  subtle: 'bg-surface-raised text-white hover:bg-line-strong',
 };
 
 const SIZES = {
@@ -25,7 +25,7 @@ export const Button = forwardRef(function Button(
       ref={ref}
       type={type}
       className={cn(
-        'focus-visible:ring-gold inline-flex select-none items-center justify-center font-bold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50',
+        'focus-visible:ring-sage inline-flex select-none items-center justify-center font-bold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50',
         VARIANTS[variant],
         SIZES[size],
         block && 'w-full',

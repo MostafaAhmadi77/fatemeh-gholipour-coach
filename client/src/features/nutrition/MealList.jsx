@@ -7,7 +7,7 @@ export function MealList({ meals }) {
     <ol className="border-line relative flex flex-col gap-3 border-r pr-5">
       {meals.map((meal, index) => (
         <li key={index} className="bg-ink/60 relative rounded-2xl p-4">
-          <span className="bg-gold ring-surface-card absolute -right-[27px] top-5 grid h-3.5 w-3.5 place-items-center rounded-full ring-4" />
+          <span className="bg-sage ring-surface-card absolute -right-[27px] top-5 grid h-3.5 w-3.5 place-items-center rounded-full ring-4" />
           <div className="flex items-center justify-between">
             <b>{meal.name}</b>
             {meal.time && (

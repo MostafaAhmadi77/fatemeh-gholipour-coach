@@ -66,12 +66,12 @@ export function InstallAppButton() {
           role="note"
           className="border-line bg-surface-card max-w-[300px] rounded-2xl border p-3 text-[13px] leading-7 shadow-xl"
         >
-          در Safari دکمه <b className="text-gold">Share</b> (مربع با فلش) را بزن و{' '}
-          <b className="text-gold">Add to Home Screen</b> را انتخاب کن تا پنل فاطمه قلی‌پور مثل اپ
+          در Safari دکمه <b className="text-sage">Share</b> (مربع با فلش) را بزن و{' '}
+          <b className="text-sage">Add to Home Screen</b> را انتخاب کن تا پنل فاطمه قلی‌پور مثل اپ
           روی گوشی نصب شود.
         </div>
       )}
-      <div className="bg-gold text-ink flex items-center gap-1 rounded-full py-1 pe-1 ps-4 shadow-xl">
+      <div className="bg-sage text-ink flex items-center gap-1 rounded-full py-1 pe-1 ps-4 shadow-xl">
         <button
           type="button"
           onClick={install}

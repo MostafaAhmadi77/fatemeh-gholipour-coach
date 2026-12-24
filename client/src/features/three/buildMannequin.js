@@ -2,12 +2,13 @@
 // we can rotate each frame. Also drives the realistic model (HumanoidRig copies its limbs).
 import * as THREE from 'three';
 import { DEG, HIP_HEIGHT, UNIT } from './poseMath';
+import { hex, palette } from '@/theme/palette';
 
 const COLORS = {
   skin: 0xece3d6,
-  outfit: 0x3a2f28,
-  accent: 0xd6b985,
-  dark: 0x15171a,
+  outfit: 0x1c3840,
+  accent: hex(palette.sage),
+  dark: 0x0d1a1d,
   shoe: 0xf2f4ee,
 };
 
