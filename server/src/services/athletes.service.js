@@ -53,6 +53,24 @@ export function resetPassword(athleteId, password) {
   });
 }
 
+/** Coach removes an athlete and everything that belongs to them (program, chat, bookings, tests…). */
+export function deleteAthlete(athleteId) {
+  updateDb((db) => {
+    findAthlete(db, athleteId);
+    db.athletes = db.athletes.filter((a) => a.id !== athleteId);
+    for (const key of ['programs', 'nutrition', 'chats', 'coachSeen', 'variants', 'formChecks'])
+      if (db[key]) delete db[key][athleteId];
+    for (const booking of (db.bookings ?? []).filter((b) => b.athleteId === athleteId)) {
+      const slot = (db.slots ?? []).find((s) => s.bookingId === booking.id);
+      if (slot) slot.bookingId = null; // free the slot again
+    }
+    db.bookings = (db.bookings ?? []).filter((b) => b.athleteId !== athleteId);
+    db.medicalTests = (db.medicalTests ?? []).filter((t) => t.athleteId !== athleteId);
+    if (db.assistant)
+      db.assistant.requests = db.assistant.requests.filter((r) => r.athleteId !== athleteId);
+  });
+}
+
 export function addWeight(athleteId, kg) {
   return updateDb((db) => {
     const athlete = findAthlete(db, athleteId);

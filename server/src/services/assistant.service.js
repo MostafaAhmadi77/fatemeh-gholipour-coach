@@ -86,7 +86,9 @@ async function generate(request, revision) {
     input: request.input,
     body: bodyOf(request, athlete),
     photos: [], // text-only assistant: images are never sent to the model
-    tests: testsByIds(request.athleteId, request.input.medicalTestIds).filter((t) => t.kind !== 'image'),
+    tests: testsByIds(request.athleteId, request.input.medicalTestIds).filter(
+      (t) => t.kind !== 'image',
+    ),
     styleGuide: getStyleGuide().text,
     examples: pickExamples(request, programTypeId),
     moves,

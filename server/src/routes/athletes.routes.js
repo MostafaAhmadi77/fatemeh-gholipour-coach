@@ -31,6 +31,7 @@ router.get('/', requireRole('coach'), athletes.list);
 router.post('/', requireRole('coach'), validateBody(checkNewAthlete), athletes.create);
 router.get('/:athleteId', canAccessAthlete, athletes.getOne);
 router.patch('/:athleteId', requireRole('coach'), validateBody(checkHealth), athletes.update);
+router.delete('/:athleteId', requireRole('coach'), athletes.remove);
 router.put(
   '/:athleteId/password',
   requireRole('coach'),

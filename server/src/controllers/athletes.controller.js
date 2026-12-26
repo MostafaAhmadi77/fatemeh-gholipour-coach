@@ -37,6 +37,11 @@ export function resetPassword(req, res) {
   res.status(204).end();
 }
 
+export function remove(req, res) {
+  athletesService.deleteAthlete(req.params.athleteId);
+  res.json({ ok: true });
+}
+
 export function addWeight(req, res) {
   res.status(201).json(athletesService.addWeight(req.params.athleteId, Number(req.body.kg)));
 }

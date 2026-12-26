@@ -27,7 +27,8 @@ export function login({ phone, password, role }) {
   const db = getDb();
 
   if (phone === db.coach.phone) {
-    if (role !== 'coach') throw badRequest('این شماره مربی است؛ در صفحه ورود، بخش «مربی» را انتخاب کنید.');
+    if (role !== 'coach')
+      throw badRequest('این شماره مربی است؛ در صفحه ورود، بخش «مربی» را انتخاب کنید.');
     if (!checkPassword(password, db.coach.passwordHash)) throw unauthorized(WRONG_LOGIN);
     return signSession({ role: 'coach', userId: 'u-coach', name: db.coach.name });
   }

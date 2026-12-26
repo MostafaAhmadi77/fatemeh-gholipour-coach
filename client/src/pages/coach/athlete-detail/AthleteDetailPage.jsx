@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Avatar, Button, Card, CardTitle, EmptyState, Icon, Loader } from '@/components/ui';
 import { BookingRow } from '@/features/booking/BookingRow';
 import { AthleteSettings } from '@/features/coach/AthleteSettings';
+import { DeleteAthleteCard } from '@/features/coach/DeleteAthleteCard';
 import { ResetPasswordCard } from '@/features/coach/ResetPasswordCard';
 import { BodyStatsCard } from '@/features/health/BodyStatsCard';
 import { MedicalTestList } from '@/features/medical/MedicalTestList';
@@ -75,7 +76,10 @@ export default function AthleteDetailPage() {
 
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <AthleteSettings athlete={athlete} />
-        <ResetPasswordCard athlete={athlete} />
+        <div className="flex flex-col gap-5">
+          <ResetPasswordCard athlete={athlete} />
+          <DeleteAthleteCard athlete={athlete} />
+        </div>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">

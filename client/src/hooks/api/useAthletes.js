@@ -45,6 +45,15 @@ export function useUpdateAthlete(athleteId) {
 export const useResetAthletePassword = (athleteId) =>
   useMutation({ mutationFn: (password) => athletesApi.resetPassword(athleteId, password) });
 
+/** Coach: delete an athlete (and all their data). */
+export function useDeleteAthlete(athleteId) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => athletesApi.remove(athleteId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.athletes }),
+  });
+}
+
 /** Coach: add a new athlete account. */
 export function useAddAthlete() {
   const queryClient = useQueryClient();
