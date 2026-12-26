@@ -174,12 +174,19 @@ const nameKey = (label) =>
       .replace(/[\d۰-۹×x*]+.*$/, ''),
   );
 
+/** Names a fallback diff can be recognized by: the exercise, or a section title and its first item. */
+const labelsOf = (label) => {
+  const [head, rest = ''] = String(label).split(/[:：]/);
+  return [head, rest.split('،')[0]].filter((part) => part.trim());
+};
+
 /** Fallback diffs the AI did not mention (matched by day + exercise / section name). */
 function missingFromAi(aiDiffs, fallback) {
-  const mentioned = (diff, label) => {
-    const key = nameKey(label);
-    return key.length >= 2 && textKey(`${diff.coach} ${diff.assistant}`).includes(key);
-  };
+  const mentioned = (diff, label) =>
+    labelsOf(label).some((part) => {
+      const key = nameKey(part);
+      return key.length >= 2 && textKey(`${diff.coach} ${diff.assistant}`).includes(key);
+    });
   return fallback.filter(
     (f) =>
       !aiDiffs.some(
