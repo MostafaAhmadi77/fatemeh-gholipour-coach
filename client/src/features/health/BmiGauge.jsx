@@ -21,6 +21,7 @@ export function BmiGauge({ bmi }) {
               style={{
                 background: BAND_COLORS[c.id],
                 flexGrow: Math.min(c.max, BMI_SCALE.max) - Math.max(c.min, BMI_SCALE.min),
+                flexBasis: 0,
               }}
             />
           ))}
@@ -30,9 +31,18 @@ export function BmiGauge({ bmi }) {
           style={{ left: `${bmiPercent(bmi.value)}%`, height: 18 }}
         />
       </div>
-      <div className="text-mute flex justify-between text-[11px]">
+      {/* Same left-to-right order and widths as the bands, so each label sits under its color. */}
+      <div className="text-mute flex text-center text-[11px]" dir="ltr">
         {BMI_CATEGORIES.map((c) => (
-          <span key={c.id}>{c.label}</span>
+          <span
+            key={c.id}
+            style={{
+              flexGrow: Math.min(c.max, BMI_SCALE.max) - Math.max(c.min, BMI_SCALE.min),
+              flexBasis: 0,
+            }}
+          >
+            {c.label}
+          </span>
         ))}
       </div>
     </div>
