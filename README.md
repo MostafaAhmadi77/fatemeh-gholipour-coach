@@ -35,13 +35,13 @@ npm run dev          # API on http://localhost:4000 + website on http://localhos
 
 ### Demo accounts
 
-| Role  | Login page     | Dashboard  | Phone         | Password      | Program type (what the dashboard shows)    |
-| ----- | -------------- | ---------- | ------------- | ------------- | ------------------------------------------ |
+| Role  | Login page          | Dashboard  | Phone         | Password      | Program type (what the dashboard shows)    |
+| ----- | ------------------- | ---------- | ------------- | ------------- | ------------------------------------------ |
 | Coach | `/login?role=coach` | `/coach`   | `09120000000` | `coach1234`   | —                                          |
-| مریم  | `/login`       | `/athlete` | `09121234567` | `athlete1234` | weight loss — every module                 |
-| نگار  | `/login`       | `/athlete` | `09359876543` | `athlete1234` | home workout — workout, 3D, progress, chat |
-| الهام | `/login`       | `/athlete` | `09191112233` | `athlete1234` | muscle gain — every module                 |
-| سمیرا | `/login`       | `/athlete` | `09124445566` | `athlete1234` | postpartum — no camera form check          |
+| مریم  | `/login`            | `/athlete` | `09121234567` | `athlete1234` | weight loss — every module                 |
+| نگار  | `/login`            | `/athlete` | `09359876543` | `athlete1234` | home workout — workout, 3D, progress, chat |
+| الهام | `/login`            | `/athlete` | `09191112233` | `athlete1234` | muscle gain — every module                 |
+| سمیرا | `/login`            | `/athlete` | `09124445566` | `athlete1234` | postpartum — no camera form check          |
 
 New athletes sign up at `/signup` (name, phone, password, program type) and are linked to the coach.
 Forgot password → the coach sets a new one on the athlete's page in her dashboard.
@@ -135,7 +135,7 @@ fatemeh-gholipour-coach/
 │       └── utils/          # Persian digits, Jalali dates, slots, schedule…
 └── server/src/
     ├── routes/ → middlewares/ → controllers/ → services/ → data/store.js
-    ├── services/ai/        # AI assistant: client.js, prompts.js, demo.js, demoNutrition.js, memory.js, resultShape.js, programText.js
+    ├── services/ai/        # AI assistant: client.js, prompts.js, comparePrompt.js, compare.js, comparison.js, athleteProfile.js, demo.js, demoRules.js, demoNutrition.js, memory.js, resultShape.js, programText.js
     ├── data/               # seedData.js + seedPlans.js (demo data), catalogDefaults.js, builtInMoves.js
     └── utils/              # password (bcrypt), tehranTime (slots), digits, HttpError…
 ```
@@ -232,20 +232,20 @@ files (≤1400px wide, ~20–160 KB) in **`client/public/images/`**:
 
 ### Features & rules
 
-| To change…                                       | Edit                                                                                       |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| Booking form / steps                             | `client/src/pages/booking/BookingPage.jsx`, `client/src/features/booking/`                 |
-| Booking rules (statuses, double-booking, cancel) | `server/src/services/bookings.service.js`                                                  |
-| Open slots (default seed times, Friday off)      | `seedSlots()` in `server/src/data/seedData.js`; coach adds more at `/coach/schedule`       |
-| Preset times in the coach slot picker            | `PRESET_TIMES` in `client/src/features/coach/SlotAdder.jsx`                                |
-| Which modules an athlete sees                    | coach: athlete page → «نوع برنامه و بخش‌های پنل»; defaults: `modules` in `programTypes.js` |
-| Login / sign-up rules, password length           | `server/src/services/auth.service.js`, `server/src/utils/password.js`                      |
-| Demo data (athletes, programs, nutrition, chats) | `server/src/data/seedData.js`, `seedPlans.js`, then `npm run reset-data -w server`         |
+| To change…                                       | Edit                                                                                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Booking form / steps                             | `client/src/pages/booking/BookingPage.jsx`, `client/src/features/booking/`                                               |
+| Booking rules (statuses, double-booking, cancel) | `server/src/services/bookings.service.js`                                                                                |
+| Open slots (default seed times, Friday off)      | `seedSlots()` in `server/src/data/seedData.js`; coach adds more at `/coach/schedule`                                     |
+| Preset times in the coach slot picker            | `PRESET_TIMES` in `client/src/features/coach/SlotAdder.jsx`                                                              |
+| Which modules an athlete sees                    | coach: athlete page → «نوع برنامه و بخش‌های پنل»; defaults: `modules` in `programTypes.js`                               |
+| Login / sign-up rules, password length           | `server/src/services/auth.service.js`, `server/src/utils/password.js`                                                    |
+| Demo data (athletes, programs, nutrition, chats) | `server/src/data/seedData.js`, `seedPlans.js`, then `npm run reset-data -w server`                                       |
 | Built-in exercises                               | `server/src/data/builtInMoves.js` (+ 3D keyframes in `client/src/features/three/rig/builtInClips.js` / `poseLibrary.js`) |
-| 3D stage, model look, muscle colors, Pose Studio | `client/src/features/three/` — see its README, section **"3D moves: to change X, edit Y"** |
-| Form-check rules                                 | `client/src/features/formCheck/formRules.js`                                               |
-| Chat polling interval                            | `CHAT_REFRESH_MS` in `client/src/hooks/api/queryKeys.js`                                   |
-| Who may access what                              | `server/src/routes/*.routes.js` + `server/src/middlewares/`                                |
+| 3D stage, model look, muscle colors, Pose Studio | `client/src/features/three/` — see its README, section **"3D moves: to change X, edit Y"**                               |
+| Form-check rules                                 | `client/src/features/formCheck/formRules.js`                                                                             |
+| Chat polling interval                            | `CHAT_REFRESH_MS` in `client/src/hooks/api/queryKeys.js`                                                                 |
+| Who may access what                              | `server/src/routes/*.routes.js` + `server/src/middlewares/`                                                              |
 
 ---
 
@@ -253,41 +253,42 @@ files (≤1400px wide, ~20–160 KB) in **`client/public/images/`**:
 
 All routes are under `/api`. Logged-in routes need `Authorization: Bearer <token>`.
 
-| Method & path                                                                                 | Who                                 | Purpose                                     |
-| --------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------- |
-| `POST /auth/login` `{ phone, password, role }`                                                | public                              | Log in (`role` = `coach` \| `athlete`)      |
-| `POST /auth/signup` `{ name, phone, password, programTypeId }`                                | public                              | New athlete account                         |
-| `GET /auth/me`                                                                                | logged in                           | Current session                             |
-| `GET /catalog`                                                                                | public                              | Courses, program types, assessments         |
-| `PUT /catalog/:kind/:id` · `DELETE …` (`kind` = courses \| programTypes, `id` = `new` to add) | coach                               | Edit public catalog                         |
-| `GET /bookings/slots`                                                                         | public                              | Open future slots                           |
-| `POST /bookings` `{ slotId, assessmentId, name, phone, note }`                                | public (links athlete if logged in) | Book an assessment                          |
-| `GET /bookings` · `GET /bookings/mine`                                                        | coach · athlete                     | Booking lists                               |
-| `PATCH /bookings/:id` `{ status }`                                                            | coach (any) · athlete (cancel own)  | pending → confirmed → done / cancelled      |
-| `GET /slots` · `POST /slots` `{ date, times[] }` · `DELETE /slots/:id`                        | coach                               | Manage open times                           |
-| `GET /athletes` · `GET /athletes/:id`                                                         | coach / self                        | Athletes (password hashes never returned)   |
-| `PATCH /athletes/:id` `{ programTypeId, modules, heightCm, weightKg }`                        | coach                               | Personalize dashboard · height/weight (weight is logged as today's) |
-| `GET /athletes/:id/medical-tests` · `GET …/:testId`                                           | coach / self                        | Medical tests list (no file data, `text` = PDF text) · one test with `dataUrl` |
-| `POST /athletes/:id/medical-tests` `{ title, date, fileName, dataUrl }`                       | coach / self                        | Upload a blood test (JPEG/PNG/WebP or PDF, ≤3 MB); PDF text is extracted |
-| `DELETE /athletes/:id/medical-tests/:testId`                                                  | coach / self                        | Delete a test                               |
-| `PUT /athletes/:id/password` `{ password }`                                                   | coach                               | Reset an athlete's password                 |
-| `POST /athletes/:id/weights`                                                                  | coach / self                        | Log weight                                  |
-| `GET /programs/:athleteId` · `PUT …`                                                          | read: coach/self · write: coach     | Workout program (sending posts a chat note) |
-| `GET /nutrition/:athleteId` · `PUT …`                                                         | read: coach/self · write: coach     | Nutrition plan (sending posts a chat note)  |
-| `GET /panel/today` · `GET /panel/coach`                                                       | athlete · logged in                 | Workout of the day · coach profile          |
-| `GET /moves` · `POST /moves` · `DELETE /moves/:id`                                            | read: all · write: coach            | Exercise library                            |
-| `GET /variants/:athleteId` · `PUT /variants/:athleteId/:moveId`                               | read: coach/self · write: coach     | Per-athlete 3D move (saving = sending it)   |
-| `GET /chat/:athleteId` · `POST …` · `POST …/read` · `GET /chat/unread`                        | coach / self                        | Chat                                        |
-| `GET /form-checks/:athleteId` · `POST …`                                                      | coach / self                        | Camera form-check reports                   |
-| `GET /assistant/status`                                                                       | coach                               | `{ mode: 'ai' \| 'demo', model, visionModel }` |
-| `GET /assistant/requests?athleteId=` · `GET /assistant/requests/:id`                          | coach                               | History (no photos) · one request (full, + `body`: height, weight, BMI) |
-| `POST /assistant/requests` `{ athleteId, draftText, level, notes, photos: [{ angle, dataUrl }], heightCm, weightKg, medicalTestIds }` | coach | Create + generate (angle = front\|back\|left\|right\|extra, 0–6 photos, ≤6 tests); height/weight also update the profile |
-| `POST /assistant/requests/:id/revise` `{ comment }`                                           | coach                               | Regenerate with the coach's comment         |
-| `PUT /assistant/requests/:id/program` `{ program }`                                           | coach                               | Save edits without sending (optional)       |
-| `POST /assistant/requests/:id/approve` `{ program, rating?, feedback? }`                      | coach                               | Send as the athlete's program + learn       |
-| `POST /assistant/requests/:id/reject` `{ comment }` · `POST …/rate` `{ rating, feedback }`    | coach                               | Reject / rate (1–5) + learn                 |
-| `GET /assistant/current-program/:athleteId`                                                   | coach                               | Athlete's current program as draft text     |
-| `GET /assistant/learned` · `PUT /assistant/learned` `{ text }`                                | coach                               | Style guide + stats · coach edits the guide |
+| Method & path                                                                                                                                  | Who                                 | Purpose                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `POST /auth/login` `{ phone, password, role }`                                                                                                 | public                              | Log in (`role` = `coach` \| `athlete`)                                                                                   |
+| `POST /auth/signup` `{ name, phone, password, programTypeId }`                                                                                 | public                              | New athlete account                                                                                                      |
+| `GET /auth/me`                                                                                                                                 | logged in                           | Current session                                                                                                          |
+| `GET /catalog`                                                                                                                                 | public                              | Courses, program types, assessments                                                                                      |
+| `PUT /catalog/:kind/:id` · `DELETE …` (`kind` = courses \| programTypes, `id` = `new` to add)                                                  | coach                               | Edit public catalog                                                                                                      |
+| `GET /bookings/slots`                                                                                                                          | public                              | Open future slots                                                                                                        |
+| `POST /bookings` `{ slotId, assessmentId, name, phone, note }`                                                                                 | public (links athlete if logged in) | Book an assessment                                                                                                       |
+| `GET /bookings` · `GET /bookings/mine`                                                                                                         | coach · athlete                     | Booking lists                                                                                                            |
+| `PATCH /bookings/:id` `{ status }`                                                                                                             | coach (any) · athlete (cancel own)  | pending → confirmed → done / cancelled                                                                                   |
+| `GET /slots` · `POST /slots` `{ date, times[] }` · `DELETE /slots/:id`                                                                         | coach                               | Manage open times                                                                                                        |
+| `GET /athletes` · `GET /athletes/:id`                                                                                                          | coach / self                        | Athletes (password hashes never returned)                                                                                |
+| `PATCH /athletes/:id` `{ programTypeId, modules, heightCm, weightKg }`                                                                         | coach                               | Personalize dashboard · height/weight (weight is logged as today's)                                                      |
+| `GET /athletes/:id/medical-tests` · `GET …/:testId`                                                                                            | coach / self                        | Medical tests list (no file data, `text` = PDF text) · one test with `dataUrl`                                           |
+| `POST /athletes/:id/medical-tests` `{ title, date, fileName, dataUrl }`                                                                        | coach / self                        | Upload a blood test (JPEG/PNG/WebP or PDF, ≤3 MB); PDF text is extracted                                                 |
+| `DELETE /athletes/:id/medical-tests/:testId`                                                                                                   | coach / self                        | Delete a test                                                                                                            |
+| `PUT /athletes/:id/password` `{ password }`                                                                                                    | coach                               | Reset an athlete's password                                                                                              |
+| `POST /athletes/:id/weights`                                                                                                                   | coach / self                        | Log weight                                                                                                               |
+| `GET /programs/:athleteId` · `PUT …`                                                                                                           | read: coach/self · write: coach     | Workout program (sending posts a chat note)                                                                              |
+| `GET /nutrition/:athleteId` · `PUT …`                                                                                                          | read: coach/self · write: coach     | Nutrition plan (sending posts a chat note)                                                                               |
+| `GET /panel/today` · `GET /panel/coach`                                                                                                        | athlete · logged in                 | Workout of the day · coach profile                                                                                       |
+| `GET /moves` · `POST /moves` · `DELETE /moves/:id`                                                                                             | read: all · write: coach            | Exercise library                                                                                                         |
+| `GET /variants/:athleteId` · `PUT /variants/:athleteId/:moveId`                                                                                | read: coach/self · write: coach     | Per-athlete 3D move (saving = sending it)                                                                                |
+| `GET /chat/:athleteId` · `POST …` · `POST …/read` · `GET /chat/unread`                                                                         | coach / self                        | Chat                                                                                                                     |
+| `GET /form-checks/:athleteId` · `POST …`                                                                                                       | coach / self                        | Camera form-check reports                                                                                                |
+| `GET /assistant/status`                                                                                                                        | coach                               | `{ mode: 'ai' \| 'demo', model, visionModel }`                                                                           |
+| `GET /assistant/requests?athleteId=` · `GET /assistant/requests/:id`                                                                           | coach                               | History (no photos) · one request (full, + `body`: height, weight, BMI)                                                  |
+| `POST /assistant/requests` `{ athleteId, draftText, level, notes, profile, photos: [{ angle, dataUrl }], heightCm, weightKg, medicalTestIds }` | coach                               | Create + generate (angle = front\|back\|left\|right\|extra, 0–6 photos, ≤6 tests); height/weight also update the profile |
+| `POST /assistant/requests/:id/compare`                                                                                                         | coach                               | (Re)run the AI draft-vs-assistant comparison for the latest version                                                      |
+| `POST /assistant/requests/:id/revise` `{ comment }`                                                                                            | coach                               | Regenerate with the coach's comment                                                                                      |
+| `PUT /assistant/requests/:id/program` `{ program }`                                                                                            | coach                               | Save edits without sending (optional)                                                                                    |
+| `POST /assistant/requests/:id/approve` `{ program, rating?, feedback? }`                                                                       | coach                               | Send as the athlete's program + learn                                                                                    |
+| `POST /assistant/requests/:id/reject` `{ comment }` · `POST …/rate` `{ rating, feedback }`                                                     | coach                               | Reject / rate (1–5) + learn                                                                                              |
+| `GET /assistant/current-program/:athleteId`                                                                                                    | coach                               | Athlete's current program as draft text                                                                                  |
+| `GET /assistant/learned` · `PUT /assistant/learned` `{ text }`                                                                                 | coach                               | Style guide + stats · coach edits the guide                                                                              |
 
 Booking slot dates/times are stored as **Tehran wall-clock** strings (`"2026-12-28"`, `"17:30"`).
 
@@ -298,19 +299,39 @@ The store is a JSON file — fine for a demo or a small coach. To move to a real
 
 ## AI coach assistant («دستیار هوش مصنوعی», `/coach/assistant`)
 
-**Flow.** Coach picks an athlete → uploads 1–6 photos in labelled slots (front / back / left side / right side
-+ up to 2 extra; the browser shrinks each to ≤1024px JPEG before upload) → writes or loads a draft program
-(+ level and notes: injuries, equipment, days) → **generate**. The server sends the photos (as `image_url`
-data URLs), the athlete profile (goal = program type, weights), the coach draft, the coach style guide and
-2–3 past approved examples to a vision model, asking for one JSON object: `analysis` (estimated body type,
-posture issues with severity and evidence, asymmetries, fat distribution, muscle development, photo quality,
-recommendations, disclaimer) + `program` (title, summary, weeks, split, warm-up, days with exercises:
-sets / reps / rest / tempo / note, correctives, week-by-week progression, cool-down) + `changes` (what changed
-vs. the draft and why). The reply is parsed defensively (code fences, stray text, Persian digits, missing
-fields) by `services/ai/resultShape.js`; exercise names are matched to the exercise library (so 3D works);
-unknown exercises keep their name.
+**Flow.** Coach picks an athlete → uploads 0–6 photos in labelled slots (front / back / left side / right side
 
-The coach reviews the analysis, **edits** the program inline, then:
+- up to 2 extra; the browser shrinks each to ≤1024px JPEG before upload) → height/weight + medical tests →
+  **structured athlete info** (age, level, days/week, session length, place, goal, injuries & pain, posture; under
+  «اطلاعات بیشتر»: experience, equipment, job/lifestyle, conditions/medications, sleep, stress, diet; + free notes —
+  prefilled from and saved to `athlete.profile`) → writes or loads a draft program → **generate**.
+
+The assistant is a **second pair of eyes**, not a copy-editor of the draft. Generation (one call) asks for one JSON
+object, in this order: `needs` (needs assessment: every need/risk from all of the athlete's dimensions, with why
+it matters, priority and what the program does about it) → `analysis` (photo-based body/posture estimate; empty
+without photos) → `program` (the assistant's **own** optimal program, designed from the needs; the coach draft is
+only a reference; safety rules: e.g. knee pain → no deep lunges/jumps/running, posture → correctives, plus
+warm-up, progression, cool-down) → `nutrition` → `health`. The reply is parsed defensively (code fences, stray
+text, Persian digits, missing fields) by `services/ai/resultShape.js`; exercise names are matched to the exercise
+library (so 3D works); unknown exercises keep their name.
+
+**Comparison (coach draft vs assistant program)** is a separate, cheap text-model call (`ai/comparePrompt.js`,
+`ai/comparison.js`): it gets the needs, the draft text, the assistant program and a name-based auto-diff as a hint,
+and returns `differences` (day, type = added / removed / replaced / sets-reps / order / rest-tempo / new-section,
+coach version, assistant version, reason tied to a need, importance high/medium/low) + a `verdict` (summary,
+strengths, gaps). `ai/compare.js` also builds the side-by-side days and the name-based diff, which (a) fills in
+anything the AI skipped and (b) is the fallback (reason «—») when the call fails — so the list is never empty
+while the programs differ. Because Vercel stops a function at 60 s, the comparison runs in the same request only
+if generation took < 30 s; otherwise the result opens with the name-based diff and the page calls
+`POST /assistant/requests/:id/compare` once by itself. Demo mode explains the diff with keyword rules
+(`ai/demoRules.js`). If the provider says the credit is used up, the user sees «اعتبار سرویس هوش مصنوعی تمام شده؛
+پنل AvalAI را شارژ کنید یا بدون عکس ارسال کنید» (`ai/client.js`).
+
+The result shows: needs assessment → verdict on the draft → comparison (per day: coach vs assistant side by side on
+desktop, stacked on mobile, colored badges by type, reasons under each) → analysis (only with photos) → health →
+the editable program → nutrition. The PDF has a compact «نیازسنجی و مقایسه با پیش‌نویس مربی» section.
+The coach reviews the result, **edits** the program inline, then:
+
 - **«تأیید و ارسال برای شاگرد»** → saved through the regular program flow (`programs.service.sendProgram`), so
   it replaces the athlete's program, posts the usual chat note and shows on `/athlete/program` (warm-up,
   correctives, progression and cool-down appear as extra cards; tempo/notes on each exercise).
@@ -379,35 +400,45 @@ estimate, never a diagnosis; the prompt and UI say so.
 
 ### AI assistant: to change X, edit Y
 
-| To change…                                                         | Edit                                                                    |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| Provider / model / timeout                                         | env vars `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_VISION_MODEL`, `AI_TIMEOUT_MS` |
-| Which model a request uses (vision vs text)                        | `pickModel()` in `server/src/services/ai/client.js`, call in `assistant.service.js` `generate()` |
-| Nutrition / health (lab) blocks of the result                      | schema + rules in `prompts.js`, normalizing in `resultShape.js`, demo text in `demoNutrition.js` |
-| BMI formula / categories / gauge colors                            | `server/src/utils/bmi.js` + `client/src/utils/bmi.js` (keep in sync)    |
-| Height/weight card on the athlete page                             | `client/src/features/health/BodyStatsCard.jsx`, `BmiGauge.jsx`          |
-| Medical test upload (size, compression, accepted types)            | `client/src/features/medical/prepareMedicalFile.js`, `MedicalTestUploader.jsx`; server check in `server/src/routes/medicalTests.routes.js` |
-| Medical test storage / PDF text extraction                         | `server/src/services/medicalTests.service.js`, `server/src/services/pdfText.js` |
-| Height/weight + test picker in the request form                    | `client/src/features/assistant/HealthInput.jsx`                         |
-| PDF design (colors, spacing, fonts)                                | `client/src/features/programPdf/programPdf.css`                         |
-| PDF sections / content                                             | `client/src/features/programPdf/` (`DocCover`, `BodyProfileSection`, `AnalysisSection`, `TrainingSection`, `NutritionSection`, `NotesSection`, `ProgramDocument`) |
-| What data goes into the PDF                                        | `client/src/features/programPdf/buildDocument.js`                       |
-| PDF page size, margins, page breaks, page numbers                  | `client/src/features/programPdf/downloadPdf.js`, `pageBreaks.js`        |
-| How requests are sent (headers, JSON mode, vision format)          | `server/src/services/ai/client.js`                                      |
-| The instructions, output JSON schema, style-guide summarizer       | `server/src/services/ai/prompts.js`                                     |
-| Canned demo analysis / program / goal templates                    | `server/src/services/ai/demo.js`                                        |
-| How examples are chosen, how the guide is merged, stats, edit diff | `server/src/services/ai/memory.js`                                      |
-| Validation/normalizing of the model output, mapping to athlete program | `server/src/services/ai/resultShape.js`                             |
-| Draft text parsing / program→text                                  | `server/src/services/ai/programText.js`                                 |
-| Flow (create, revise, approve, reject, rate)                       | `server/src/services/assistant.service.js`                              |
-| Endpoints, photo count/size validation                             | `server/src/routes/assistant.routes.js`                                 |
-| Upload body limit                                                  | `server/src/app.js` (`/api/assistant` json limit)                       |
-| Photo slots / max photos                                           | `client/src/features/assistant/photoAngles.js`                          |
-| Client-side resize (max side, quality)                             | `client/src/features/assistant/compressImage.js`                        |
-| Page layout and steps                                              | `client/src/pages/coach/assistant/AssistantPage.jsx`, `features/assistant/NewRequestForm.jsx` |
-| Result editor / review buttons / history                           | `client/src/features/assistant/AiProgramEditor.jsx`, `ReviewActions.jsx`, `RequestHistory.jsx` |
-| "What it learned" page                                             | `client/src/pages/coach/assistant-learned/AssistantLearnedPage.jsx`     |
-| How the extras look in the athlete dashboard                       | `client/src/features/workout/ProgramExtras.jsx`, `ExerciseCard.jsx`     |
+| To change…                                                             | Edit                                                                                                                                                              |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Provider / model / timeout                                             | env vars `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_VISION_MODEL`, `AI_TIMEOUT_MS`                                                                              |
+| Which model a request uses (vision vs text)                            | `pickModel()` in `server/src/services/ai/client.js`, call in `assistant.service.js` `generate()`                                                                  |
+| Nutrition / health (lab) blocks of the result                          | schema + rules in `prompts.js`, normalizing in `resultShape.js`, demo text in `demoNutrition.js`                                                                  |
+| BMI formula / categories / gauge colors                                | `server/src/utils/bmi.js` + `client/src/utils/bmi.js` (keep in sync)                                                                                              |
+| Height/weight card on the athlete page                                 | `client/src/features/health/BodyStatsCard.jsx`, `BmiGauge.jsx`                                                                                                    |
+| Medical test upload (size, compression, accepted types)                | `client/src/features/medical/prepareMedicalFile.js`, `MedicalTestUploader.jsx`; server check in `server/src/routes/medicalTests.routes.js`                        |
+| Medical test storage / PDF text extraction                             | `server/src/services/medicalTests.service.js`, `server/src/services/pdfText.js`                                                                                   |
+| Height/weight + test picker in the request form                        | `client/src/features/assistant/HealthInput.jsx`                                                                                                                   |
+| PDF design (colors, spacing, fonts)                                    | `client/src/features/programPdf/programPdf.css`                                                                                                                   |
+| PDF sections / content                                                 | `client/src/features/programPdf/` (`DocCover`, `BodyProfileSection`, `AnalysisSection`, `TrainingSection`, `NutritionSection`, `NotesSection`, `ProgramDocument`) |
+| What data goes into the PDF                                            | `client/src/features/programPdf/buildDocument.js`                                                                                                                 |
+| PDF page size, margins, page breaks, page numbers                      | `client/src/features/programPdf/downloadPdf.js`, `pageBreaks.js`                                                                                                  |
+| How requests are sent (headers, JSON mode, vision format)              | `server/src/services/ai/client.js`                                                                                                                                |
+| The instructions, output JSON schema, style-guide summarizer           | `server/src/services/ai/prompts.js`                                                                                                                               |
+| Needs assessment / safety rules (what the assistant must consider)     | `SYSTEM_PROMPT` in `server/src/services/ai/prompts.js`; display: `client/src/features/assistant/NeedsCard.jsx`                                                    |
+| Structured athlete info fields (add / rename a field)                  | `server/src/services/ai/athleteProfile.js` + `client/src/features/assistant/profileFields.js` (same keys); form: `AthleteInfoInput.jsx`                           |
+| Comparison prompt (differences, verdict)                               | `server/src/services/ai/comparePrompt.js`                                                                                                                         |
+| Comparison flow (inline vs later, fallback, demo)                      | `server/src/services/ai/comparison.js`; time budget in `assistant.service.js` (`INLINE_COMPARE_*`)                                                                |
+| Name-based diff, side-by-side days, diff types, never-empty merge      | `server/src/services/ai/compare.js`                                                                                                                               |
+| Diff badge labels / colors                                             | `client/src/features/assistant/diffTypes.js`                                                                                                                      |
+| Comparison view (side by side, reasons, verdict)                       | `client/src/features/assistant/ComparisonCard.jsx`, `CompareDay.jsx`, `DiffItem.jsx`, `VerdictCard.jsx`; auto-run: `useAutoCompare.js`                            |
+| Comparison in the PDF                                                  | `client/src/features/programPdf/ComparisonSection.jsx`                                                                                                            |
+| Demo-mode rules (knee pain, back pain, rounded shoulders, desk job)    | `server/src/services/ai/demoRules.js`                                                                                                                             |
+| "No AI credit" message                                                 | `NO_CREDIT_MESSAGE` in `server/src/services/ai/client.js`                                                                                                         |
+| Canned demo analysis / program / goal templates                        | `server/src/services/ai/demo.js`                                                                                                                                  |
+| How examples are chosen, how the guide is merged, stats, edit diff     | `server/src/services/ai/memory.js`                                                                                                                                |
+| Validation/normalizing of the model output, mapping to athlete program | `server/src/services/ai/resultShape.js`                                                                                                                           |
+| Draft text parsing / program→text                                      | `server/src/services/ai/programText.js`                                                                                                                           |
+| Flow (create, revise, approve, reject, rate)                           | `server/src/services/assistant.service.js`                                                                                                                        |
+| Endpoints, photo count/size validation                                 | `server/src/routes/assistant.routes.js`                                                                                                                           |
+| Upload body limit                                                      | `server/src/app.js` (`/api/assistant` json limit)                                                                                                                 |
+| Photo slots / max photos                                               | `client/src/features/assistant/photoAngles.js`                                                                                                                    |
+| Client-side resize (max side, quality)                                 | `client/src/features/assistant/compressImage.js`                                                                                                                  |
+| Page layout and steps                                                  | `client/src/pages/coach/assistant/AssistantPage.jsx`, `features/assistant/NewRequestForm.jsx`                                                                     |
+| Result editor / review buttons / history                               | `client/src/features/assistant/AiProgramEditor.jsx`, `ReviewActions.jsx`, `RequestHistory.jsx`                                                                    |
+| "What it learned" page                                                 | `client/src/pages/coach/assistant-learned/AssistantLearnedPage.jsx`                                                                                               |
+| How the extras look in the athlete dashboard                           | `client/src/features/workout/ProgramExtras.jsx`, `ExerciseCard.jsx`                                                                                               |
 
 **Try it (demo mode):** log in as coach (`09120000000` / `coach1234`) → menu «دستیار هوش مصنوعی» → pick مریم →
 add 1–4 photos → «بارگذاری برنامه فعلی شاگرد» → «ساخت تحلیل و برنامه حرفه‌ای» → edit a value → rate → «تأیید و

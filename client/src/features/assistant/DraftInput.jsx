@@ -1,11 +1,9 @@
-// Step 3: the coach's draft program (free text or loaded from the athlete's current program),
-// plus the athlete's level and notes (injuries, equipment, available days).
+// Request form step: the coach's draft program (free text or loaded from the athlete's current program).
+// Athlete info (level, injuries, notes…) is in AthleteInfoInput.jsx.
 import { useState } from 'react';
-import { Button, Icon, SelectField, TextAreaField, TextField } from '@/components/ui';
+import { Button, Icon, TextAreaField } from '@/components/ui';
 import { useToast } from '@/context/ToastContext';
 import { assistantApi } from '@/services/api';
-
-export const LEVELS = ['مبتدی', 'متوسط', 'پیشرفته'];
 
 const PLACEHOLDER = `مثلاً:
 شنبه: اسکات ۴×۱۲، لانج ۳×۱۰، پلانک ۳×۴۰ ثانیه
@@ -32,23 +30,6 @@ export function DraftInput({ athleteId, value, onChange }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
-        <SelectField
-          label="سطح شاگرد"
-          value={value.level}
-          onChange={(e) => set({ level: e.target.value })}
-        >
-          {LEVELS.map((level) => (
-            <option key={level}>{level}</option>
-          ))}
-        </SelectField>
-        <TextField
-          label="نکات مهم (آسیب، محدودیت، تجهیزات، روزهای تمرین)"
-          value={value.notes}
-          onChange={(e) => set({ notes: e.target.value })}
-          placeholder="مثلاً زانوی چپ حساس است · باشگاه · ۳ روز در هفته"
-        />
-      </div>
       <TextAreaField
         label="پیش‌نویس برنامه"
         value={value.draftText}

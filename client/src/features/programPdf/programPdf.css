@@ -195,6 +195,14 @@
   background: #fbf1d6;
   color: #8a6512;
 }
+.pdf-pill.ok {
+  background: #e1f1e4;
+  color: #2b6a45;
+}
+.pdf-pill.info {
+  background: #e2eef6;
+  color: #2f5f7f;
+}
 .pdf-pill.danger {
   background: #fbe3df;
   color: #a2402f;
@@ -422,4 +430,14 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/* ── coach vs assistant differences ───────────────── */
+.pdf-diff-table td {
+  vertical-align: top;
+  font-size: 11px;
+}
+.pdf-diff-table .c-type {
+  width: 70px;
+  text-align: center;
 }

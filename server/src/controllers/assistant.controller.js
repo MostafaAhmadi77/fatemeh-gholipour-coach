@@ -27,12 +27,19 @@ export async function create(req, res) {
       heightCm: Number(heightCm) || null,
       weightKg: Number(weightKg) || null,
       medicalTestIds: req.body.medicalTestIds ?? [],
+      profile: req.body.profile ?? {},
     }),
   );
 }
 
 export async function revise(req, res) {
   res.json(await assistant.reviseRequest(req.params.id, req.body.comment.trim()));
+}
+
+/** Coach draft vs assistant program comparison (AI call), when it was not done during generation. */
+export async function compare(req, res) {
+  const request = await assistant.compareLatest(req.params.id);
+  res.json({ ...request, body: assistant.bodyOf(request) });
 }
 
 export const saveEdits = (req, res) =>

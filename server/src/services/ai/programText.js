@@ -41,7 +41,8 @@ export function programToText(program, nameOf = (ex) => ex.name || ex.moveId) {
 export function parseDraftText(text) {
   const days = [];
   let current = null;
-  for (const rawLine of String(text ?? '').split(/\n|؛/)) {
+  // Days may be on separate lines or on one line separated by «؛» or « / ».
+  for (const rawLine of String(text ?? '').split(/\n|؛|\s\/\s|\s\|\s/)) {
     const line = rawLine.trim();
     if (!line) continue;
     const dayName = WEEK_DAYS.find((d) => line.startsWith(d) || line.includes(`روز ${d}`));
@@ -71,18 +72,21 @@ function parseExercise(part) {
   const match = latin.match(/(\d+)\s*[x×*]\s*(\d+(?:\s*-\s*\d+)?)(\s*ثانیه)?/i);
   const setsWord = latin.match(/(\d+)\s*ست/);
   const repsWord = latin.match(/(\d+(?:\s*-\s*\d+)?)\s*تکرار/);
+  const minutes = !match && latin.match(/(\d+)\s*دقیقه/); // «دویدن ۳۰ دقیقه» = 1 × 30 min
   const name = clean
     .replace(/[\d۰-۹٠-٩]+\s*[x×*]\s*[\d۰-۹٠-٩]+(\s*-\s*[\d۰-۹٠-٩]+)?(\s*ثانیه)?/i, '')
-    .replace(/[\d۰-۹٠-٩]+\s*(ست|تکرار)/g, '')
+    .replace(/[\d۰-۹٠-٩]+\s*(ست|تکرار|دقیقه)/g, '')
     .replace(/[:：\-–]+$/, '')
     .trim();
   if (!name || name.length < 2) return null;
   return {
     name,
-    sets: Number(match?.[1] ?? setsWord?.[1] ?? 3),
+    sets: minutes ? 1 : Number(match?.[1] ?? setsWord?.[1] ?? 3),
     reps: match
       ? `${match[2].replace(/\s/g, '')}${match[3] ? ' ثانیه' : ''}`
-      : (repsWord?.[1] ?? '12'),
+      : minutes
+        ? `${minutes[1]} دقیقه`
+        : (repsWord?.[1] ?? '12'),
     restSec: 60,
   };
 }

@@ -23,9 +23,14 @@ export function visionContent(text, imageDataUrls = []) {
   ];
 }
 
-async function post(body) {
+// Provider replies that mean the account balance is used up (AvalAI, OpenAI-style gateways).
+const NO_CREDIT = /credit|balance|insufficient|quota|billing|payment|اعتبار|موجودی/i;
+export const NO_CREDIT_MESSAGE =
+  'اعتبار سرویس هوش مصنوعی تمام شده؛ پنل AvalAI را شارژ کنید یا بدون عکس ارسال کنید';
+
+async function post(body, timeoutMs = env.ai.timeoutMs) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), env.ai.timeoutMs);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(`${env.ai.baseUrl}/chat/completions`, {
       method: 'POST',
@@ -36,7 +41,13 @@ async function post(body) {
     const data = await response.json().catch(() => null);
     if (!response.ok) {
       const detail = data?.error?.message || response.statusText;
-      const error = new HttpError(502, `سرویس هوش مصنوعی خطا داد (${response.status}): ${detail}`);
+      const noCredit =
+        response.status === 402 || NO_CREDIT.test(`${detail} ${data?.error?.code ?? ''}`);
+      const error = new HttpError(
+        502,
+        noCredit ? NO_CREDIT_MESSAGE : `سرویس هوش مصنوعی خطا داد (${response.status}): ${detail}`,
+      );
+      error.noCredit = noCredit;
       error.providerStatus = response.status;
       throw error;
     }
@@ -78,15 +89,15 @@ export function parseJsonReply(text) {
  */
 export async function chatJson(
   messages,
-  { model = env.ai.model, temperature = 0.4, maxTokens = 6000 } = {},
+  { model = env.ai.model, temperature = 0.4, maxTokens = 6000, timeoutMs } = {},
 ) {
   const body = { model, messages, temperature, max_tokens: maxTokens };
   let text;
   try {
-    text = await post({ ...body, response_format: { type: 'json_object' } });
+    text = await post({ ...body, response_format: { type: 'json_object' } }, timeoutMs);
   } catch (error) {
-    if (error.providerStatus !== 400) throw error;
-    text = await post(body); // some gateways/models don't support response_format
+    if (error.providerStatus !== 400 || error.noCredit) throw error;
+    text = await post(body, timeoutMs); // some gateways/models don't support response_format
   }
   return parseJsonReply(text);
 }

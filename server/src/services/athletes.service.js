@@ -31,7 +31,7 @@ function logWeight(athlete, kg) {
   athlete.startWeight ??= kg;
 }
 
-/** Coach edits: name, programTypeId, modules, heightCm, weightKg (logged as today's weight). */
+/** Coach edits: name, programTypeId, modules, heightCm, profile, weightKg (logged as today's weight). */
 export function updateAthlete(athleteId, changes) {
   return updateDb((db) => {
     const athlete = findAthlete(db, athleteId);
@@ -39,6 +39,8 @@ export function updateAthlete(athleteId, changes) {
     if (changes.programTypeId) athlete.programTypeId = changes.programTypeId;
     if (Array.isArray(changes.modules)) athlete.modules = changes.modules;
     if (changes.heightCm) athlete.heightCm = changes.heightCm;
+    // Structured assistant info (age, goal, injuries…, see ai/athleteProfile.js); replaced whole.
+    if (changes.profile && typeof changes.profile === 'object') athlete.profile = changes.profile;
     if (changes.weightKg && changes.weightKg !== currentWeight(athlete))
       logWeight(athlete, changes.weightKg);
     return toPublic(athlete);

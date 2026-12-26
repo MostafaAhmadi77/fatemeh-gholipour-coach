@@ -1,5 +1,6 @@
-// AI coach assistant: create a request (photos + coach draft) → generate analysis + program →
-// coach edits → approve (sent as the athlete's program) / revise / reject, with rating + feedback memory.
+// AI coach assistant: create a request (photos + athlete info + coach draft) → needs assessment + the
+// assistant's own program → comparison with the coach draft → coach edits → approve (sent as the athlete's
+// program) / revise / reject, with rating + feedback memory.
 import { getDb, updateDb } from '../data/store.js';
 import { createId } from '../utils/createId.js';
 import { computeBmi, currentWeight } from '../utils/bmi.js';
@@ -8,7 +9,9 @@ import { getAthlete, updateAthlete } from './athletes.service.js';
 import { testsByIds } from './medicalTests.service.js';
 import { listMoves } from './moves.service.js';
 import { getProgram, sendProgram } from './programs.service.js';
+import { normalizeProfile } from './ai/athleteProfile.js';
 import { aiInfo, chatJson, isAiConfigured, pickModel } from './ai/client.js';
+import { aiComparison, demoComparison, quickComparison } from './ai/comparison.js';
 import { demoResult } from './ai/demo.js';
 import {
   assistantDb,
@@ -23,6 +26,10 @@ import { normalizeProgram, normalizeResult, toAthleteProgram } from './ai/result
 
 export const ANGLES = ['front', 'back', 'left', 'right', 'extra'];
 export const MAX_PHOTOS = 6;
+// Vercel stops a function after 60 s: the comparison runs in the same request only when generation
+// left enough time; otherwise the client asks for it with POST /requests/:id/compare.
+const INLINE_COMPARE_BUDGET_MS = 30_000;
+const INLINE_COMPARE_TIMEOUT_MS = 25_000;
 
 const programTypeId = (athleteId) =>
   getDb().athletes.find((a) => a.id === athleteId)?.programTypeId;
@@ -94,6 +101,7 @@ async function generate(request, revision) {
     ctx.photos.length > 0 || ctx.tests.some((t) => t.kind === 'image' || t.text);
   const model = pickModel(hasAttachments);
 
+  const startedAt = Date.now();
   let raw;
   if (isAiConfigured()) raw = await chatJson(buildGenerateMessages(ctx), { model });
   else raw = demoResult(ctx);
@@ -104,6 +112,14 @@ async function generate(request, revision) {
   } catch (error) {
     throw badRequest(`خروجی هوش مصنوعی ناقص بود (${error.message})؛ دوباره امتحان کن`);
   }
+
+  const compareInput = { draftText: request.input.draftText, ...result };
+  let comparison;
+  if (!isAiConfigured()) comparison = demoComparison({ ...compareInput, reasons: raw.demoReasons });
+  else if (Date.now() - startedAt < INLINE_COMPARE_BUDGET_MS)
+    comparison = await aiComparison(compareInput, { timeoutMs: INLINE_COMPARE_TIMEOUT_MS });
+  else comparison = quickComparison(compareInput);
+
   return {
     id: createId('v'),
     createdAt: new Date().toISOString(),
@@ -113,6 +129,7 @@ async function generate(request, revision) {
     revisionComment: revision?.comment ?? '',
     examplesUsed: ctx.examples.length,
     ...result,
+    comparison,
   };
 }
 
@@ -125,10 +142,12 @@ export async function createRequest({
   heightCm,
   weightKg,
   medicalTestIds,
+  profile: rawProfile,
 }) {
   getAthlete(athleteId); // 404 for unknown athletes
-  // Height/weight typed in the request form also update the athlete profile.
-  if (heightCm || weightKg) updateAthlete(athleteId, { heightCm, weightKg });
+  const profile = normalizeProfile({ level, ...rawProfile });
+  // Height/weight and the structured athlete info typed in the form also update the athlete profile.
+  updateAthlete(athleteId, { heightCm, weightKg, profile });
   const tests = testsByIds(athleteId, medicalTestIds ?? []);
   const request = {
     id: createId('ai'),
@@ -139,8 +158,9 @@ export async function createRequest({
     // NOTE: photos are kept as base64 data URLs in the JSON store (demo). Use object storage in production.
     input: {
       draftText: draftText ?? '',
-      level: level ?? '',
+      level: profile.level ?? level ?? '',
       notes: notes ?? '',
+      profile,
       photos,
       heightCm: heightCm || null,
       weightKg: weightKg || null,
@@ -171,6 +191,19 @@ export async function reviseRequest(id, comment) {
     r.status = 'generated';
     r.updatedAt = new Date().toISOString();
     r.decisions.push({ type: 'revise', comment, at: r.updatedAt });
+    return r;
+  });
+}
+
+/** (Re)runs the AI comparison for the latest version (when it did not fit in the generation request). */
+export async function compareLatest(id) {
+  const request = getRequest(id);
+  const latest = request.versions.at(-1);
+  const comparison = await aiComparison({ draftText: request.input.draftText, ...latest });
+  return updateDb((db) => {
+    const r = findRequest(db, id);
+    const version = r.versions.find((v) => v.id === latest.id);
+    if (version) version.comparison = comparison;
     return r;
   });
 }

@@ -18,8 +18,12 @@ function checkCreate({
   heightCm,
   weightKg,
   medicalTestIds,
+  profile,
 }) {
   if (!athleteId) return 'شاگرد را انتخاب کن';
+  if (profile != null && (typeof profile !== 'object' || Array.isArray(profile)))
+    return 'اطلاعات شاگرد نامعتبر است';
+  if (profile && JSON.stringify(profile).length > 6000) return 'اطلاعات شاگرد خیلی طولانی است';
   if (heightCm && !(Number(heightCm) >= 100 && Number(heightCm) <= 230))
     return 'قد را بین ۱۰۰ تا ۲۳۰ سانتی‌متر وارد کن';
   if (weightKg && !(Number(weightKg) > 20 && Number(weightKg) < 300))
@@ -52,6 +56,7 @@ router.get('/requests', assistant.list);
 router.get('/requests/:id', assistant.getOne);
 router.post('/requests', validateBody(checkCreate), safe(assistant.create));
 router.post('/requests/:id/revise', validateBody(checkComment), safe(assistant.revise));
+router.post('/requests/:id/compare', safe(assistant.compare));
 router.put('/requests/:id/program', validateBody(checkProgram), assistant.saveEdits);
 router.post('/requests/:id/approve', validateBody(checkOptionalRating), safe(assistant.approve));
 router.post('/requests/:id/reject', safe(assistant.reject));

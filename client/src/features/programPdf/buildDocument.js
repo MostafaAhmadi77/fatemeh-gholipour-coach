@@ -22,6 +22,8 @@ export function docFromRequest(request, { athlete, coachName }) {
     analysis: hasPhotos ? latest.analysis : null, // no photos = no body analysis to show
     health: latest.health ?? null,
     nutrition: latest.nutrition ?? null,
+    needs: latest.needs ?? [],
+    comparison: latest.comparison ?? null,
     coachNotes: request.input.notes ?? '',
     tests: request.input.medicalTests ?? [],
   };

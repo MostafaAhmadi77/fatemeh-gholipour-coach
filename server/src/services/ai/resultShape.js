@@ -1,4 +1,4 @@
-// Defensive normalizing of the assistant result ({ analysis, program, nutrition, health, changes }), whatever the model
+// Defensive normalizing of the assistant result ({ needs, analysis, program, nutrition, health, changes }), whatever the model
 // returned, plus conversion of an assistant program into the regular athlete program model.
 import { WEEK_DAYS } from '../../utils/weekDays.js';
 
@@ -152,14 +152,38 @@ export function normalizeHealth(raw) {
   };
 }
 
+const PRIORITIES = ['بالا', 'متوسط', 'پایین'];
+const PRIORITY_ALIASES = { high: 'بالا', medium: 'متوسط', low: 'پایین', زیاد: 'بالا', کم: 'پایین' };
+
+/** Needs assessment: [{ area, need, why, priority, action }], high priority first. */
+export function normalizeNeeds(raw) {
+  const order = (n) => PRIORITIES.indexOf(n.priority);
+  return list(raw)
+    .map((n) => {
+      const priority = PRIORITY_ALIASES[str(n?.priority)] ?? str(n?.priority);
+      return {
+        area: str(n?.area),
+        need: str(n?.need || n?.title || n),
+        why: str(n?.why || n?.reason),
+        priority: PRIORITIES.includes(priority) ? priority : 'متوسط',
+        action: str(n?.action),
+      };
+    })
+    .filter((n) => n.need)
+    .sort((a, b) => order(a) - order(b))
+    .slice(0, 12);
+}
+
 export function normalizeResult(raw, moves) {
   const program = normalizeProgram(raw?.program ?? raw, moves);
   if (!program.days.length) throw new Error('برنامه بدون روز تمرینی برگشت');
   return {
+    needs: normalizeNeeds(raw?.needs),
     analysis: normalizeAnalysis(raw?.analysis),
     program,
     nutrition: normalizeNutrition(raw?.nutrition),
     health: normalizeHealth(raw?.health),
+    // Older versions only: new ones get a dedicated comparison (compare.js) instead.
     changes: list(raw?.changes)
       .map((c) => ({ change: str(c?.change || c), reason: str(c?.reason) }))
       .filter((c) => c.change),

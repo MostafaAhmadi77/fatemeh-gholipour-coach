@@ -7,6 +7,8 @@ export const assistantApi = {
   get: (id) => http.get(`/assistant/requests/${id}`),
   currentProgram: (athleteId) => http.get(`/assistant/current-program/${athleteId}`),
   create: (body) => http.post('/assistant/requests', body),
+  /** Runs the AI coach-vs-assistant comparison for the latest version (returns the request). */
+  compare: (id) => http.post(`/assistant/requests/${id}/compare`, {}),
   revise: (id, comment) => http.post(`/assistant/requests/${id}/revise`, { comment }),
   /** Saves the coach's edits without sending (used before opening the PDF). */
   saveProgram: (id, program) => http.put(`/assistant/requests/${id}/program`, { program }),

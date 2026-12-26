@@ -1,8 +1,9 @@
-// The printable A4 program (cover, body profile, analysis, training, nutrition, notes, footer).
+// The printable A4 program (cover, body profile, needs + comparison, analysis, training, nutrition, notes, footer).
 // `doc` comes from buildDocument.js. Section numbers follow the sections actually shown.
 import { site } from '@/config/site';
 import { AnalysisSection } from './AnalysisSection';
 import { BodyProfileSection } from './BodyProfileSection';
+import { ComparisonSection } from './ComparisonSection';
 import { DocCover } from './DocCover';
 import { NotesSection } from './NotesSection';
 import { NutritionSection } from './NutritionSection';
@@ -13,6 +14,10 @@ export function ProgramDocument({ doc, docRef }) {
   const hasBody = Boolean(doc.body?.heightCm || doc.body?.weightKg);
   const sections = [
     hasBody && ((i) => <BodyProfileSection key="body" index={i} body={doc.body} />),
+    (doc.needs?.length || doc.comparison?.differences?.length) &&
+      ((i) => (
+        <ComparisonSection key="compare" index={i} needs={doc.needs} comparison={doc.comparison} />
+      )),
     doc.analysis && ((i) => <AnalysisSection key="analysis" index={i} analysis={doc.analysis} />),
     doc.program?.days?.length &&
       ((i) => <TrainingSection key="training" index={i} program={doc.program} />),

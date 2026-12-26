@@ -1,13 +1,16 @@
-// Steps 2–5 of a new request: angle photos, height/weight + medical tests, coach draft, generate.
+// Steps 2–6 of a new request: angle photos, height/weight + medical tests, structured athlete info,
+// coach draft, generate. A failed generation (e.g. AI credit used up) stays visible above the button.
 import { useState } from 'react';
 import { parseNumber } from '@/utils/digits';
 import { Button, Card, CardTitle, Icon } from '@/components/ui';
 import { useToast } from '@/context/ToastContext';
 import { useAssistantActions } from '@/hooks/api/useAssistant';
-import { DraftInput, LEVELS } from './DraftInput';
+import { AthleteInfoInput } from './AthleteInfoInput';
+import { DraftInput } from './DraftInput';
 import { GeneratingCard } from './GeneratingCard';
 import { HealthInput } from './HealthInput';
 import { PhotoUploader } from './PhotoUploader';
+import { emptyProfile } from './profileFields';
 
 const Step = ({ number, title, hint, children }) => (
   <Card className="flex flex-col gap-3">
@@ -25,24 +28,31 @@ export function NewRequestForm({ athleteId, onCreated }) {
   const toast = useToast();
   const { create } = useAssistantActions(athleteId);
   const [photos, setPhotos] = useState([]);
-  const [draft, setDraft] = useState({ draftText: '', level: LEVELS[0], notes: '' });
+  const [draft, setDraft] = useState({ draftText: '' });
+  const [info, setInfo] = useState(() => ({ profile: emptyProfile(), notes: '' }));
   const [health, setHealth] = useState({ height: '', weight: '', testIds: [] });
+  const [error, setError] = useState('');
 
   async function generate() {
     if (!photos.length && !draft.draftText.trim())
       return toast('حداقل یک عکس یا پیش‌نویس برنامه لازم است');
+    setError('');
     try {
       const request = await create.mutateAsync({
         athleteId,
         photos,
-        ...draft,
+        draftText: draft.draftText,
+        level: info.profile.level,
+        notes: info.notes,
+        profile: info.profile,
         heightCm: parseNumber(health.height) || null,
         weightKg: parseNumber(health.weight) || null,
         medicalTestIds: health.testIds,
       });
       onCreated(request.id);
-    } catch (error) {
-      toast(error.message);
+    } catch (err) {
+      setError(err.message);
+      toast(err.message);
     }
   }
 
@@ -66,13 +76,25 @@ export function NewRequestForm({ athleteId, onCreated }) {
       </Step>
       <Step
         number="۴"
+        title="اطلاعات شاگرد"
+        hint="هرچه کامل‌تر، نیازسنجی و برنامه دستیار دقیق‌تر. در پروفایل شاگرد ذخیره می‌شود و دفعه بعد پر است."
+      >
+        <AthleteInfoInput athleteId={athleteId} value={info} onChange={setInfo} />
+      </Step>
+      <Step
+        number="۵"
         title="پیش‌نویس برنامه شما"
-        hint="هر روز در یک خط: نام روز، سپس حرکات با ست×تکرار. یا برنامه فعلی شاگرد را بارگذاری کن."
+        hint="هر روز در یک خط: نام روز، سپس حرکات با ست×تکرار. دستیار برنامه خودش را می‌نویسد و تفاوت‌ها را با دلیل نشان می‌دهد."
       >
         <DraftInput athleteId={athleteId} value={draft} onChange={setDraft} />
       </Step>
+      {error && (
+        <p role="alert" className="bg-danger/10 text-danger rounded-xl px-3 py-2 text-sm leading-7">
+          ⚠️ {error}
+        </p>
+      )}
       <Button size="lg" onClick={generate}>
-        <Icon name="sparkle" className="h-5 w-5" /> ساخت تحلیل و برنامه حرفه‌ای
+        <Icon name="sparkle" className="h-5 w-5" /> نیازسنجی، برنامه حرفه‌ای و مقایسه
       </Button>
     </div>
   );

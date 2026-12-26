@@ -1,5 +1,5 @@
-// Result of one assistant request: analysis, health notes, editable program, nutrition, changes,
-// the «دانلود PDF» button (opens the printable page) and the review actions.
+// Result of one assistant request: needs assessment, verdict on the coach draft, coach-vs-assistant
+// comparison, analysis, health notes, editable program, nutrition, the «دانلود PDF» button and review actions.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Card, Icon } from '@/components/ui';
@@ -10,12 +10,16 @@ import { toPersianDigits } from '@/utils/digits';
 import { AiProgramEditor } from './AiProgramEditor';
 import { AnalysisCard } from './AnalysisCard';
 import { ChangesCard } from './ChangesCard';
+import { ComparisonCard } from './ComparisonCard';
 import { DemoBadge } from './DemoBadge';
 import { GeneratingCard } from './GeneratingCard';
 import { HealthNotesCard } from './HealthNotesCard';
+import { NeedsCard } from './NeedsCard';
 import { NutritionCard } from './NutritionCard';
 import { STATUS_LABELS } from './RequestHistory';
 import { ReviewActions } from './ReviewActions';
+import { useAutoCompare } from './useAutoCompare';
+import { VerdictCard } from './VerdictCard';
 
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
@@ -27,6 +31,7 @@ export function ResultView({ request, athleteName }) {
     copy(request.finalProgram ?? request.editedProgram ?? latest.program),
   );
   const navigate = useNavigate();
+  const comparing = useAutoCompare(request);
   const busy = Object.values(actions).some((m) => m.isPending);
   const status = STATUS_LABELS[request.status] ?? STATUS_LABELS.generated;
 
@@ -74,9 +79,12 @@ export function ResultView({ request, athleteName }) {
         <GeneratingCard text="دستیار در حال بازنویسی برنامه با نظر شماست…" />
       ) : (
         <>
-          <AnalysisCard analysis={latest.analysis} />
+          <NeedsCard needs={latest.needs} />
+          <VerdictCard verdict={latest.comparison?.verdict} />
+          <ComparisonCard comparison={latest.comparison} comparing={comparing} />
+          {!latest.comparison && <ChangesCard changes={latest.changes} />}
+          {request.input.photos?.length > 0 && <AnalysisCard analysis={latest.analysis} />}
           <HealthNotesCard health={latest.health} />
-          <ChangesCard changes={latest.changes} />
           <AiProgramEditor program={program} onChange={setProgram} />
           <NutritionCard nutrition={latest.nutrition} />
         </>

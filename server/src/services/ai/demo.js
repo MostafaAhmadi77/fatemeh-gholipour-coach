@@ -1,6 +1,8 @@
 // DEMO MODE (no AI_API_KEY): a realistic, deterministic Persian analysis + program built from the
-// coach draft and the athlete goal. Nothing is sent anywhere. To change the canned output, edit here.
+// coach draft and the athlete goal. Nothing is sent anywhere. To change the canned output, edit here
+// (keyword rules for injuries/posture/lifestyle: demoRules.js).
 import { demoHealth, demoNutrition } from './demoNutrition.js';
+import { applyDemoRules } from './demoRules.js';
 import { parseDraftText } from './programText.js';
 
 // Default training days per goal when the coach draft has nothing parseable.
@@ -199,7 +201,8 @@ export function demoResult({
         exercises: d.exercises.map(([moveId, name, sets, reps]) => ({ moveId, name, sets, reps })),
       }));
 
-  const days = adjustForComment(baseDays, revision?.comment).map((day, index) => ({
+  const ruled = applyDemoRules({ days: baseDays, input, body, programTypeTitle });
+  const days = adjustForComment(ruled.days, revision?.comment).map((day, index) => ({
     ...day,
     focus: day.focus || `جلسه ${fa(index + 1)}`,
     exercises: day.exercises.map((ex, i) => ({
@@ -209,38 +212,42 @@ export function demoResult({
       note: i === 0 ? 'حرکت اصلی روز؛ دو ست آخر با ۱–۲ تکرار ذخیره (RIR).' : ex.note || '',
     })),
   }));
-
-  const changes = [
-    usedDraft
-      ? {
-          change: 'ساختار روزها و حرکات پیش‌نویس شما حفظ شد.',
-          reason: 'پیش‌نویس مربی پایه برنامه است.',
-        }
-      : {
-          change: 'پیش‌نویس قابل‌خواندن نبود؛ برنامه از قالب هدف شاگرد ساخته شد.',
-          reason: `هدف: ${programTypeTitle}`,
+  // Correctives: from the athlete info (rules) first, photo-based posture fixes only when photos exist.
+  const correctives = [...ruled.correctives, ...(photos.length ? posture.map((p) => p.fix) : [])];
+  const needs = ruled.needs.length
+    ? ruled.needs
+    : [
+        {
+          area: 'هدف',
+          need: `هدف «${programTypeTitle}»`,
+          why: 'اطلاعات بیشتری از شاگرد ثبت نشده.',
+          priority: 'متوسط',
+          action: 'برنامه عمومی متناسب با هدف.',
         },
-    {
-      change: 'تمپو و استراحت مشخص برای هر حرکت اضافه شد.',
-      reason: 'کنترل فاز منفی و ثبات شدت تمرین.',
-    },
-    {
-      change: `حرکات اصلاحی برای «${posture[0].issue}» و «${posture[1].issue}» اضافه شد.`,
-      reason: 'بر اساس تحلیل پاسچر.',
-    },
-    { change: 'برنامه اضافه‌بار ۴ هفته‌ای نوشته شد.', reason: 'پیشرفت تدریجی و جلوگیری از توقف.' },
-  ];
+      ];
+  if (!usedDraft)
+    needs.push({
+      area: 'زمان و تجهیزات',
+      need: 'پیش‌نویس قابل‌خواندن نبود',
+      why: 'برنامه از قالب هدف شاگرد ساخته شد.',
+      priority: 'پایین',
+      action: '',
+    });
   if (revision?.comment)
-    changes.unshift({
-      change: `نظر شما اعمال شد: «${revision.comment}»`,
-      reason: 'درخواست بازنویسی مربی (در حالت نمایشی فقط تعداد ست‌ها تنظیم می‌شود).',
+    needs.unshift({
+      area: 'هدف',
+      need: `نظر مربی: «${revision.comment}»`,
+      why: 'درخواست بازنویسی مربی.',
+      priority: 'بالا',
+      action: 'در حالت نمایشی فقط تعداد ست‌ها تنظیم می‌شود.',
     });
 
   return {
+    needs,
     analysis,
     program: {
       title: `${programTypeTitle || 'برنامه'} · ${athlete.name} · ۴ هفته`,
-      summary: `برنامه ${fa(days.length)} جلسه در هفته با تمرکز بر هدف «${programTypeTitle}» و اصلاح ${posture[0].issue.split(' (')[0]}. هر جلسه با گرم کردن شروع و با کشش تمام می‌شود.`,
+      summary: `برنامه ${fa(days.length)} جلسه در هفته با تمرکز بر هدف «${programTypeTitle}»${needs[0]?.priority === 'بالا' ? ` و ${needs[0].need}` : ''}. هر جلسه با گرم کردن شروع و با کشش تمام می‌شود.`,
       weeks: 4,
       split: `${fa(days.length)} جلسه در هفته · ${days.map((d) => d.day).join('، ')}`,
       warmup: [
@@ -249,7 +256,7 @@ export function demoResult({
         { name: 'اسکات با وزن بدن + پل باسن', dose: '۱×۱۰', note: 'فعال‌سازی سرینی' },
       ],
       days,
-      correctives: posture.map((p) => p.fix),
+      correctives,
       progression: [
         { week: '۱', text: 'آشنایی با حرکات؛ وزنه‌ای که ۳ تکرار ذخیره داشته باشی.' },
         { week: '۲', text: 'یک ست به حرکت اصلی هر روز اضافه شود.' },
@@ -260,6 +267,6 @@ export function demoResult({
     },
     nutrition: demoNutrition({ body, goalId: athlete.programTypeId }),
     health: demoHealth({ body, tests }),
-    changes,
+    demoReasons: ruled.reasons, // explains the demo comparison (see assistant.service.js)
   };
 }
