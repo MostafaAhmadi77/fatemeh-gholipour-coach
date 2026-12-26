@@ -1,10 +1,13 @@
 // "/coach/athletes/:id" — one athlete: profile & quick actions, program type + panel modules,
-// password reset, weight trend, program, nutrition, bookings and form checks.
+// height/weight/BMI, password reset, weight trend, program (+ PDF), nutrition, medical tests,
+// bookings and form checks.
 import { Link, useParams } from 'react-router-dom';
 import { Avatar, Button, Card, CardTitle, EmptyState, Icon, Loader } from '@/components/ui';
 import { BookingRow } from '@/features/booking/BookingRow';
 import { AthleteSettings } from '@/features/coach/AthleteSettings';
 import { ResetPasswordCard } from '@/features/coach/ResetPasswordCard';
+import { BodyStatsCard } from '@/features/health/BodyStatsCard';
+import { MedicalTestList } from '@/features/medical/MedicalTestList';
 import { FormReportList } from '@/features/formCheck/FormReportList';
 import { MealList } from '@/features/nutrition/MealList';
 import { WeightChart } from '@/features/progress/WeightChart';
@@ -75,6 +78,17 @@ export default function AthleteDetailPage() {
         <ResetPasswordCard athlete={athlete} />
       </div>
 
+      <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
+        <BodyStatsCard athlete={athlete} />
+        <Card>
+          <CardTitle className="mb-3">آزمایش‌های پزشکی</CardTitle>
+          <MedicalTestList
+            athleteId={athlete.id}
+            empty="شاگرد هنوز آزمایشی ارسال نکرده (از بخش «آزمایش‌ها» در پنل خودش)."
+          />
+        </Card>
+      </div>
+
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <CardTitle className="mb-3">روند وزن</CardTitle>
@@ -95,7 +109,16 @@ export default function AthleteDetailPage() {
       </div>
 
       <Card>
-        <CardTitle className="mb-3">برنامه تمرین فعلی</CardTitle>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>برنامه تمرین فعلی</CardTitle>
+          {program.data && (
+            <Link to={`/coach/athletes/${athlete.id}/print`}>
+              <Button size="sm" variant="ghost">
+                <Icon name="download" className="h-4 w-4" /> دانلود PDF
+              </Button>
+            </Link>
+          )}
+        </div>
         {program.data ? (
           <div className="flex flex-col gap-3">
             <p className="font-bold">{program.data.title}</p>

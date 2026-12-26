@@ -34,6 +34,7 @@ const FormCheckPage = lazy(() => import('@/pages/athlete/form-check/FormCheckPag
 const ProgressPage = lazy(() => import('@/pages/athlete/progress/ProgressPage'));
 const MyBookingsPage = lazy(() => import('@/pages/athlete/bookings/MyBookingsPage'));
 const AthleteChatPage = lazy(() => import('@/pages/athlete/chat/AthleteChatPage'));
+const MedicalTestsPage = lazy(() => import('@/pages/athlete/medical/MedicalTestsPage'));
 
 // Coach dashboard
 const CoachLayout = lazy(() => import('@/pages/coach/CoachLayout'));
@@ -49,6 +50,8 @@ const LibraryPage = lazy(() => import('@/pages/coach/library/LibraryPage'));
 const SchedulePage = lazy(() => import('@/pages/coach/schedule/SchedulePage'));
 const ContentPage = lazy(() => import('@/pages/coach/content/ContentPage'));
 const AssistantPage = lazy(() => import('@/pages/coach/assistant/AssistantPage'));
+const AssistantPrintPage = lazy(() => import('@/pages/coach/assistant-print/AssistantPrintPage'));
+const AthletePrintPage = lazy(() => import('@/pages/coach/athlete-print/AthletePrintPage'));
 const AssistantLearnedPage = lazy(
   () => import('@/pages/coach/assistant-learned/AssistantLearnedPage'),
 );
@@ -76,6 +79,25 @@ export const router = createBrowserRouter([
   { path: '/login', element: withSuspense(<LoginPage />), errorElement: <RouteError /> },
   { path: '/signup', element: withSuspense(<SignupPage />), errorElement: <RouteError /> },
   { path: '/coach/login', element: <Navigate to="/login?role=coach" replace /> }, // old link
+  // Printable program pages (no dashboard frame; «دانلود PDF» + print)
+  {
+    path: '/coach/assistant/:id/print',
+    errorElement: <RouteError />,
+    element: withSuspense(
+      <ProtectedRoute role="coach">
+        <AssistantPrintPage />
+      </ProtectedRoute>,
+    ),
+  },
+  {
+    path: '/coach/athletes/:id/print',
+    errorElement: <RouteError />,
+    element: withSuspense(
+      <ProtectedRoute role="coach">
+        <AthletePrintPage />
+      </ProtectedRoute>,
+    ),
+  },
   {
     path: '/athlete',
     errorElement: <RouteError />,
@@ -93,6 +115,7 @@ export const router = createBrowserRouter([
       { path: 'progress', element: gated('progress', <ProgressPage />) },
       { path: 'bookings', element: gated('bookings', <MyBookingsPage />) },
       { path: 'chat', element: <AthleteChatPage /> },
+      { path: 'medical', element: <MedicalTestsPage /> }, // آزمایش‌های پزشکی
     ],
   },
   {

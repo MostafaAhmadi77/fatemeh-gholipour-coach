@@ -85,7 +85,8 @@ Forgot password → the coach sets a new one on the athlete's page in her dashbo
 ### Athlete dashboard (`/athlete/*`, `client/src/pages/athlete/…`)
 
 `/athlete` today · `/program` workout · `/nutrition` · `/viewer` 3D moves · `/form-check` ·
-`/progress` · `/bookings` · `/chat`. Every page except today and chat is wrapped in `ModuleGate`,
+`/progress` · `/bookings` · `/chat` · `/medical` medical tests (upload blood tests for the coach).
+Every page except today, chat and medical is wrapped in `ModuleGate`,
 so it only opens when the athlete's `modules` include it.
 
 ### Coach dashboard (`/coach/*`, `client/src/pages/coach/…`)
@@ -94,6 +95,8 @@ so it only opens when the athlete's `modules` include it.
 `/program/:athleteId?` · `/nutrition/:athleteId?` · `/studio` · `/library` · `/schedule` (open slots) ·
 `/content` (courses & program types) · `/assistant` AI coach assistant (`?athlete=&request=`) ·
 `/assistant/learned` what the assistant learned.
+Printable pages (no dashboard frame, «دانلود PDF» + «چاپ»): `/coach/assistant/:id/print` (one assistant
+request) and `/coach/athletes/:id/print` (the athlete's current program + nutrition plan).
 
 ---
 
@@ -120,6 +123,9 @@ fatemeh-gholipour-coach/
 │       │   ├── athlete/    # useMyModules (personalization), ModuleGate, today cards
 │       │   ├── assistant/  # AI coach assistant UI (photos, draft, result editor, review, history)
 │       │   ├── coach/      # athlete settings, editors (program, nutrition, catalog), slots, studio/
+│       │   ├── health/     # BMI gauge + coach height/weight card
+│       │   ├── medical/    # medical test upload + list (athlete & coach)
+│       │   ├── programPdf/ # printable A4 program + «دانلود PDF» (html-to-image + jsPDF)
 │       │   ├── three/ workout/ formCheck/ chat/ progress/ nutrition/
 │       ├── data/           # ALL site texts & content (edit text here)
 │       │   └── catalog/    # courses, program types, assessments (also seeds the server)
@@ -129,7 +135,7 @@ fatemeh-gholipour-coach/
 │       └── utils/          # Persian digits, Jalali dates, slots, schedule…
 └── server/src/
     ├── routes/ → middlewares/ → controllers/ → services/ → data/store.js
-    ├── services/ai/        # AI assistant: client.js, prompts.js, demo.js, memory.js, resultShape.js, programText.js
+    ├── services/ai/        # AI assistant: client.js, prompts.js, demo.js, demoNutrition.js, memory.js, resultShape.js, programText.js
     ├── data/               # seedData.js + seedPlans.js (demo data), catalogDefaults.js, builtInMoves.js
     └── utils/              # password (bcrypt), tehranTime (slots), digits, HttpError…
 ```
@@ -260,7 +266,10 @@ All routes are under `/api`. Logged-in routes need `Authorization: Bearer <token
 | `PATCH /bookings/:id` `{ status }`                                                            | coach (any) · athlete (cancel own)  | pending → confirmed → done / cancelled      |
 | `GET /slots` · `POST /slots` `{ date, times[] }` · `DELETE /slots/:id`                        | coach                               | Manage open times                           |
 | `GET /athletes` · `GET /athletes/:id`                                                         | coach / self                        | Athletes (password hashes never returned)   |
-| `PATCH /athletes/:id` `{ programTypeId, modules }`                                            | coach                               | Personalize the athlete dashboard           |
+| `PATCH /athletes/:id` `{ programTypeId, modules, heightCm, weightKg }`                        | coach                               | Personalize dashboard · height/weight (weight is logged as today's) |
+| `GET /athletes/:id/medical-tests` · `GET …/:testId`                                           | coach / self                        | Medical tests list (no file data, `text` = PDF text) · one test with `dataUrl` |
+| `POST /athletes/:id/medical-tests` `{ title, date, fileName, dataUrl }`                       | coach / self                        | Upload a blood test (JPEG/PNG/WebP or PDF, ≤3 MB); PDF text is extracted |
+| `DELETE /athletes/:id/medical-tests/:testId`                                                  | coach / self                        | Delete a test                               |
 | `PUT /athletes/:id/password` `{ password }`                                                   | coach                               | Reset an athlete's password                 |
 | `POST /athletes/:id/weights`                                                                  | coach / self                        | Log weight                                  |
 | `GET /programs/:athleteId` · `PUT …`                                                          | read: coach/self · write: coach     | Workout program (sending posts a chat note) |
@@ -270,9 +279,9 @@ All routes are under `/api`. Logged-in routes need `Authorization: Bearer <token
 | `GET /variants/:athleteId` · `PUT /variants/:athleteId/:moveId`                               | read: coach/self · write: coach     | Per-athlete 3D move (saving = sending it)   |
 | `GET /chat/:athleteId` · `POST …` · `POST …/read` · `GET /chat/unread`                        | coach / self                        | Chat                                        |
 | `GET /form-checks/:athleteId` · `POST …`                                                      | coach / self                        | Camera form-check reports                   |
-| `GET /assistant/status`                                                                       | coach                               | `{ mode: 'ai' \| 'demo', model }`           |
-| `GET /assistant/requests?athleteId=` · `GET /assistant/requests/:id`                          | coach                               | History (no photos) · one request (full)    |
-| `POST /assistant/requests` `{ athleteId, draftText, level, notes, photos: [{ angle, dataUrl }] }` | coach                           | Create + generate (angle = front\|back\|left\|right\|extra, 1–6 photos) |
+| `GET /assistant/status`                                                                       | coach                               | `{ mode: 'ai' \| 'demo', model, visionModel }` |
+| `GET /assistant/requests?athleteId=` · `GET /assistant/requests/:id`                          | coach                               | History (no photos) · one request (full, + `body`: height, weight, BMI) |
+| `POST /assistant/requests` `{ athleteId, draftText, level, notes, photos: [{ angle, dataUrl }], heightCm, weightKg, medicalTestIds }` | coach | Create + generate (angle = front\|back\|left\|right\|extra, 0–6 photos, ≤6 tests); height/weight also update the profile |
 | `POST /assistant/requests/:id/revise` `{ comment }`                                           | coach                               | Regenerate with the coach's comment         |
 | `PUT /assistant/requests/:id/program` `{ program }`                                           | coach                               | Save edits without sending (optional)       |
 | `POST /assistant/requests/:id/approve` `{ program, rating?, feedback? }`                      | coach                               | Send as the athlete's program + learn       |
@@ -330,6 +339,37 @@ deterministic Persian analysis + program built from the coach draft (parsed by `
 draft is empty/unparseable, from a template for the athlete's goal. The UI shows the badge
 «حالت نمایشی — کلید هوش مصنوعی تنظیم نشده».
 
+**Health data.** Each athlete has `heightCm` (coach edits it on the athlete page, card «قد، وزن و BMI»,
+or in the assistant form) and a weight history; BMI = kg / m² (1 decimal) with the Persian category
+(کمبود وزن <18.5، نرمال 18.5–24.9، اضافه وزن 25–29.9، چاقی ≥30), computed in `server/src/utils/bmi.js` and
+`client/src/utils/bmi.js`. Athletes upload **medical tests** at `/athlete/medical` (title, date, photo or PDF;
+photos are shrunk in the browser to ≤1800px, PDFs ≤3 MB); the coach sees them on the athlete page
+(«آزمایش‌های پزشکی», «مشاهده» opens the file). In step 3 of the assistant form («قد، وزن و آزمایش‌ها») the coach
+picks which tests go to the AI: lab **photos** are sent as extra vision images, **PDF text** is extracted on upload
+(`unpdf`) and put in the prompt (scanned PDFs without text are marked and not read). The prompt asks the model to
+use height/weight/BMI, list lab values only as written on the sheet (`health.labFindings`), adjust nutrition
+and intensity carefully (iron/ferritin, vitamin D, B12, thyroid…), never diagnose or prescribe, and add a
+«مشورت با پزشک» note (`health.doctorNote`) when a value looks abnormal. The result now also has a
+`nutrition` block (daily calories, protein/carbs/fat in g, meals, water, tips).
+
+**Model routing.** A request with **body photos or medical test files** (lab images, or PDFs with extracted
+text) is sent to the vision model `AI_VISION_MODEL` (default **`gpt-4o`** in code, so no env change is needed);
+a text-only request uses `AI_MODEL` (`gpt-4o-mini`). Revisions follow the same rule from the request's
+attachments. The model actually used is stored on each version (`versions[].model`, `versions[].modelKind`
+= `vision` \| `text`, also `model` in the history list) and `/api/assistant/status` returns
+`{ mode, model, visionModel }`. Routing lives in `pickModel()` in `server/src/services/ai/client.js`.
+
+**PDF export.** «دانلود PDF» on a request result (it first saves the coach's unsent edits) and on the athlete
+page («برنامه تمرین فعلی») opens the printable page. The A4 document (light paper theme in the brand teal +
+sage, bundled Vazirmatn font, no CDN) has a cover (athlete, date, coach), «پروفایل بدنی» (height, weight, BMI
+tiles + colored BMI gauge), «آنالیز بدنی و پاسچر» (only when photos were sent), «برنامه تمرینی» (warm-up, one
+table per day: sets × reps, rest, tempo, notes; correctives, progression, cool-down), «برنامه تغذیه»
+(calories, macros + macro bar, meals), «ملاحظات و نکات پزشکی» (doctor note, lab findings table,
+considerations) and a branded footer. The download renders the page with the browser's own engine
+(`html-to-image`, so Persian shaping/RTL are exactly what you see), slices it at safe page breaks (no card,
+day table or row is split) and builds the PDF with `jsPDF` (+ page numbers). Text in that PDF is an image
+(not selectable); «چاپ» (`window.print()`, also the automatic fallback) gives a vector PDF via the browser.
+
 **Limits.** Photos are stored as base64 inside the JSON store (fine for a demo; **in production move them to
 object storage**, e.g. ArvanCloud / ParsPack S3, and keep only URLs, and consider deleting them after approval for
 privacy). Upload limit: 8 MB per assistant request on the server (`app.js`), ≤1.6 MB per photo; **Vercel caps
@@ -341,7 +381,18 @@ estimate, never a diagnosis; the prompt and UI say so.
 
 | To change…                                                         | Edit                                                                    |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| Provider / model / timeout                                         | env vars `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT_MS`        |
+| Provider / model / timeout                                         | env vars `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_VISION_MODEL`, `AI_TIMEOUT_MS` |
+| Which model a request uses (vision vs text)                        | `pickModel()` in `server/src/services/ai/client.js`, call in `assistant.service.js` `generate()` |
+| Nutrition / health (lab) blocks of the result                      | schema + rules in `prompts.js`, normalizing in `resultShape.js`, demo text in `demoNutrition.js` |
+| BMI formula / categories / gauge colors                            | `server/src/utils/bmi.js` + `client/src/utils/bmi.js` (keep in sync)    |
+| Height/weight card on the athlete page                             | `client/src/features/health/BodyStatsCard.jsx`, `BmiGauge.jsx`          |
+| Medical test upload (size, compression, accepted types)            | `client/src/features/medical/prepareMedicalFile.js`, `MedicalTestUploader.jsx`; server check in `server/src/routes/medicalTests.routes.js` |
+| Medical test storage / PDF text extraction                         | `server/src/services/medicalTests.service.js`, `server/src/services/pdfText.js` |
+| Height/weight + test picker in the request form                    | `client/src/features/assistant/HealthInput.jsx`                         |
+| PDF design (colors, spacing, fonts)                                | `client/src/features/programPdf/programPdf.css`                         |
+| PDF sections / content                                             | `client/src/features/programPdf/` (`DocCover`, `BodyProfileSection`, `AnalysisSection`, `TrainingSection`, `NutritionSection`, `NotesSection`, `ProgramDocument`) |
+| What data goes into the PDF                                        | `client/src/features/programPdf/buildDocument.js`                       |
+| PDF page size, margins, page breaks, page numbers                  | `client/src/features/programPdf/downloadPdf.js`, `pageBreaks.js`        |
 | How requests are sent (headers, JSON mode, vision format)          | `server/src/services/ai/client.js`                                      |
 | The instructions, output JSON schema, style-guide summarizer       | `server/src/services/ai/prompts.js`                                     |
 | Canned demo analysis / program / goal templates                    | `server/src/services/ai/demo.js`                                        |
@@ -360,7 +411,9 @@ estimate, never a diagnosis; the prompt and UI say so.
 
 **Try it (demo mode):** log in as coach (`09120000000` / `coach1234`) → menu «دستیار هوش مصنوعی» → pick مریم →
 add 1–4 photos → «بارگذاری برنامه فعلی شاگرد» → «ساخت تحلیل و برنامه حرفه‌ای» → edit a value → rate → «تأیید و
-ارسال برای شاگرد». Then log in as مریم (`09121234567` / `athlete1234`) → «برنامه تمرین».
+ارسال برای شاگرد». Then log in as مریم (`09121234567` / `athlete1234`) → «برنامه تمرین». To try health data: as
+مریم open «آزمایش‌ها» and upload a photo/PDF; as coach the test appears on مریم's page and in step 3 of the
+assistant form. «دانلود PDF» is at the top of every result and on the athlete page next to «برنامه تمرین فعلی».
 
 ---
 
@@ -370,7 +423,8 @@ add 1–4 photos → «بارگذاری برنامه فعلی شاگرد» → �
 (`http://localhost:5173`), `JWT_SECRET` (**set a long random string in production**),
 `JWT_EXPIRES_IN` (7d), `DATA_FILE` (`data/db.json`).
 AI assistant: `AI_BASE_URL` (OpenAI-compatible base URL, e.g. `https://api.avalai.ir/v1`), `AI_API_KEY`
-(**empty = demo mode**), `AI_MODEL` (a vision model, default `gpt-4o-mini`), `AI_TIMEOUT_MS` (55000).
+(**empty = demo mode**), `AI_MODEL` (text-only requests, default `gpt-4o-mini`), `AI_VISION_MODEL`
+(requests with photos or lab files, default `gpt-4o`), `AI_TIMEOUT_MS` (55000).
 On Vercel add them under Project → Settings → Environment Variables (note: Vercel runs in the US, so it can
 also use OpenAI directly; the Iranian VPS needs an Iranian gateway).
 
