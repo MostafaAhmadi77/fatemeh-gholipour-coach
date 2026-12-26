@@ -25,6 +25,9 @@ function weightHistory(kilos, gapDays, now) {
   }));
 }
 
+// Demo heights (cm), also back-filled into older databases by upgradeData().
+const SEED_HEIGHTS = { a1: 163, a2: 158, a3: 168, a4: 165 };
+
 function athlete(id, name, phone, programTypeId, kilos, gapDays, joinedDaysAgo, passwordHash, now) {
   return {
     id,
@@ -32,6 +35,7 @@ function athlete(id, name, phone, programTypeId, kilos, gapDays, joinedDaysAgo, 
     phone,
     passwordHash,
     programTypeId,
+    heightCm: SEED_HEIGHTS[id] ?? null,
     modules: modulesOf(programTypeId),
     startWeight: kilos[0],
     joinedAt: iso(now - joinedDaysAgo * DAY_MS),
@@ -188,6 +192,7 @@ export function createSeedData(now = Date.now()) {
     },
     coachSeen: {}, // coachSeen[athleteId] = last time the coach opened that chat
     customMoves: [], // moves the coach built in the 3D studio
+    medicalTests: [], // athletes' uploaded blood tests etc. (see medicalTests.service.js)
     // variants[athleteId][moveId] = coach's per-athlete tuning of a 3D move ("sent" to that athlete)
     variants: {
       a1: {
@@ -226,4 +231,12 @@ export function createSeedData(now = Date.now()) {
       ],
     },
   };
+}
+
+/** Adds fields introduced after DB_VERSION 2 to an older saved database (no reset needed). */
+export function upgradeData(db) {
+  db.medicalTests ??= [];
+  for (const a of db.athletes)
+    if (a.heightCm === undefined) a.heightCm = SEED_HEIGHTS[a.id] ?? null;
+  return db;
 }

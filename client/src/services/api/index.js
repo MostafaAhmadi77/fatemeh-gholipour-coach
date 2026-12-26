@@ -9,3 +9,4 @@ export { movesApi, variantsApi } from './movesApi';
 export { nutritionApi } from './nutritionApi';
 export { programsApi } from './programsApi';
 export { assistantApi } from './assistantApi';
+export { medicalTestsApi } from './medicalTestsApi';

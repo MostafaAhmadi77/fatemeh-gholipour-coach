@@ -11,6 +11,7 @@ export const queryKeys = {
   chat: (athleteId) => ['chat', athleteId],
   unread: ['chat', 'unread'],
   formChecks: (athleteId) => ['formChecks', athleteId],
+  medicalTests: (athleteId) => ['medicalTests', athleteId],
   openSlots: ['slots', 'open'],
   slots: ['slots', 'all'],
   bookings: ['bookings'],

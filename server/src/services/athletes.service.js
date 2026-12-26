@@ -1,5 +1,7 @@
-// Athletes (students) of the coach: profile, program type, dashboard modules, password, weights.
+// Athletes (students) of the coach: profile, program type, dashboard modules, password,
+// height + weights (BMI is computed from these, see utils/bmi.js).
 import { getDb, updateDb } from '../data/store.js';
+import { currentWeight } from '../utils/bmi.js';
 import { notFound } from '../utils/HttpError.js';
 import { hashPassword } from '../utils/password.js';
 import { createAthlete } from './auth.service.js';
@@ -21,13 +23,24 @@ export const addAthlete = (fields) => toPublic(createAthlete(fields));
 
 export const getAthlete = (athleteId) => toPublic(findAthlete(getDb(), athleteId));
 
-/** Coach edits: name, programTypeId, modules. */
+/** Logs a weight for today (replaces an earlier entry of the same day). */
+function logWeight(athlete, kg) {
+  const date = new Date().toISOString().slice(0, 10);
+  athlete.weights = (athlete.weights ?? []).filter((w) => w.date !== date);
+  athlete.weights.push({ date, kg });
+  athlete.startWeight ??= kg;
+}
+
+/** Coach edits: name, programTypeId, modules, heightCm, weightKg (logged as today's weight). */
 export function updateAthlete(athleteId, changes) {
   return updateDb((db) => {
     const athlete = findAthlete(db, athleteId);
     if (changes.name) athlete.name = changes.name;
     if (changes.programTypeId) athlete.programTypeId = changes.programTypeId;
     if (Array.isArray(changes.modules)) athlete.modules = changes.modules;
+    if (changes.heightCm) athlete.heightCm = changes.heightCm;
+    if (changes.weightKg && changes.weightKg !== currentWeight(athlete))
+      logWeight(athlete, changes.weightKg);
     return toPublic(athlete);
   });
 }
@@ -41,8 +54,7 @@ export function resetPassword(athleteId, password) {
 export function addWeight(athleteId, kg) {
   return updateDb((db) => {
     const athlete = findAthlete(db, athleteId);
-    athlete.weights.push({ date: new Date().toISOString().slice(0, 10), kg });
-    athlete.startWeight ??= kg;
+    logWeight(athlete, kg);
     return toPublic(athlete);
   });
 }

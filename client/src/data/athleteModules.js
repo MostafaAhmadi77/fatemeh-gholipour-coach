@@ -8,6 +8,7 @@ export const athleteModules = [
   { id: 'formCheck', label: 'بررسی فرم', icon: 'camera', to: '/athlete/form-check' },
   { id: 'progress', label: 'پیشرفت', icon: 'chart', to: '/athlete/progress' },
   { id: 'bookings', label: 'نوبت‌های من', icon: 'calendar', to: '/athlete/bookings' },
+  { id: 'medical', label: 'آزمایش‌ها', icon: 'flask', to: '/athlete/medical', always: true },
   { id: 'chat', label: 'چت با مربی', icon: 'chat', to: '/athlete/chat', always: true },
 ];
 

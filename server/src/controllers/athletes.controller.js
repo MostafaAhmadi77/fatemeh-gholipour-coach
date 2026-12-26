@@ -20,12 +20,14 @@ export function create(req, res) {
 export const getOne = (req, res) => res.json(athletesService.getAthlete(req.params.athleteId));
 
 export function update(req, res) {
-  const { name, programTypeId, modules } = req.body;
+  const { name, programTypeId, modules, heightCm, weightKg } = req.body;
   res.json(
     athletesService.updateAthlete(req.params.athleteId, {
       name: name?.trim(),
       programTypeId,
       modules,
+      heightCm: heightCm ? Number(heightCm) : undefined,
+      weightKg: weightKg ? Number(weightKg) : undefined,
     }),
   );
 }
