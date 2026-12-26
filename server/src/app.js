@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
 import { errorHandler, notFoundRoute } from './middlewares/errorHandler.js';
+import { persistDb } from './middlewares/persistDb.js';
 import apiRoutes from './routes/index.js';
 
 export function createApp() {
@@ -15,6 +16,7 @@ export function createApp() {
   app.use(/^\/api\/athletes\/[^/]+\/medical-tests/, express.json({ limit: '5mb' }));
   app.use(express.json({ limit: '2mb' })); // custom 3D moves recorded from video can be large
 
+  app.use('/api', persistDb); // Redis-backed persistence on Vercel (no-op locally)
   app.use('/api', apiRoutes);
 
   app.use(notFoundRoute);
