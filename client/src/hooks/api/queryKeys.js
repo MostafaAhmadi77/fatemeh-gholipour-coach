@@ -15,6 +15,10 @@ export const queryKeys = {
   slots: ['slots', 'all'],
   bookings: ['bookings'],
   myBookings: ['bookings', 'mine'],
+  assistantStatus: ['assistant', 'status'],
+  assistantRequests: (athleteId) => ['assistant', 'requests', athleteId ?? 'all'],
+  assistantRequest: (id) => ['assistant', 'request', id],
+  assistantLearned: ['assistant', 'learned'],
 };
 
 // Chat & unread counts refresh on this interval (simple polling, no websockets needed).

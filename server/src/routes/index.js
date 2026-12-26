@@ -1,6 +1,8 @@
 // Mounts every resource router under /api. Public routes first, then everything behind login.
 import { Router } from 'express';
 import { requireAuth } from '../middlewares/requireAuth.js';
+import { requireRole } from '../middlewares/requireRole.js';
+import assistantRoutes from './assistant.routes.js';
 import athletesRoutes from './athletes.routes.js';
 import authRoutes from './auth.routes.js';
 import bookingsRoutes from './bookings.routes.js';
@@ -32,5 +34,8 @@ router.use('/moves', requireAuth, movesRoutes);
 router.use('/variants', requireAuth, variantsRoutes);
 router.use('/chat', requireAuth, chatRoutes);
 router.use('/form-checks', requireAuth, formChecksRoutes);
+
+// Coach only
+router.use('/assistant', requireAuth, requireRole('coach'), assistantRoutes); // AI coach assistant
 
 export default router;

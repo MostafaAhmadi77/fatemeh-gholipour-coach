@@ -7,13 +7,16 @@ import { getAthlete } from './athletes.service.js';
 export const getProgram = (athleteId) => getDb().programs[athleteId] ?? null;
 
 /** Saves the program and posts an automatic chat message to the athlete. */
-export function sendProgram(athleteId, { title, note, days }) {
+export function sendProgram(athleteId, { title, note, days, extras, source }) {
   getAthlete(athleteId); // throws 404 for unknown athletes
   const program = {
     id: createId('p'),
     title,
     note: note ?? '',
     days,
+    // optional: warm-up / correctives / progression written by the AI assistant (shown on the athlete page)
+    ...(extras && { extras }),
+    ...(source && { source }),
     sentAt: new Date().toISOString(),
   };
 

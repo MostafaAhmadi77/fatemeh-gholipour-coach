@@ -9,6 +9,8 @@ export function createApp() {
   const app = express();
 
   app.use(cors({ origin: env.clientOrigins }));
+  // AI assistant uploads up to 6 compressed photos (base64). Note: Vercel caps request bodies at 4.5 MB.
+  app.use('/api/assistant', express.json({ limit: '8mb' }));
   app.use(express.json({ limit: '2mb' })); // custom 3D moves recorded from video can be large
 
   app.use('/api', apiRoutes);

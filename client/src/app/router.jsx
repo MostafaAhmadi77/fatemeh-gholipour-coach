@@ -48,6 +48,10 @@ const StudioPage = lazy(() => import('@/pages/coach/studio/StudioPage'));
 const LibraryPage = lazy(() => import('@/pages/coach/library/LibraryPage'));
 const SchedulePage = lazy(() => import('@/pages/coach/schedule/SchedulePage'));
 const ContentPage = lazy(() => import('@/pages/coach/content/ContentPage'));
+const AssistantPage = lazy(() => import('@/pages/coach/assistant/AssistantPage'));
+const AssistantLearnedPage = lazy(
+  () => import('@/pages/coach/assistant-learned/AssistantLearnedPage'),
+);
 
 const withSuspense = (element) => <Suspense fallback={<Loader />}>{element}</Suspense>;
 const gated = (module, element) => <ModuleGate module={module}>{element}</ModuleGate>;
@@ -111,6 +115,8 @@ export const router = createBrowserRouter([
       { path: 'library', element: <LibraryPage /> },
       { path: 'schedule', element: <SchedulePage /> },
       { path: 'content', element: <ContentPage /> },
+      { path: 'assistant', element: <AssistantPage /> }, // دستیار هوش مصنوعی
+      { path: 'assistant/learned', element: <AssistantLearnedPage /> },
     ],
   },
 ]);

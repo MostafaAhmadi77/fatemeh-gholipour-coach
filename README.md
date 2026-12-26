@@ -10,8 +10,9 @@ Persian (RTL) website and training platform for **فاطمه قلی‌پور · 
   their program type (workout + 3D moves, nutrition plan, camera form check, progress, bookings, chat).
 - **Coach dashboard** — overview, athletes (program type, dashboard modules, password reset), chat,
   bookings & open time slots, workout program builder, nutrition plan builder, 3D studio (tune a move
-  and send it to one athlete, «استودیو ژست» pose studio to build moves, move from video), exercise library, and an editor for the
-  courses / program types shown on the public site.
+  and send it to one athlete, «استودیو ژست» pose studio to build moves, move from video), exercise library, an editor for the
+  courses / program types shown on the public site, and an **AI coach assistant** («دستیار هوش مصنوعی»: photo-based
+  posture analysis + professional program from the coach's draft, coach approves → sent to the athlete; learns from feedback).
 - **Phone number + password login** (bcrypt-hashed). No SMS provider needed.
 - **Installable PWA**.
 
@@ -91,7 +92,8 @@ so it only opens when the athlete's `modules` include it.
 
 `/coach` overview · `/athletes` · `/athletes/:id` · `/chat/:athleteId?` · `/bookings` ·
 `/program/:athleteId?` · `/nutrition/:athleteId?` · `/studio` · `/library` · `/schedule` (open slots) ·
-`/content` (courses & program types).
+`/content` (courses & program types) · `/assistant` AI coach assistant (`?athlete=&request=`) ·
+`/assistant/learned` what the assistant learned.
 
 ---
 
@@ -116,6 +118,7 @@ fatemeh-gholipour-coach/
 │       ├── features/
 │       │   ├── home/ catalog/ testimonials/ booking/   # public-site sections
 │       │   ├── athlete/    # useMyModules (personalization), ModuleGate, today cards
+│       │   ├── assistant/  # AI coach assistant UI (photos, draft, result editor, review, history)
 │       │   ├── coach/      # athlete settings, editors (program, nutrition, catalog), slots, studio/
 │       │   ├── three/ workout/ formCheck/ chat/ progress/ nutrition/
 │       ├── data/           # ALL site texts & content (edit text here)
@@ -126,6 +129,7 @@ fatemeh-gholipour-coach/
 │       └── utils/          # Persian digits, Jalali dates, slots, schedule…
 └── server/src/
     ├── routes/ → middlewares/ → controllers/ → services/ → data/store.js
+    ├── services/ai/        # AI assistant: client.js, prompts.js, demo.js, memory.js, resultShape.js, programText.js
     ├── data/               # seedData.js + seedPlans.js (demo data), catalogDefaults.js, builtInMoves.js
     └── utils/              # password (bcrypt), tehranTime (slots), digits, HttpError…
 ```
@@ -266,6 +270,15 @@ All routes are under `/api`. Logged-in routes need `Authorization: Bearer <token
 | `GET /variants/:athleteId` · `PUT /variants/:athleteId/:moveId`                               | read: coach/self · write: coach     | Per-athlete 3D move (saving = sending it)   |
 | `GET /chat/:athleteId` · `POST …` · `POST …/read` · `GET /chat/unread`                        | coach / self                        | Chat                                        |
 | `GET /form-checks/:athleteId` · `POST …`                                                      | coach / self                        | Camera form-check reports                   |
+| `GET /assistant/status`                                                                       | coach                               | `{ mode: 'ai' \| 'demo', model }`           |
+| `GET /assistant/requests?athleteId=` · `GET /assistant/requests/:id`                          | coach                               | History (no photos) · one request (full)    |
+| `POST /assistant/requests` `{ athleteId, draftText, level, notes, photos: [{ angle, dataUrl }] }` | coach                           | Create + generate (angle = front\|back\|left\|right\|extra, 1–6 photos) |
+| `POST /assistant/requests/:id/revise` `{ comment }`                                           | coach                               | Regenerate with the coach's comment         |
+| `PUT /assistant/requests/:id/program` `{ program }`                                           | coach                               | Save edits without sending (optional)       |
+| `POST /assistant/requests/:id/approve` `{ program, rating?, feedback? }`                      | coach                               | Send as the athlete's program + learn       |
+| `POST /assistant/requests/:id/reject` `{ comment }` · `POST …/rate` `{ rating, feedback }`    | coach                               | Reject / rate (1–5) + learn                 |
+| `GET /assistant/current-program/:athleteId`                                                   | coach                               | Athlete's current program as draft text     |
+| `GET /assistant/learned` · `PUT /assistant/learned` `{ text }`                                | coach                               | Style guide + stats · coach edits the guide |
 
 Booking slot dates/times are stored as **Tehran wall-clock** strings (`"2026-12-28"`, `"17:30"`).
 
@@ -274,11 +287,92 @@ The store is a JSON file — fine for a demo or a small coach. To move to a real
 
 ---
 
+## AI coach assistant («دستیار هوش مصنوعی», `/coach/assistant`)
+
+**Flow.** Coach picks an athlete → uploads 1–6 photos in labelled slots (front / back / left side / right side
++ up to 2 extra; the browser shrinks each to ≤1024px JPEG before upload) → writes or loads a draft program
+(+ level and notes: injuries, equipment, days) → **generate**. The server sends the photos (as `image_url`
+data URLs), the athlete profile (goal = program type, weights), the coach draft, the coach style guide and
+2–3 past approved examples to a vision model, asking for one JSON object: `analysis` (estimated body type,
+posture issues with severity and evidence, asymmetries, fat distribution, muscle development, photo quality,
+recommendations, disclaimer) + `program` (title, summary, weeks, split, warm-up, days with exercises:
+sets / reps / rest / tempo / note, correctives, week-by-week progression, cool-down) + `changes` (what changed
+vs. the draft and why). The reply is parsed defensively (code fences, stray text, Persian digits, missing
+fields) by `services/ai/resultShape.js`; exercise names are matched to the exercise library (so 3D works);
+unknown exercises keep their name.
+
+The coach reviews the analysis, **edits** the program inline, then:
+- **«تأیید و ارسال برای شاگرد»** → saved through the regular program flow (`programs.service.sendProgram`), so
+  it replaces the athlete's program, posts the usual chat note and shows on `/athlete/program` (warm-up,
+  correctives, progression and cool-down appear as extra cards; tempo/notes on each exercise).
+- **«درخواست بازنویسی»** + comment → a new version generated with the comment and the previous version.
+- **«رد برنامه»** with a comment. A 1–5 star rating + free-text feedback can be given at any time.
+
+**Learning over time = feedback memory, not fine-tuning.** Every request stores the coach draft, all AI
+versions, the coach's final approved version, a list of the coach's edits (computed diff: added/removed
+exercises, changed sets/reps/rest), approve/reject decisions, rating and feedback (`db.assistant.requests`).
+After each approve / reject / rating the **coach style guide** (≤12 short bullets, `db.assistant.styleGuide`)
+is re-summarized by the AI from the old guide + the new feedback (in demo mode the feedback lines are merged
+locally). Every generation includes that guide and the 2–3 most relevant approved programs (same goal +
+same level + keyword overlap + rating; no vector DB) as few-shot examples. The coach sees and edits the
+guide and stats (approved count, average rating, revisions, rejections) at `/coach/assistant/learned`.
+
+**Provider.** Any OpenAI-compatible `/chat/completions` endpoint with a **vision** model, set only by env
+vars (below). OpenAI / Google / Anthropic are blocked from Iranian servers, so on the ParsPack VPS use an
+Iranian OpenAI-compatible gateway such as **AvalAI** (`https://api.avalai.ir/v1`) or **GapGPT**
+(`https://api.gapgpt.app/v1`) with e.g. `gpt-4o-mini`, `gpt-4o` or `gpt-4.1-mini`. The client asks for
+`response_format: json_object` and automatically retries without it if a gateway rejects that option.
+Keys stay on the server; the browser only talks to `/api/assistant/*` (coach-only: `requireAuth` +
+`requireRole('coach')`).
+
+**Demo mode.** With no `AI_API_KEY` nothing leaves the server: `services/ai/demo.js` returns a realistic,
+deterministic Persian analysis + program built from the coach draft (parsed by `programText.js`) or, if the
+draft is empty/unparseable, from a template for the athlete's goal. The UI shows the badge
+«حالت نمایشی — کلید هوش مصنوعی تنظیم نشده».
+
+**Limits.** Photos are stored as base64 inside the JSON store (fine for a demo; **in production move them to
+object storage**, e.g. ArvanCloud / ParsPack S3, and keep only URLs, and consider deleting them after approval for
+privacy). Upload limit: 8 MB per assistant request on the server (`app.js`), ≤1.6 MB per photo; **Vercel caps
+request bodies at 4.5 MB** (6 compressed photos ≈ 1–1.5 MB, fine). Generation is a single synchronous call
+(timeout `AI_TIMEOUT_MS`, Vercel function `maxDuration` 60 s in `vercel.json`). The analysis is a visual
+estimate, never a diagnosis; the prompt and UI say so.
+
+### AI assistant: to change X, edit Y
+
+| To change…                                                         | Edit                                                                    |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Provider / model / timeout                                         | env vars `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT_MS`        |
+| How requests are sent (headers, JSON mode, vision format)          | `server/src/services/ai/client.js`                                      |
+| The instructions, output JSON schema, style-guide summarizer       | `server/src/services/ai/prompts.js`                                     |
+| Canned demo analysis / program / goal templates                    | `server/src/services/ai/demo.js`                                        |
+| How examples are chosen, how the guide is merged, stats, edit diff | `server/src/services/ai/memory.js`                                      |
+| Validation/normalizing of the model output, mapping to athlete program | `server/src/services/ai/resultShape.js`                             |
+| Draft text parsing / program→text                                  | `server/src/services/ai/programText.js`                                 |
+| Flow (create, revise, approve, reject, rate)                       | `server/src/services/assistant.service.js`                              |
+| Endpoints, photo count/size validation                             | `server/src/routes/assistant.routes.js`                                 |
+| Upload body limit                                                  | `server/src/app.js` (`/api/assistant` json limit)                       |
+| Photo slots / max photos                                           | `client/src/features/assistant/photoAngles.js`                          |
+| Client-side resize (max side, quality)                             | `client/src/features/assistant/compressImage.js`                        |
+| Page layout and steps                                              | `client/src/pages/coach/assistant/AssistantPage.jsx`, `features/assistant/NewRequestForm.jsx` |
+| Result editor / review buttons / history                           | `client/src/features/assistant/AiProgramEditor.jsx`, `ReviewActions.jsx`, `RequestHistory.jsx` |
+| "What it learned" page                                             | `client/src/pages/coach/assistant-learned/AssistantLearnedPage.jsx`     |
+| How the extras look in the athlete dashboard                       | `client/src/features/workout/ProgramExtras.jsx`, `ExerciseCard.jsx`     |
+
+**Try it (demo mode):** log in as coach (`09120000000` / `coach1234`) → menu «دستیار هوش مصنوعی» → pick مریم →
+add 1–4 photos → «بارگذاری برنامه فعلی شاگرد» → «ساخت تحلیل و برنامه حرفه‌ای» → edit a value → rate → «تأیید و
+ارسال برای شاگرد». Then log in as مریم (`09121234567` / `athlete1234`) → «برنامه تمرین».
+
+---
+
 ## Environment variables
 
 `server/.env` (copy from `server/.env.example`): `PORT` (4000), `CLIENT_ORIGIN`
 (`http://localhost:5173`), `JWT_SECRET` (**set a long random string in production**),
 `JWT_EXPIRES_IN` (7d), `DATA_FILE` (`data/db.json`).
+AI assistant: `AI_BASE_URL` (OpenAI-compatible base URL, e.g. `https://api.avalai.ir/v1`), `AI_API_KEY`
+(**empty = demo mode**), `AI_MODEL` (a vision model, default `gpt-4o-mini`), `AI_TIMEOUT_MS` (55000).
+On Vercel add them under Project → Settings → Environment Variables (note: Vercel runs in the US, so it can
+also use OpenAI directly; the Iranian VPS needs an Iranian gateway).
 
 `client/.env` (copy from `client/.env.example`): `VITE_API_URL` (empty = same origin),
 `VITE_MEDIAPIPE_WASM_URL`, `VITE_MEDIAPIPE_MODEL_URL`.

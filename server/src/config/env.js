@@ -19,4 +19,12 @@ export const env = {
     ? '/tmp/fg-coach-db.json'
     : path.resolve(serverRoot, process.env.DATA_FILE || 'data/db.json'),
   isProduction: process.env.NODE_ENV === 'production',
+  // AI coach assistant — any OpenAI-compatible chat-completions API (AvalAI, GapGPT, OpenAI…).
+  // Without AI_API_KEY the assistant runs in demo mode (canned output, no network calls).
+  ai: {
+    baseUrl: (process.env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, ''),
+    apiKey: process.env.AI_API_KEY || '',
+    model: process.env.AI_MODEL || 'gpt-4o-mini',
+    timeoutMs: Number(process.env.AI_TIMEOUT_MS) || 55_000,
+  },
 };

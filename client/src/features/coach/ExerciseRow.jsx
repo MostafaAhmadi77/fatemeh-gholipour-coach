@@ -8,9 +8,12 @@ export function ExerciseRow({ exercise, moves, onChange, onRemove }) {
       <SelectField
         label="حرکت"
         value={exercise.moveId}
-        onChange={(event) => onChange({ moveId: event.target.value })}
+        onChange={(event) => onChange({ moveId: event.target.value, name: undefined })}
         className="col-span-2 sm:col-span-1"
       >
+        {!moves.some((m) => m.id === exercise.moveId) && (
+          <option value={exercise.moveId}>{exercise.name || exercise.moveId}</option>
+        )}
         {moves.map((move) => (
           <option key={move.id} value={move.id}>
             {move.name}

@@ -15,6 +15,7 @@ export const coachNavLinks = [
   { id: 'athletes', to: '/coach/athletes', label: 'شاگردان', icon: 'users', mobile: true },
   { id: 'chat', to: '/coach/chat', label: 'چت', icon: 'chat', mobile: true }, // badge = unread
   { id: 'bookings', to: '/coach/bookings', label: 'نوبت‌ها', icon: 'calendar', mobile: true },
+  { id: 'assistant', to: '/coach/assistant', label: 'دستیار هوش مصنوعی', icon: 'sparkle' },
   { id: 'program', to: '/coach/program', label: 'برنامه تمرین', icon: 'clip' },
   { id: 'nutrition', to: '/coach/nutrition', label: 'برنامه غذایی', icon: 'leaf' },
   { id: 'studio', to: '/coach/studio', label: 'استودیو سه‌بعدی', icon: 'cube' },

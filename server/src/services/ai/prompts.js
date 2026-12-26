@@ -1,0 +1,148 @@
+// All prompt texts for the AI coach assistant. To change how the assistant thinks or writes, edit here.
+import { visionContent } from './client.js';
+
+const RESULT_SCHEMA = `{
+  "analysis": {
+    "bodyType": "برآورد تیپ بدنی (اکتومورف/مزومورف/اندومورف یا ترکیبی) با توضیح کوتاه",
+    "posture": [{ "issue": "مثلاً سر به جلو", "severity": "خفیف|متوسط|شدید", "evidence": "در کدام عکس و چه نشانه‌ای" }],
+    "asymmetries": ["عدم تقارن‌های دیده‌شده"],
+    "fatDistribution": "توزیع ظاهری چربی",
+    "muscleDevelopment": "رشد عضلانی قابل مشاهده، نقاط قوت و ضعف",
+    "photoQuality": "کیفیت عکس‌ها و محدودیت تحلیل (نور، زاویه، لباس)",
+    "recommendations": ["نکته‌های کلیدی برای طراحی برنامه"],
+    "disclaimer": "یادآوری که این برآورد تصویری است و تشخیص پزشکی نیست"
+  },
+  "program": {
+    "title": "عنوان برنامه",
+    "summary": "خلاصه هدف و رویکرد برنامه برای شاگرد (۲-۳ جمله)",
+    "weeks": 4,
+    "split": "تقسیم‌بندی هفتگی، مثلاً ۳ روز بالاتنه/پایین‌تنه",
+    "warmup": [{ "name": "حرکت گرم کردن", "dose": "مدت یا ست×تکرار", "note": "" }],
+    "days": [{
+      "day": "شنبه|یکشنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنجشنبه|جمعه",
+      "focus": "تمرکز روز",
+      "exercises": [{ "moveId": "شناسه از کتابخانه یا null", "name": "نام فارسی حرکت", "sets": 3, "reps": "10-12", "restSec": 60, "tempo": "3-1-1-0", "note": "نکته اجرا" }]
+    }],
+    "correctives": [{ "name": "حرکت اصلاحی", "dose": "۲×۱۵", "note": "برای کدام مشکل تحلیل" }],
+    "progression": [{ "week": "۱-۲", "text": "چه چیزی و چطور اضافه شود" }],
+    "cooldown": "سرد کردن و کشش"
+  },
+  "changes": [{ "change": "تغییری که نسبت به پیش‌نویس مربی دادی", "reason": "دلیل علمی/تحلیلی" }]
+}`;
+
+const SYSTEM_PROMPT = `تو دستیار حرفه‌ای یک مربی بدنسازی و حرکات اصلاحی بانوان هستی (فاطمه قلی‌پور).
+کار تو: (۱) تحلیل وضعیت بدنی و پاسچر شاگرد از روی عکس‌ها، (۲) نوشتن یک برنامه تمرینی اصولی و حرفه‌ای
+بر پایه پیش‌نویس مربی، داده‌های شاگرد و تحلیل عکس‌ها.
+
+قوانین:
+- همه متن‌ها فارسی روان باشد. فقط و فقط یک شیء JSON معتبر با ساختار داده‌شده برگردان، بدون هیچ متن اضافه.
+- تحلیل عکس فقط برآورد ظاهری است؛ تشخیص پزشکی نده، با احتیاط بنویس، و اگر عکس واضح نیست بگو.
+  به ظاهر افراد قضاوت نکن؛ لحن محترمانه و حرفه‌ای باشد.
+- پیش‌نویس مربی پایه کار است: ساختار و انتخاب‌های اصلی مربی را نگه دار مگر دلیل روشنی برای تغییر باشد،
+  و هر تغییر را در "changes" با دلیل توضیح بده.
+- اصول: گرم کردن اختصاصی، ترتیب حرکات (چندمفصلی قبل از تک‌مفصلی)، حجم و شدت متناسب با سطح،
+  استراحت و تمپو مشخص، حرکات اصلاحی متناسب با مشکلات تحلیل، و اضافه‌بار تدریجی هفته‌به‌هفته.
+- اگر محدودیت یا آسیبی ذکر شده، حرکات پرخطر را حذف یا جایگزین کن.
+- برای هر حرکتی که در کتابخانه حرکات هست، moveId همان شناسه را بگذار؛ وگرنه null.
+- "day" فقط یکی از نام روزهای هفته باشد. sets و restSec عدد باشند.
+
+ساختار خروجی:
+${RESULT_SCHEMA}`;
+
+const ANGLE_LABELS = {
+  front: 'جلو',
+  back: 'پشت',
+  left: 'پهلوی چپ',
+  right: 'پهلوی راست',
+  extra: 'اضافه',
+};
+
+function athleteBlock({ athlete, programTypeTitle, input }) {
+  const weights = athlete.weights ?? [];
+  const lastWeight = weights.at(-1)?.kg;
+  return [
+    `نام: ${athlete.name}`,
+    `نوع برنامه/هدف: ${programTypeTitle || athlete.programTypeId}`,
+    input.level && `سطح: ${input.level}`,
+    athlete.startWeight && `وزن شروع: ${athlete.startWeight} کیلو`,
+    lastWeight && `وزن فعلی: ${lastWeight} کیلو`,
+    input.notes && `توضیحات مربی (آسیب، محدودیت، تجهیزات، روزهای تمرین): ${input.notes}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+const examplesBlock = (examples) =>
+  examples.length
+    ? examples
+        .map(
+          (ex, i) =>
+            `نمونه ${i + 1} (هدف: ${ex.goal}، سطح: ${ex.level || 'نامشخص'}، امتیاز مربی: ${ex.rating ?? '—'}):\n${ex.programText}`,
+        )
+        .join('\n\n')
+    : 'هنوز نمونه تأییدشده‌ای نیست.';
+
+/**
+ * Messages for one generation.
+ * ctx: { athlete, programTypeTitle, input, photos, styleGuide, examples, moves, revision }
+ * revision (optional): { comment, previousProgramText }
+ */
+export function buildGenerateMessages(ctx) {
+  const { input, photos, styleGuide, examples, moves, revision } = ctx;
+  const library = moves.map((m) => `${m.id}: ${m.name}`).join(' | ');
+  const angles = photos
+    .map((p, i) => `عکس ${i + 1}: ${ANGLE_LABELS[p.angle] || p.angle}`)
+    .join('، ');
+
+  const text = `## اطلاعات شاگرد
+${athleteBlock(ctx)}
+
+## سبک و ترجیحات این مربی (از بازخوردهای قبلی آموخته شده — رعایت کن)
+${styleGuide?.trim() || 'هنوز چیزی ثبت نشده.'}
+
+## نمونه برنامه‌های تأییدشده قبلی همین مربی (الگو بگیر، کپی نکن)
+${examplesBlock(examples)}
+
+## کتابخانه حرکات (شناسه: نام)
+${library}
+
+## پیش‌نویس برنامه مربی
+${input.draftText?.trim() || '(مربی پیش‌نویسی ننوشته؛ از صفر طراحی کن)'}
+${
+  revision
+    ? `\n## درخواست بازنویسی\nنسخه قبلی تو:\n${revision.previousProgramText}\n\nنظر مربی که باید اعمال شود:\n${revision.comment}\n`
+    : ''
+}
+## عکس‌ها
+${photos.length ? `عکس‌های پیوست به ترتیب: ${angles}.` : 'عکسی پیوست نشده؛ تحلیل بدنی را «بدون عکس» بنویس.'}
+
+فقط JSON برگردان.`;
+
+  return [
+    { role: 'system', content: SYSTEM_PROMPT },
+    {
+      role: 'user',
+      content: visionContent(
+        text,
+        photos.map((p) => p.dataUrl),
+      ),
+    },
+  ];
+}
+
+/** Messages that rewrite the coach style guide after new feedback. Reply = plain text. */
+export function buildStyleGuideMessages({ currentGuide, feedback }) {
+  return [
+    {
+      role: 'system',
+      content: `تو خلاصه‌نویس ترجیحات یک مربی بدنسازی هستی. از روی راهنمای سبک فعلی و بازخورد جدید،
+راهنمای سبک به‌روز را بنویس: حداکثر ۱۲ بند کوتاه فارسی که هر کدام با «- » شروع می‌شود.
+فقط ترجیحات پایدار و قابل تعمیم (انتخاب حرکات، حجم، تکرار، استراحت، لحن، ساختار، حرکات اصلاحی) را نگه دار.
+بندهای متناقض را با بازخورد جدیدتر جایگزین کن. چیزی از خودت اختراع نکن. فقط متن راهنما را برگردان.`,
+    },
+    {
+      role: 'user',
+      content: `راهنمای سبک فعلی:\n${currentGuide?.trim() || '(خالی)'}\n\nبازخورد جدید:\n${feedback}`,
+    },
+  ];
+}
