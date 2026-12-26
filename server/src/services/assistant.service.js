@@ -96,9 +96,9 @@ async function generate(request, revision) {
     },
   };
 
-  // Same rule for first generation and revisions: any photo or readable lab file → vision model.
-  const hasAttachments =
-    ctx.photos.length > 0 || ctx.tests.some((t) => t.kind === 'image' || t.text);
+  // Same rule for first generation and revisions: only images (body photos, lab photos) need the
+  // vision model; PDF lab text is plain text, so the cheaper text model reads it.
+  const hasAttachments = ctx.photos.length > 0 || ctx.tests.some((t) => t.kind === 'image');
   const model = pickModel(hasAttachments);
 
   const startedAt = Date.now();

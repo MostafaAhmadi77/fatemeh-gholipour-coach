@@ -34,8 +34,7 @@ export function NewRequestForm({ athleteId, onCreated }) {
   const [error, setError] = useState('');
 
   async function generate() {
-    if (!photos.length && !draft.draftText.trim())
-      return toast('حداقل یک عکس یا پیش‌نویس برنامه لازم است');
+    // Photos and draft are both optional: with neither, the assistant designs from the athlete info alone.
     setError('');
     try {
       const request = await create.mutateAsync({
