@@ -15,7 +15,9 @@ export const MAX_TESTS = 6;
 
 export function HealthInput({ athleteId, value, onChange }) {
   const { data: athlete } = useAthlete(athleteId);
-  const { data: tests = [] } = useMedicalTests(athleteId);
+  // Text-only assistant: only PDF tests (extracted text) can be sent; photo tests stay on the athlete page.
+  const { data: allTests = [] } = useMedicalTests(athleteId);
+  const tests = allTests.filter((t) => t.kind === 'pdf');
   const set = (patch) => onChange({ ...value, ...patch });
 
   // Prefill once the profile has loaded (only fields the coach hasn't typed yet).
@@ -63,7 +65,7 @@ export function HealthInput({ athleteId, value, onChange }) {
           <div className="flex flex-wrap gap-2">
             {tests.map((t) => (
               <Chip key={t.id} on={value.testIds.includes(t.id)} onClick={() => toggle(t.id)}>
-                {t.kind === 'pdf' ? '📄' : '🖼️'} {t.title} · {shortDate(t.date)}
+                📄 {t.title} · {shortDate(t.date)}
               </Chip>
             ))}
           </div>

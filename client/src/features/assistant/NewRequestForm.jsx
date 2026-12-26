@@ -1,4 +1,4 @@
-// Steps 2–6 of a new request: angle photos, height/weight + medical tests, structured athlete info,
+// Steps 2–5 of a new request (no photos; text only): height/weight + medical tests, structured athlete info,
 // coach draft, generate. A failed generation (e.g. AI credit used up) stays visible above the button.
 import { useState } from 'react';
 import { parseNumber } from '@/utils/digits';
@@ -9,7 +9,6 @@ import { AthleteInfoInput } from './AthleteInfoInput';
 import { DraftInput } from './DraftInput';
 import { GeneratingCard } from './GeneratingCard';
 import { HealthInput } from './HealthInput';
-import { PhotoUploader } from './PhotoUploader';
 import { emptyProfile } from './profileFields';
 
 const Step = ({ number, title, hint, children }) => (
@@ -27,19 +26,18 @@ const Step = ({ number, title, hint, children }) => (
 export function NewRequestForm({ athleteId, onCreated }) {
   const toast = useToast();
   const { create } = useAssistantActions(athleteId);
-  const [photos, setPhotos] = useState([]);
   const [draft, setDraft] = useState({ draftText: '' });
   const [info, setInfo] = useState(() => ({ profile: emptyProfile(), notes: '' }));
   const [health, setHealth] = useState({ height: '', weight: '', testIds: [] });
   const [error, setError] = useState('');
 
   async function generate() {
-    // Photos and draft are both optional: with neither, the assistant designs from the athlete info alone.
+    // Draft is optional: with neither, the assistant designs from the athlete info alone.
     setError('');
     try {
       const request = await create.mutateAsync({
         athleteId,
-        photos,
+        photos: [],
         draftText: draft.draftText,
         level: info.profile.level,
         notes: info.notes,
@@ -61,27 +59,20 @@ export function NewRequestForm({ athleteId, onCreated }) {
     <div className="flex flex-col gap-4">
       <Step
         number="۲"
-        title="عکس‌های شاگرد"
-        hint="از جلو، پشت و دو پهلو؛ ایستاده، نور یکنواخت، لباس ورزشی جذب، فاصله ۲ تا ۳ متر. ۱ تا ۶ عکس. عکس‌ها قبل از ارسال کوچک می‌شوند."
-      >
-        <PhotoUploader photos={photos} onChange={setPhotos} />
-      </Step>
-      <Step
-        number="۳"
         title="قد، وزن و آزمایش‌ها"
         hint="از پروفایل شاگرد پر شده؛ تغییرش در پروفایل هم ذخیره می‌شود. دستیار BMI و نتایج آزمایش‌ها را در تمرین و تغذیه لحاظ می‌کند (بدون تشخیص پزشکی)."
       >
         <HealthInput athleteId={athleteId} value={health} onChange={setHealth} />
       </Step>
       <Step
-        number="۴"
+        number="۳"
         title="اطلاعات شاگرد"
         hint="هرچه کامل‌تر، نیازسنجی و برنامه دستیار دقیق‌تر. در پروفایل شاگرد ذخیره می‌شود و دفعه بعد پر است."
       >
         <AthleteInfoInput athleteId={athleteId} value={info} onChange={setInfo} />
       </Step>
       <Step
-        number="۵"
+        number="۴"
         title="پیش‌نویس برنامه شما"
         hint="هر روز در یک خط: نام روز، سپس حرکات با ست×تکرار. دستیار برنامه خودش را می‌نویسد و تفاوت‌ها را با دلیل نشان می‌دهد."
       >
