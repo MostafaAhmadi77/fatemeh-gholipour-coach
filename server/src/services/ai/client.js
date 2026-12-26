@@ -1,5 +1,5 @@
 // Provider-agnostic client for any OpenAI-compatible /chat/completions API (AvalAI, GapGPT, OpenAI…).
-// Configured only by env (AI_BASE_URL, AI_API_KEY, AI_MODEL). No key = demo mode (see demo.js).
+// Configured only by env (AI_BASE_URL, AI_API_KEY, AI_MODEL, AI_VISION_MODEL). No key = demo mode (see demo.js).
 import { env } from '../../config/env.js';
 import { HttpError } from '../../utils/HttpError.js';
 
@@ -8,7 +8,12 @@ export const isAiConfigured = () => Boolean(env.ai.apiKey);
 export const aiInfo = () => ({
   mode: isAiConfigured() ? 'ai' : 'demo',
   model: isAiConfigured() ? env.ai.model : null,
+  visionModel: isAiConfigured() ? env.ai.visionModel : null,
 });
+
+/** Model routing: attachments (photos, lab images, lab PDF text) → vision model, else AI_MODEL. */
+export const pickModel = (hasAttachments) =>
+  isAiConfigured() ? (hasAttachments ? env.ai.visionModel : env.ai.model) : null;
 
 /** User message content with text + images (images are data URLs: "data:image/jpeg;base64,..."). */
 export function visionContent(text, imageDataUrls = []) {
@@ -71,8 +76,11 @@ export function parseJsonReply(text) {
  * Sends messages and returns the parsed JSON object.
  * Asks for response_format=json_object; if the gateway rejects that option, retries once without it.
  */
-export async function chatJson(messages, { temperature = 0.4, maxTokens = 6000 } = {}) {
-  const body = { model: env.ai.model, messages, temperature, max_tokens: maxTokens };
+export async function chatJson(
+  messages,
+  { model = env.ai.model, temperature = 0.4, maxTokens = 6000 } = {},
+) {
+  const body = { model, messages, temperature, max_tokens: maxTokens };
   let text;
   try {
     text = await post({ ...body, response_format: { type: 'json_object' } });

@@ -1,14 +1,19 @@
-// Result of one assistant request: analysis, editable program, changes, and the review actions.
+// Result of one assistant request: analysis, health notes, editable program, nutrition, changes,
+// the «دانلود PDF» button (opens the printable page) and the review actions.
 import { useState } from 'react';
-import { Badge, Card } from '@/components/ui';
+import { useNavigate } from 'react-router-dom';
+import { Badge, Button, Card, Icon } from '@/components/ui';
 import { useToast } from '@/context/ToastContext';
 import { useAssistantActions } from '@/hooks/api/useAssistant';
+import { assistantApi } from '@/services/api';
 import { toPersianDigits } from '@/utils/digits';
 import { AiProgramEditor } from './AiProgramEditor';
 import { AnalysisCard } from './AnalysisCard';
 import { ChangesCard } from './ChangesCard';
 import { DemoBadge } from './DemoBadge';
 import { GeneratingCard } from './GeneratingCard';
+import { HealthNotesCard } from './HealthNotesCard';
+import { NutritionCard } from './NutritionCard';
 import { STATUS_LABELS } from './RequestHistory';
 import { ReviewActions } from './ReviewActions';
 
@@ -18,7 +23,10 @@ export function ResultView({ request, athleteName }) {
   const toast = useToast();
   const actions = useAssistantActions(request.athleteId);
   const latest = request.versions.at(-1);
-  const [program, setProgram] = useState(() => copy(request.finalProgram ?? latest.program));
+  const [program, setProgram] = useState(() =>
+    copy(request.finalProgram ?? request.editedProgram ?? latest.program),
+  );
+  const navigate = useNavigate();
   const busy = Object.values(actions).some((m) => m.isPending);
   const status = STATUS_LABELS[request.status] ?? STATUS_LABELS.generated;
 
@@ -31,6 +39,16 @@ export function ResultView({ request, athleteName }) {
     }
   };
 
+  /** The PDF shows the coach's current edits, so they are saved (not sent) first. */
+  async function openPdf() {
+    try {
+      if (request.status !== 'approved') await assistantApi.saveProgram(request.id, program);
+    } catch (error) {
+      toast(error.message);
+    }
+    navigate(`/coach/assistant/${request.id}/print`);
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <Card className="flex flex-wrap items-center gap-2">
@@ -39,6 +57,9 @@ export function ResultView({ request, athleteName }) {
         </b>
         <Badge tone={status.tone}>{status.text}</Badge>
         <DemoBadge mode={latest.mode} model={latest.model} />
+        <Button size="sm" variant="ghost" onClick={openPdf}>
+          <Icon name="download" className="h-4 w-4" /> دانلود PDF
+        </Button>
         {latest.examplesUsed > 0 && (
           <Badge tone="mute">{toPersianDigits(latest.examplesUsed)} نمونه قبلی به‌عنوان الگو</Badge>
         )}
@@ -54,8 +75,10 @@ export function ResultView({ request, athleteName }) {
       ) : (
         <>
           <AnalysisCard analysis={latest.analysis} />
+          <HealthNotesCard health={latest.health} />
           <ChangesCard changes={latest.changes} />
           <AiProgramEditor program={program} onChange={setProgram} />
+          <NutritionCard nutrition={latest.nutrition} />
         </>
       )}
 

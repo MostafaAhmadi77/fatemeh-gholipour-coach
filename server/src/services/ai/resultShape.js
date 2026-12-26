@@ -1,4 +1,4 @@
-// Defensive normalizing of the assistant result ({ analysis, program, changes }), whatever the model
+// Defensive normalizing of the assistant result ({ analysis, program, nutrition, health, changes }), whatever the model
 // returned, plus conversion of an assistant program into the regular athlete program model.
 import { WEEK_DAYS } from '../../utils/weekDays.js';
 
@@ -106,12 +106,60 @@ export function normalizeAnalysis(raw) {
   };
 }
 
+const strList = (value) =>
+  list(value)
+    .map((v) => str(v?.text || v))
+    .filter(Boolean);
+
+/** Nutrition block, or null when the model returned nothing usable. */
+export function normalizeNutrition(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const nutrition = {
+    summary: str(raw.summary),
+    calories: int(raw.calories, null, 800, 5000),
+    protein: int(raw.protein, null, 20, 400),
+    carbs: int(raw.carbs, null, 20, 800),
+    fat: int(raw.fat, null, 10, 300),
+    meals: list(raw.meals)
+      .map((m) => ({
+        name: str(m?.name || m?.title, 'وعده'),
+        time: str(m?.time),
+        items: Array.isArray(m?.items)
+          ? strList(m.items)
+          : strList(String(m?.items ?? '').split(/[،,\n]/)),
+      }))
+      .filter((m) => m.items.length),
+    hydration: str(raw.hydration),
+    tips: strList(raw.tips),
+  };
+  return nutrition.calories || nutrition.meals.length ? nutrition : null;
+}
+
+const LAB_STATUSES = ['پایین', 'نرمال', 'بالا', 'نامشخص'];
+
+export function normalizeHealth(raw) {
+  return {
+    labFindings: list(raw?.labFindings)
+      .map((f) => ({
+        marker: str(f?.marker || f?.name),
+        value: str(f?.value),
+        status: LAB_STATUSES.includes(str(f?.status)) ? str(f.status) : 'نامشخص',
+        note: str(f?.note),
+      }))
+      .filter((f) => f.marker),
+    considerations: strList(raw?.considerations),
+    doctorNote: str(raw?.doctorNote),
+  };
+}
+
 export function normalizeResult(raw, moves) {
   const program = normalizeProgram(raw?.program ?? raw, moves);
   if (!program.days.length) throw new Error('برنامه بدون روز تمرینی برگشت');
   return {
     analysis: normalizeAnalysis(raw?.analysis),
     program,
+    nutrition: normalizeNutrition(raw?.nutrition),
+    health: normalizeHealth(raw?.health),
     changes: list(raw?.changes)
       .map((c) => ({ change: str(c?.change || c), reason: str(c?.reason) }))
       .filter((c) => c.change),

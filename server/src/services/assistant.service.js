@@ -2,11 +2,13 @@
 // coach edits → approve (sent as the athlete's program) / revise / reject, with rating + feedback memory.
 import { getDb, updateDb } from '../data/store.js';
 import { createId } from '../utils/createId.js';
+import { computeBmi, currentWeight } from '../utils/bmi.js';
 import { badRequest, notFound } from '../utils/HttpError.js';
-import { getAthlete } from './athletes.service.js';
+import { getAthlete, updateAthlete } from './athletes.service.js';
+import { testsByIds } from './medicalTests.service.js';
 import { listMoves } from './moves.service.js';
 import { getProgram, sendProgram } from './programs.service.js';
-import { aiInfo, chatJson, isAiConfigured } from './ai/client.js';
+import { aiInfo, chatJson, isAiConfigured, pickModel } from './ai/client.js';
 import { demoResult } from './ai/demo.js';
 import {
   assistantDb,
@@ -40,9 +42,11 @@ const toSummary = (r) => ({
   createdAt: r.createdAt,
   updatedAt: r.updatedAt,
   photoCount: r.input.photos.length,
+  testCount: r.input.medicalTestIds?.length ?? 0,
   title: (r.finalProgram ?? r.versions.at(-1)?.program)?.title ?? '',
   versions: r.versions.length,
   mode: r.versions.at(-1)?.mode,
+  model: r.versions.at(-1)?.model ?? null,
   rating: r.rating ?? null,
 });
 
@@ -57,6 +61,13 @@ export function listRequests(athleteId) {
 
 export const getRequest = (id) => findRequest(getDb(), id);
 
+/** Height/weight of the request (falls back to the athlete profile) + BMI. */
+export function bodyOf(request, athlete = getAthlete(request.athleteId)) {
+  const heightCm = request.input.heightCm || athlete.heightCm || null;
+  const weightKg = request.input.weightKg || currentWeight(athlete);
+  return { heightCm, weightKg, bmi: computeBmi(heightCm, weightKg) };
+}
+
 /** Runs the model (or demo) for a request. revision = { comment } when the coach asked for a rewrite. */
 async function generate(request, revision) {
   const athlete = getAthlete(request.athleteId);
@@ -66,7 +77,9 @@ async function generate(request, revision) {
     athlete,
     programTypeTitle: programTypeTitle(athlete.programTypeId),
     input: request.input,
+    body: bodyOf(request, athlete),
     photos: request.input.photos,
+    tests: testsByIds(request.athleteId, request.input.medicalTestIds),
     styleGuide: getStyleGuide().text,
     examples: pickExamples(request, programTypeId),
     moves,
@@ -76,8 +89,13 @@ async function generate(request, revision) {
     },
   };
 
+  // Same rule for first generation and revisions: any photo or readable lab file → vision model.
+  const hasAttachments =
+    ctx.photos.length > 0 || ctx.tests.some((t) => t.kind === 'image' || t.text);
+  const model = pickModel(hasAttachments);
+
   let raw;
-  if (isAiConfigured()) raw = await chatJson(buildGenerateMessages(ctx));
+  if (isAiConfigured()) raw = await chatJson(buildGenerateMessages(ctx), { model });
   else raw = demoResult(ctx);
 
   let result;
@@ -86,20 +104,32 @@ async function generate(request, revision) {
   } catch (error) {
     throw badRequest(`خروجی هوش مصنوعی ناقص بود (${error.message})؛ دوباره امتحان کن`);
   }
-  const { mode, model } = aiInfo();
   return {
     id: createId('v'),
     createdAt: new Date().toISOString(),
-    mode,
-    model,
+    mode: aiInfo().mode,
+    model, // the model actually called (null in demo mode)
+    modelKind: hasAttachments ? 'vision' : 'text',
     revisionComment: revision?.comment ?? '',
     examplesUsed: ctx.examples.length,
     ...result,
   };
 }
 
-export async function createRequest({ athleteId, draftText, level, notes, photos }) {
+export async function createRequest({
+  athleteId,
+  draftText,
+  level,
+  notes,
+  photos,
+  heightCm,
+  weightKg,
+  medicalTestIds,
+}) {
   getAthlete(athleteId); // 404 for unknown athletes
+  // Height/weight typed in the request form also update the athlete profile.
+  if (heightCm || weightKg) updateAthlete(athleteId, { heightCm, weightKg });
+  const tests = testsByIds(athleteId, medicalTestIds ?? []);
   const request = {
     id: createId('ai'),
     athleteId,
@@ -107,7 +137,16 @@ export async function createRequest({ athleteId, draftText, level, notes, photos
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     // NOTE: photos are kept as base64 data URLs in the JSON store (demo). Use object storage in production.
-    input: { draftText: draftText ?? '', level: level ?? '', notes: notes ?? '', photos },
+    input: {
+      draftText: draftText ?? '',
+      level: level ?? '',
+      notes: notes ?? '',
+      photos,
+      heightCm: heightCm || null,
+      weightKg: weightKg || null,
+      medicalTestIds: tests.map((t) => t.id),
+      medicalTests: tests.map(({ id, title, date, kind }) => ({ id, title, date, kind })), // labels only
+    },
     versions: [],
     finalProgram: null,
     rating: null,
@@ -128,6 +167,7 @@ export async function reviseRequest(id, comment) {
   return updateDb((db) => {
     const r = findRequest(db, id);
     r.versions.push(version);
+    delete r.editedProgram; // edits belonged to the previous version
     r.status = 'generated';
     r.updatedAt = new Date().toISOString();
     r.decisions.push({ type: 'revise', comment, at: r.updatedAt });

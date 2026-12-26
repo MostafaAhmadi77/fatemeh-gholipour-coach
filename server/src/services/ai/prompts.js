@@ -27,6 +27,19 @@ const RESULT_SCHEMA = `{
     "progression": [{ "week": "۱-۲", "text": "چه چیزی و چطور اضافه شود" }],
     "cooldown": "سرد کردن و کشش"
   },
+  "nutrition": {
+    "summary": "رویکرد تغذیه در ۱-۲ جمله",
+    "calories": 1700,
+    "protein": 110, "carbs": 180, "fat": 55,
+    "meals": [{ "name": "صبحانه", "time": "08:00", "items": ["اقلام و مقدار تقریبی"] }],
+    "hydration": "توصیه آب روزانه",
+    "tips": ["نکته‌های تغذیه‌ای (از جمله تنظیم‌ها بر اساس آزمایش‌ها)"]
+  },
+  "health": {
+    "labFindings": [{ "marker": "مثلاً فریتین", "value": "عدد و واحد از برگه", "status": "پایین|نرمال|بالا|نامشخص", "note": "تأثیر احتمالی بر تمرین/تغذیه" }],
+    "considerations": ["ملاحظات پزشکی/ایمنی برای تمرین و تغذیه"],
+    "doctorNote": "اگر مقداری غیرعادی است: توصیه مشورت با پزشک؛ وگرنه خالی"
+  },
   "changes": [{ "change": "تغییری که نسبت به پیش‌نویس مربی دادی", "reason": "دلیل علمی/تحلیلی" }]
 }`;
 
@@ -45,6 +58,14 @@ const SYSTEM_PROMPT = `تو دستیار حرفه‌ای یک مربی بدنس�
 - اگر محدودیت یا آسیبی ذکر شده، حرکات پرخطر را حذف یا جایگزین کن.
 - برای هر حرکتی که در کتابخانه حرکات هست، moveId همان شناسه را بگذار؛ وگرنه null.
 - "day" فقط یکی از نام روزهای هفته باشد. sets و restSec عدد باشند.
+- قد، وزن و BMI را در طراحی حجم تمرین، کاردیو و کالری روزانه در نظر بگیر (کالری و ماکروها عدد باشند؛
+  پروتئین/کربوهیدرات/چربی به گرم). وعده‌ها ساده، ایرانی و در دسترس باشند.
+- اگر برگه آزمایش (عکس یا متن) پیوست شده: مقادیر مهم را در "health.labFindings" بخوان و فقط آنچه روی
+  برگه هست بنویس (چیزی حدس نزن). به‌ویژه آهن/فریتین، هموگلوبین، ویتامین D، B12، تیروئید (TSH)، قند و چربی خون.
+  مقدار پایین یا بالا را علامت بزن و تغذیه و شدت تمرین را محتاطانه تنظیم کن (مثلاً منابع آهن و ویتامین C
+  برای آهن پایین، آفتاب و منابع ویتامین D). هرگز تشخیص بیماری نده و دارو یا مکمل با دوز تجویز نکن.
+  اگر مقداری غیرعادی است، در "health.doctorNote" بنویس که قبل از شروع یا افزایش شدت با پزشک مشورت کند.
+- اگر آزمایشی پیوست نشده، labFindings خالی و doctorNote خالی باشد مگر BMI یا توضیحات مربی آن را لازم کند.
 
 ساختار خروجی:
 ${RESULT_SCHEMA}`;
@@ -57,18 +78,33 @@ const ANGLE_LABELS = {
   extra: 'اضافه',
 };
 
-function athleteBlock({ athlete, programTypeTitle, input }) {
-  const weights = athlete.weights ?? [];
-  const lastWeight = weights.at(-1)?.kg;
+function athleteBlock({ athlete, programTypeTitle, input, body }) {
   return [
     `نام: ${athlete.name}`,
     `نوع برنامه/هدف: ${programTypeTitle || athlete.programTypeId}`,
     input.level && `سطح: ${input.level}`,
+    body.heightCm && `قد: ${body.heightCm} سانتی‌متر`,
     athlete.startWeight && `وزن شروع: ${athlete.startWeight} کیلو`,
-    lastWeight && `وزن فعلی: ${lastWeight} کیلو`,
+    body.weightKg && `وزن فعلی: ${body.weightKg} کیلو`,
+    body.bmi && `BMI: ${body.bmi.value} (${body.bmi.label})`,
     input.notes && `توضیحات مربی (آسیب، محدودیت، تجهیزات، روزهای تمرین): ${input.notes}`,
   ]
     .filter(Boolean)
+    .join('\n');
+}
+
+/** Lab tests: PDF text inline; images are attached after the body photos. */
+function testsBlock(tests, firstImageNumber) {
+  if (!tests.length) return 'آزمایشی پیوست نشده.';
+  let imageNumber = firstImageNumber;
+  return tests
+    .map((t) => {
+      const head = `- «${t.title}» (تاریخ ${t.date})`;
+      if (t.kind === 'image') return `${head}: عکس برگه آزمایش = تصویر ${imageNumber++}`;
+      return t.text
+        ? `${head}، متن استخراج‌شده از PDF:\n${t.text.slice(0, 3500)}`
+        : `${head}: PDF بدون متن قابل خواندن (اسکن)؛ مقداری از آن ننویس.`;
+    })
     .join('\n');
 }
 
@@ -88,7 +124,7 @@ const examplesBlock = (examples) =>
  * revision (optional): { comment, previousProgramText }
  */
 export function buildGenerateMessages(ctx) {
-  const { input, photos, styleGuide, examples, moves, revision } = ctx;
+  const { input, photos, tests = [], styleGuide, examples, moves, revision } = ctx;
   const library = moves.map((m) => `${m.id}: ${m.name}`).join(' | ');
   const angles = photos
     .map((p, i) => `عکس ${i + 1}: ${ANGLE_LABELS[p.angle] || p.angle}`)
@@ -113,8 +149,11 @@ ${
     ? `\n## درخواست بازنویسی\nنسخه قبلی تو:\n${revision.previousProgramText}\n\nنظر مربی که باید اعمال شود:\n${revision.comment}\n`
     : ''
 }
+## آزمایش‌های پزشکی شاگرد (مربی برای این برنامه انتخاب کرده)
+${testsBlock(tests, photos.length + 1)}
+
 ## عکس‌ها
-${photos.length ? `عکس‌های پیوست به ترتیب: ${angles}.` : 'عکسی پیوست نشده. هیچ برآورد بدنی حدسی نزن: bodyType، fatDistribution و muscleDevelopment را «بدون عکس قابل تحلیل نیست» بنویس، posture و asymmetries را خالی بگذار و برنامه را فقط بر پایه پیش‌نویس مربی و داده‌های شاگرد بنویس.'}
+${photos.length ? `عکس‌های بدن (تصاویر ۱ تا ${photos.length}) به ترتیب: ${angles}.` : 'عکسی پیوست نشده. هیچ برآورد بدنی حدسی نزن: bodyType، fatDistribution و muscleDevelopment را «بدون عکس قابل تحلیل نیست» بنویس، posture و asymmetries را خالی بگذار و برنامه را فقط بر پایه پیش‌نویس مربی و داده‌های شاگرد بنویس.'}
 
 فقط JSON برگردان.`;
 
@@ -122,10 +161,10 @@ ${photos.length ? `عکس‌های پیوست به ترتیب: ${angles}.` : 'ع
     { role: 'system', content: SYSTEM_PROMPT },
     {
       role: 'user',
-      content: visionContent(
-        text,
-        photos.map((p) => p.dataUrl),
-      ),
+      content: visionContent(text, [
+        ...photos.map((p) => p.dataUrl),
+        ...tests.filter((t) => t.kind === 'image').map((t) => t.dataUrl),
+      ]),
     },
   ];
 }

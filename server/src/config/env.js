@@ -24,7 +24,9 @@ export const env = {
   ai: {
     baseUrl: (process.env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, ''),
     apiKey: process.env.AI_API_KEY || '',
-    model: process.env.AI_MODEL || 'gpt-4o-mini',
+    model: process.env.AI_MODEL || 'gpt-4o-mini', // text-only requests
+    // Requests with body photos or lab files (images / PDF text) use this stronger vision model.
+    visionModel: process.env.AI_VISION_MODEL || 'gpt-4o',
     timeoutMs: Number(process.env.AI_TIMEOUT_MS) || 55_000,
   },
 };

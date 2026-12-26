@@ -8,6 +8,8 @@ export const assistantApi = {
   currentProgram: (athleteId) => http.get(`/assistant/current-program/${athleteId}`),
   create: (body) => http.post('/assistant/requests', body),
   revise: (id, comment) => http.post(`/assistant/requests/${id}/revise`, { comment }),
+  /** Saves the coach's edits without sending (used before opening the PDF). */
+  saveProgram: (id, program) => http.put(`/assistant/requests/${id}/program`, { program }),
   approve: (id, body) => http.post(`/assistant/requests/${id}/approve`, body),
   reject: (id, comment) => http.post(`/assistant/requests/${id}/reject`, { comment }),
   rate: (id, body) => http.post(`/assistant/requests/${id}/rate`, body),

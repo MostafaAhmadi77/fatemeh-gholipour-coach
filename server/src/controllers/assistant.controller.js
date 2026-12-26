@@ -6,16 +6,29 @@ export const status = (_req, res) => res.json(assistant.status());
 
 export const list = (req, res) => res.json(assistant.listRequests(req.query.athleteId));
 
-export const getOne = (req, res) => res.json(assistant.getRequest(req.params.id));
+/** One request + its body data (height, weight, BMI) for the result view and the PDF. */
+export function getOne(req, res) {
+  const request = assistant.getRequest(req.params.id);
+  res.json({ ...request, body: assistant.bodyOf(request) });
+}
 
 export const currentProgram = (req, res) =>
   res.json({ text: assistant.currentProgramText(req.params.athleteId) });
 
 export async function create(req, res) {
-  const { athleteId, draftText, level, notes, photos = [] } = req.body;
-  res
-    .status(201)
-    .json(await assistant.createRequest({ athleteId, draftText, level, notes, photos }));
+  const { athleteId, draftText, level, notes, photos = [], heightCm, weightKg } = req.body;
+  res.status(201).json(
+    await assistant.createRequest({
+      athleteId,
+      draftText,
+      level,
+      notes,
+      photos,
+      heightCm: Number(heightCm) || null,
+      weightKg: Number(weightKg) || null,
+      medicalTestIds: req.body.medicalTestIds ?? [],
+    }),
+  );
 }
 
 export async function revise(req, res) {

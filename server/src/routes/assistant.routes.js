@@ -11,8 +11,21 @@ const safe = (handler) => (req, res, next) => Promise.resolve(handler(req, res, 
 const MAX_PHOTO_CHARS = 1_600_000; // ~1.2 MB image as base64 (client sends ≤1024px jpeg/webp)
 const IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
-function checkCreate({ athleteId, photos = [], draftText = '' }) {
+function checkCreate({
+  athleteId,
+  photos = [],
+  draftText = '',
+  heightCm,
+  weightKg,
+  medicalTestIds,
+}) {
   if (!athleteId) return 'شاگرد را انتخاب کن';
+  if (heightCm && !(Number(heightCm) >= 100 && Number(heightCm) <= 230))
+    return 'قد را بین ۱۰۰ تا ۲۳۰ سانتی‌متر وارد کن';
+  if (weightKg && !(Number(weightKg) > 20 && Number(weightKg) < 300))
+    return 'وزن را بین ۲۰ تا ۳۰۰ کیلو وارد کن';
+  if (medicalTestIds != null && (!Array.isArray(medicalTestIds) || medicalTestIds.length > 6))
+    return 'حداکثر ۶ آزمایش قابل ارسال است';
   if (!Array.isArray(photos) || photos.length > MAX_PHOTOS) return `حداکثر ${MAX_PHOTOS} عکس`;
   for (const photo of photos) {
     if (!ANGLES.includes(photo?.angle)) return 'زاویه عکس نامعتبر است';

@@ -1,5 +1,6 @@
 // DEMO MODE (no AI_API_KEY): a realistic, deterministic Persian analysis + program built from the
 // coach draft and the athlete goal. Nothing is sent anywhere. To change the canned output, edit here.
+import { demoHealth, demoNutrition } from './demoNutrition.js';
 import { parseDraftText } from './programText.js';
 
 // Default training days per goal when the coach draft has nothing parseable.
@@ -178,7 +179,15 @@ function adjustForComment(days, comment) {
 }
 
 /** Same output shape as the real AI (see prompts.js RESULT_SCHEMA). */
-export function demoResult({ athlete, programTypeTitle, input, photos, revision }) {
+export function demoResult({
+  athlete,
+  programTypeTitle,
+  input,
+  photos,
+  tests = [],
+  body,
+  revision,
+}) {
   const { analysis, posture } = demoAnalysis(athlete.id, photos);
   const drafted = parseDraftText(input.draftText);
   const usedDraft = drafted.length > 0;
@@ -249,6 +258,8 @@ export function demoResult({ athlete, programTypeTitle, input, photos, revision 
       ],
       cooldown: 'کشش همسترینگ، فلکسور ران و سینه؛ هر کدام ۳۰ ثانیه.',
     },
+    nutrition: demoNutrition({ body, goalId: athlete.programTypeId }),
+    health: demoHealth({ body, tests }),
     changes,
   };
 }
