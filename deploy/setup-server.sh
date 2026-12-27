@@ -9,7 +9,7 @@ APP=/opt/gym
 
 apt update
 apt install -y nginx git curl rsync certbot python3-certbot-nginx nodejs npm
-npm install -g pm2
+npm install -g n pm2 && n 22 && hash -r   # Node 22 (Vite 7 needs >=20.19)
 mkdir -p $APP /var/www/gym /root/.ssh
 
 # Read-only deploy key so the server can pull the private repo
@@ -24,7 +24,7 @@ chmod 600 /root/.ssh/config
 # Deploy script: pull new commits, build, publish (run by cron every minute)
 cat > $APP/deploy.sh <<EOF
 #!/usr/bin/env bash
-export PATH=/usr/local/bin:/usr/bin:/bin HOME=/root
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/root
 exec 9>/tmp/gym-deploy.lock; flock -n 9 || exit 0
 SRC=$APP/src; LOG=$APP/deploy.log; FORCE=
 if [ ! -d \$SRC/.git ]; then git clone -q $REPO \$SRC >>\$LOG 2>&1 || exit 1; FORCE=1; fi
