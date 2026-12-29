@@ -4,16 +4,16 @@
    letter joining in html2canvas). To restyle the PDF, edit this file. */
 
 .pdf-doc {
-  --pdf-ink: #0a2328;
-  --pdf-teal: #0f544f;
-  --pdf-emerald: #2b8460;
-  --pdf-sage: #8cbb95;
-  --pdf-sage-soft: #b9d8bf;
-  --pdf-tint: #eef5f0;
-  --pdf-tint-2: #f6faf7;
-  --pdf-line: #dbe7df;
-  --pdf-text: #1c2f33;
-  --pdf-mute: #5f7479;
+  --pdf-ink: #1F1F1F;
+  --pdf-teal: #264A31;
+  --pdf-emerald: #6B854A;
+  --pdf-sage: #F27D16;
+  --pdf-sage-soft: #F8B57A;
+  --pdf-tint: #F1F4EC;
+  --pdf-tint-2: #F8F9F5;
+  --pdf-line: #DDE5D3;
+  --pdf-text: #2A2A2A;
+  --pdf-mute: #6E6E66;
   width: 794px; /* A4 at 96 dpi */
   margin: 0 auto;
   padding: 0 34px 8px;
@@ -53,7 +53,7 @@
   border-radius: 26px;
   padding: 26px 30px 24px;
   color: #fff;
-  background: linear-gradient(135deg, #0a2328 0%, #0f3f40 55%, #0f544f 100%);
+  background: linear-gradient(135deg, #1F1F1F 0%, #1E3B27 55%, #264A31 100%);
 }
 .pdf-cover-orb {
   position: absolute;
@@ -103,9 +103,9 @@
   border-radius: 999px;
   padding: 3px 12px;
   font-size: 11.5px;
-  background: rgba(140, 187, 149, 0.16);
-  border: 1px solid rgba(185, 216, 191, 0.35);
-  color: #e9f4f7;
+  background: rgba(242, 125, 22, 0.16);
+  border: 1px solid rgba(248, 181, 122, 0.35);
+  color: #F4F1EA;
 }
 .pdf-summary {
   margin: 14px 2px 0;
@@ -146,7 +146,7 @@
   display: block;
   margin-top: 6px;
   height: 1px;
-  background: linear-gradient(to left, var(--pdf-sage), rgba(140, 187, 149, 0));
+  background: linear-gradient(to left, var(--pdf-sage), rgba(242, 125, 22, 0));
 }
 .pdf-card {
   border: 1px solid var(--pdf-line);

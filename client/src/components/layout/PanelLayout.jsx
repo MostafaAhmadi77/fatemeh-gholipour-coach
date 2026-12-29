@@ -12,7 +12,7 @@ export function PanelLayout({ items, subtitle, home }) {
   const { signOut } = useAuth();
 
   return (
-    <div className="bg-ink min-h-screen bg-[radial-gradient(ellipse_at_80%_-10%,rgba(140,187,149,.09),transparent_50%)]">
+    <div className="bg-ink min-h-screen bg-[radial-gradient(ellipse_at_80%_-10%,rgba(242,125,22,.09),transparent_50%)]">
       <div className="mx-auto flex min-h-screen max-w-[1360px] gap-6 p-0 md:p-3">
         <PanelSidebar items={items} subtitle={subtitle} home={home} />
 

@@ -21,7 +21,7 @@ function Gauge({ bmi }) {
       <div className="pdf-gauge-labels">
         {BMI_CATEGORIES.map((c) => (
           <div key={c.id} style={{ flexGrow: bandWidth(c), flexBasis: 0 }} dir="rtl">
-            <b style={{ color: c.id === bmi.category ? '#0a2328' : undefined }}>{c.label}</b>
+            <b style={{ color: c.id === bmi.category ? '#1F1F1F' : undefined }}>{c.label}</b>
             <br />
             {c.range}
           </div>

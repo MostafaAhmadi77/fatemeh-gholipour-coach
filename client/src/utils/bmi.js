@@ -10,9 +10,9 @@ export const BMI_CATEGORIES = [
 /** Band colors of the gauges (blue, sage, amber, coral). */
 export const BMI_COLORS = {
   under: '#7FB3D5',
-  normal: '#8CBB95',
+  normal: '#F27D16',
   over: '#E9C46A',
-  obese: '#E8877A',
+  obese: '#E5574F',
 };
 
 /** Range shown on gauges. */

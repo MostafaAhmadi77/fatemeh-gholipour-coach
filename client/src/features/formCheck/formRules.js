@@ -55,7 +55,7 @@ export const CUES = {
 
 /** Color of a 0–100 score: sage / amber / red. */
 export const scoreColor = (score) =>
-  score >= 80 ? '#8CBB95' : score >= 55 ? '#FFC94D' : '#FF8A7A';
+  score >= 80 ? '#F27D16' : score >= 55 ? '#FFC94D' : '#FF8A7A';
 
 /** Angle at b (degrees) formed by a-b-c. */
 function angleAt(a, b, c) {
