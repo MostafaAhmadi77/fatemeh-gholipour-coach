@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // THE COLOR PALETTE — single source of truth for the whole app.
-// One dark charcoal theme with lava-orange + jungle-green accents (public site, login pages, both dashboards).
+// One dark teal theme everywhere (public site, login pages, both dashboards).
 //
 // • Tailwind reads it in tailwind.config.js  → classes like bg-ink, bg-surface-card,
 //   text-mute, bg-sage, bg-emerald, border-line …
@@ -12,26 +12,26 @@
 
 export const palette = {
   // backgrounds
-  ink: '#1F1F1F', // page background (charcoal, "Gorilla Fur" family)
-  inkDeep: '#171717', // darkest band / footer
-  surface: '#292929', // sidebars, sticky headers
-  card: '#333333', // cards
-  raised: '#3D3D3D', // inputs, chips, hovered cards
-  lineStrong: '#4A4A4A', // solid divider / hover fill
+  ink: '#0A2328', // page background (deep teal-black)
+  inkDeep: '#07222A', // darkest band / footer
+  surface: '#0F2A30', // sidebars, sticky headers
+  card: '#162E34', // cards
+  raised: '#1C3840', // inputs, chips, hovered cards
+  lineStrong: '#2A474E', // solid divider / hover fill
   // text
-  text: '#F4F1EA', // near-white (Tailwind `white` is remapped to this)
-  soft: '#D4D1C9', // secondary body text
-  mute: '#A8A59C', // muted text, captions
+  text: '#E9F4F7', // near-white (Tailwind `white` is remapped to this)
+  soft: '#C3D5D9', // secondary body text
+  mute: '#9DB3B8', // muted text, captions
   // accents
-  sage: '#F27D16', // primary accent: buttons (dark text), highlights, badges
-  sageDark: '#D9690A', // hover for sage buttons
-  sageSoft: '#F8B57A', // light tint
-  emerald: '#6B854A', // secondary green: CTA banner, icon chips, check icons
-  emeraldDeep: '#264A31', // decorative circles / glows
+  sage: '#8CBB95', // primary accent: buttons (dark text), highlights, badges
+  sageDark: '#79AA83', // hover for sage buttons
+  sageSoft: '#B9D8BF', // light tint
+  emerald: '#2B8460', // secondary green: CTA banner, icon chips, check icons
+  emeraldDeep: '#0F544F', // decorative circles / glows
   // status
-  danger: '#E5574F',
+  danger: '#E8877A',
   warn: '#E9C46A',
-  hot: '#F27D16', // highlighted muscles in 3D
+  hot: '#E0796B', // highlighted muscles in 3D
 };
 
 // "#RRGGBB" → 0xRRGGBB for Three.js

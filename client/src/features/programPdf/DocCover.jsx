@@ -6,7 +6,7 @@ import { toPersianDigits } from '@/utils/digits';
 /** The FG mark with explicit size/color (html2canvas drops currentColor and unsized SVG images). */
 const CoverMark = () => (
   <svg viewBox="60 110 480 250" width="50" height="26" aria-hidden="true">
-    <g fill="none" stroke="#F8B57A" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round">
+    <g fill="none" stroke="#B9D8BF" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round">
       <line x1="110" y1="170" x2="110" y2="300" />
       <line x1="152" y1="195" x2="152" y2="275" />
       <path d="M152,235 H300" />
@@ -28,7 +28,7 @@ export function DocCover({ doc }) {
             height: 260,
             left: -80,
             top: -120,
-            background: 'rgba(242,125,22,.13)',
+            background: 'rgba(140,187,149,.13)',
           }}
         />
         <span
@@ -38,7 +38,7 @@ export function DocCover({ doc }) {
             height: 150,
             left: 120,
             bottom: -90,
-            background: 'rgba(107,133,74,.35)',
+            background: 'rgba(43,132,96,.35)',
           }}
         />
         <div className="pdf-cover-top">

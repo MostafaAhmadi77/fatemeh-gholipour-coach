@@ -3,8 +3,8 @@ import { toPersianDigits } from '@/utils/digits';
 import { PdfSection } from './PdfSection';
 
 const MACROS = [
-  { key: 'protein', label: 'پروتئین', kcal: 4, color: '#6B854A' },
-  { key: 'carbs', label: 'کربوهیدرات', kcal: 4, color: '#F27D16' },
+  { key: 'protein', label: 'پروتئین', kcal: 4, color: '#2B8460' },
+  { key: 'carbs', label: 'کربوهیدرات', kcal: 4, color: '#8CBB95' },
   { key: 'fat', label: 'چربی', kcal: 9, color: '#E9C46A' },
 ];
 

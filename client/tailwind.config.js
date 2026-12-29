@@ -1,4 +1,4 @@
-// Design tokens. ONE dark charcoal theme everywhere; the hex values live in
+// Design tokens. ONE dark teal theme everywhere; the hex values live in
 // src/theme/palette.js (edit colors there, not here).
 import { palette as p } from './src/theme/palette.js';
 
@@ -12,7 +12,7 @@ export default {
         ink: { DEFAULT: p.ink, deep: p.inkDeep }, // page backgrounds
         surface: { DEFAULT: p.surface, card: p.card, raised: p.raised }, // cards & panels
         // subtle borders: rgba(233,244,247,.08); `border-line/50` scales that alpha
-        line: { DEFAULT: 'rgb(244 241 234 / calc(<alpha-value> * 0.08))', strong: p.lineStrong },
+        line: { DEFAULT: 'rgb(233 244 247 / calc(<alpha-value> * 0.08))', strong: p.lineStrong },
         soft: p.soft, // secondary text
         mute: p.mute, // muted text
         sage: { DEFAULT: p.sage, dark: p.sageDark, soft: p.sageSoft }, // primary accent
@@ -26,7 +26,7 @@ export default {
         display: ['"Cormorant Garamond"', 'Georgia', 'serif'], // Latin editorial accents
       },
       boxShadow: {
-        glow: '0 12px 30px rgba(242,125,22,.22)',
+        glow: '0 12px 30px rgba(140,187,149,.22)',
         deep: '0 18px 40px rgba(0,0,0,.45)',
         soft: '0 20px 50px -20px rgba(0,0,0,.55)',
       },

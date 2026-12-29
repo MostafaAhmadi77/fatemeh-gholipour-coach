@@ -78,7 +78,7 @@ export default function Stage3D({
   return (
     <div
       className={cn(
-        'relative min-h-[380px] overflow-hidden rounded-[22px] bg-[radial-gradient(ellipse_at_50%_30%,#3A3A3A,#171717)]',
+        'relative min-h-[380px] overflow-hidden rounded-[22px] bg-[radial-gradient(ellipse_at_50%_30%,#1C4148,#07222A)]',
         className,
       )}
       dir="ltr"

@@ -39,7 +39,7 @@ export async function downloadPdf(element, fileName) {
       pdf.setFontSize(8);
       pdf.setTextColor(95, 116, 121);
       pdf.text(`${i + 1} / ${pages}`, PAGE.width / 2, PAGE.height - 6, { align: 'center' });
-      pdf.setDrawColor(242, 125, 22);
+      pdf.setDrawColor(140, 187, 149);
       pdf.setLineWidth(0.4);
       pdf.line(PAGE.width / 2 - 10, PAGE.height - 9.5, PAGE.width / 2 + 10, PAGE.height - 9.5);
     }
